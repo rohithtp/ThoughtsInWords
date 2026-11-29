@@ -22,7 +22,7 @@ articles/
 │   ├── Agents & Tooling
 │   └── Strategy & Impact
 ├── cloud-native/          # Cloud-native architecture & isolation (5)
-├── design/                # UI/UX & software design (9)
+├── design/                # UI/UX & software design (10)
 ├── devops/                # Infrastructure, APIs, Auth, Git, Platform (24)
 │   ├── APIs & Specifications
 │   ├── Authentication & Authorization
@@ -60,13 +60,13 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (119 Articles)
+## Category Directory (120 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
 | [AI](#ai) | 17 | Agents & Tooling (8), Strategy & Impact (9) |
 | [Cloud Native](#cloud-native) | 5 | — |
-| [Design](#design) | 9 | — |
+| [Design](#design) | 10 | — |
 | [DevOps & Infrastructure](#devops--infrastructure) | 24 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (5) |
 | [Distributed Systems](#distributed-systems) | 5 | — |
 | [Environment](#environment) | 2 | — |
@@ -127,6 +127,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Augmented Reality and Applications: From Healthcare to Entertainment](design/augmented-reality-and-applications.md)
 - [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](design/calm-technology-ambient-progress-indicators.md) [NEW]
+- [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](design/local-first-zero-backend-utility-design.md) [NEW]
 - [National-Scale SSO Requirements: A Checklist for a Billion Users](design/national-sso-requirements.md)
 - [Role-Based Access Control (RBAC) vs. Modular Role-Focused Applications](design/rbac-vs-modular-role-focused-applications.md)
 - [The Architecture of the "Disposable" Core: Designing for Graceful Obsolescence](design/architecture-of-disposable-core.md)
@@ -197,7 +198,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Architectural Risk Assessment: Public Font CDNs in Airgapped Environments](frontend/airgapped-font-cdn-anti-pattern.md)
 - [Basecoat Alternatives: Framework-Agnostic Component Libraries](frontend/basecoat-alternatives.md)
 - [Building Production-Grade Video and Voice Systems with Expo Development Builds](frontend/expo-video-voice-production-builds.md)
-- [CORS, CORB, and ORB: How Modern Browsers Enforce Cross-Origin Isolation](frontend/cors-corb-and-orb-browser-isolation.md) [NEW]
+- [CORS, CORB, and ORB: How Modern Browsers Enforce Cross-Origin Isolation](frontend/cors-corb-and-orb-browser-isolation.md)
 - [Cross-Platform Mobile Frameworks: An Open-Source Comparison](frontend/cross-platform-mobile-frameworks-comparison.md)
 - [Expo and Verifiable Credential Wallets: Why Dev Builds Replace Expo Go](frontend/expo-dev-builds-for-vc-wallets.md)
 - [Meet Ripple: The TypeScript UI Framework for the AI Era](frontend/ripple-framework-summary.md)
@@ -250,7 +251,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Ageless Programming: Timeless Software Design](philosophy/ageless-programming.md)
 - [Egoless Programming](philosophy/egoless-programming.md)
-- [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md)
+- [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md) [UPDATED]
 
 ### Testing
 

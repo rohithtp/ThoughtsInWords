@@ -1,6 +1,7 @@
 # File Over App: A Manifesto for Digital Longevity
 
 **Date:** February 04, 2026
+**Last Updated:** November 29, 2026
 
 ## Summary
 
@@ -38,8 +39,18 @@ By using standard formats (like Markdown for text), different tools can work on 
 
 The "File Over App" movement is a shift towards digital autonomy. It reminds us that tools are merely instruments to shape our thoughts and work, but the work itself—the file—is what matters. By choosing tools that respect the file system, we ensure that our digital heritage remains ours, regardless of what software trends come and go.
 
+## Related Articles
+
+- [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](../design/local-first-zero-backend-utility-design.md) — translates the File Over App and local-first philosophy into concrete browser-native architectures using `localStorage`, IndexedDB, URL-state encoding, and portable file exports.
+- [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](vendor-lock-in-fable.md) — illustrates the long-term risks of surrendering primary data ownership to proprietary cloud silos.
+
 ## References
 
 1.  [Steph Ango - File Over App](https://stephango.com/file-over-app)
 2.  [Manifesto for Ubiquitous Linking](https://linkingmanifesto.org/)
 3.  [Local-First Software](https://www.inkandswitch.com/local-first/)
+
+## Changelog
+
+- **Nov 29, 2026:** Added `## Related Articles` cross-links to the Local-First & Zero-Backend Utility Design guide and Vendor Lock-in fable, plus revision tracking.
+- **Feb 04, 2026:** Initial publication.
