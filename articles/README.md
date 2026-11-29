@@ -22,7 +22,7 @@ articles/
 │   ├── Agents & Tooling
 │   └── Strategy & Impact
 ├── cloud-native/          # Cloud-native architecture & isolation (5)
-├── design/                # UI/UX & software design (8)
+├── design/                # UI/UX & software design (9)
 ├── devops/                # Infrastructure, APIs, Auth, Git, Platform (24)
 │   ├── APIs & Specifications
 │   ├── Authentication & Authorization
@@ -60,13 +60,13 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (118 Articles)
+## Category Directory (119 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
 | [AI](#ai) | 17 | Agents & Tooling (8), Strategy & Impact (9) |
 | [Cloud Native](#cloud-native) | 5 | — |
-| [Design](#design) | 8 | — |
+| [Design](#design) | 9 | — |
 | [DevOps & Infrastructure](#devops--infrastructure) | 24 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (5) |
 | [Distributed Systems](#distributed-systems) | 5 | — |
 | [Environment](#environment) | 2 | — |
@@ -126,6 +126,7 @@ Topics that span multiple folders can be explored through these curated paths:
 ### Design
 
 - [Augmented Reality and Applications: From Healthcare to Entertainment](design/augmented-reality-and-applications.md)
+- [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](design/calm-technology-ambient-progress-indicators.md) [NEW]
 - [National-Scale SSO Requirements: A Checklist for a Billion Users](design/national-sso-requirements.md)
 - [Role-Based Access Control (RBAC) vs. Modular Role-Focused Applications](design/rbac-vs-modular-role-focused-applications.md)
 - [The Architecture of the "Disposable" Core: Designing for Graceful Obsolescence](design/architecture-of-disposable-core.md)

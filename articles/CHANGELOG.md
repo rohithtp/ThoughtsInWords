@@ -17,6 +17,9 @@ This log permanently records additions, substantive updates, simplifications, an
 
 
 
+
+### November 29, 2026
+* **Added:** [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](design/calm-technology-ambient-progress-indicators.md) — Explored glanceable time perception, Calm Technology peripheral visual cues (glass gradients, breathing borders, horizon hairlines), GPU-composited open web standards, WCAG/ARIA motion safety, and trade-offs vs. chronometric precision.
 ### November 28, 2026
 * **Reviewed & Updated:** [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied all 21 prioritized recommendations covering centralized Gateway vs. GAMMA mesh disambiguation, hardened GatewayPaymentAdapter, cohort-pinned Stage 2 & sampled Stage 1 RequestMirror manifests, gRPC/HTTP2 and shadow production mechanics, latency calibration, Risk->Control->Tooling guardrails, stage promotion checklist, FinOps/socio-technical trade-offs, brownfield migration path, and cross-category Digital Garden links ([Review Report](../reviews/devops/east-west-api-gateway-hexagonal-architecture-mock-to-live-review.md)). *(Retains active `[NEW]` badge.)*
 * **Added:** [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) — Hexagonal outbound ports/adapters paired with pure open-source East-West API Gateways (Envoy Proxy, Apache APISIX, Kubernetes Gateway API), contract-driven mocking (Microcks, Prism), 4-stage mock-to-live traffic graduation, and operational guardrails.
