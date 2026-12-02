@@ -43,21 +43,21 @@ The philosophy of *ThoughtsInWords* is one of **Radical Responsibility.** It sug
 
 ## Explore the Digital Garden
 
-* **[Browse Full Article Index (120 Articles)](./articles/README.md)**
+* **[Browse Full Article Index (121 Articles)](./articles/README.md)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](./articles/philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) *(Dec 2, 2026)* `[NEW]`
   * [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](./articles/design/local-first-zero-backend-utility-design.md) *(Nov 29, 2026)* `[NEW]`
   * [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](./articles/design/calm-technology-ambient-progress-indicators.md) *(Nov 29, 2026)* `[NEW]`
   * [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](./articles/devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) *(Nov 28, 2026)* `[NEW]`
   * [Architecting High-Throughput API Gateways for Device Certification and Innovation Sandboxes](./articles/devops/high-throughput-api-gateways-device-certification-sandboxes.md) *(Nov 26, 2026)* `[NEW]`
-  * [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](./articles/tools/java-evolution-versions-and-lts-timeline.md) *(Nov 24, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [Navigating Layoff: A Strategic Guide](./articles/philosophy/navigating-layoff-strategic-guide.md) *(Updated Dec 2, 2026 — Added `## Related Articles` cross-links to the three-layer cash safety net guide, mid-career pivot guide, and emotional critical-thinking framework, plus revision tracking)* `[UPDATED]`
   * [File Over App: A Manifesto for Digital Longevity](./articles/philosophy/file-over-app-manifesto.md) *(Updated Nov 29, 2026 — Added `## Related Articles` cross-links to the Local-First & Zero-Backend Utility Design guide and Vendor Lock-in fable, plus revision tracking)* `[UPDATED]`
   * [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](./articles/devops/design-first-partner-api-openapi-architecture.md) *(Updated Nov 26, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); removed open-core tools (Bruno, WireMock, GitLab CI) for pure-OSS equivalents, fixed offline Cosign v2 verification and Pagefind SPA indexing/CSP, clarified bundled vs. dereferenced OpenAPI 3.1.1 artifacts, added Built On Envoy edge blast-radius guardrails, RFC 9745/8594 deprecation telemetry, NFR Trade-Off Matrix, and phased adoption checklist)* `[UPDATED]`
   * [Why I Chose WezTerm over Alacritty and Kitty](./articles/tools/wezterm-choice.md) *(Updated Nov 24, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); added Invariant 1 Scope & Licensing Note and OSI license accuracy, corrected Alacritty/Kitty/GPU technical claims, added multiplexing failure-domain architecture with Mermaid diagram, NFR comparison tables, protocols/security boundaries, 2026 nightly packaging and starter ~/.wezterm.lua, anti-use-cases, human constraints, decision checklist, Related Articles, References, and Changelog)* `[UPDATED]`
   * [Go 1.26: Key Changes and Features](./articles/tools/go-1-26-changes.md) *(Updated Nov 23, 2026 — Completed multi-persona review; expanded new(expr) escape analysis, Green Tea GC locality pipeline, RFC 9180 / FIPS 203 cryptography, architectural trade-offs, and upgrade checklist)* `[UPDATED]`
-  * [OpenAPI Specification v3.2.0: Highlights and Changes](./articles/devops/openapi-spec-v3-2-0-highlights.md) *(Updated Nov 16, 2026 — added partner API architecture & NFR cross-links)* `[UPDATED]`
 
 ### Browse by Topic
 
@@ -71,7 +71,7 @@ The philosophy of *ThoughtsInWords* is one of **Radical Responsibility.** It sug
 | [Environment](./articles/README.md#environment) | 2 | Atmospheric water generation and planetary magnetospheres |
 | [Frontend](./articles/README.md#frontend) | 17 | React, Expo, static search, air-gapped fonts, TypeScript, UI frameworks |
 | [Licensing](./articles/README.md#licensing) | 1 | Unlicense vs. CC0 open-source licensing |
-| [Philosophy](./articles/README.md#philosophy) | 22 | Career growth, critical thinking, information development, programming philosophy |
+| [Philosophy](./articles/README.md#philosophy) | 23 | Career growth, critical thinking, information development, programming philosophy |
 | [Testing](./articles/README.md#testing) | 2 | Self-healing tests and reuse vs. functional steps |
 | [Tools](./articles/README.md#tools) | 12 | Editors, shells, terminals, Go 1.26, proxy & productivity tools |
 | [Travel](./articles/README.md#travel) | 3 | Travel guides, wellness retreats, visa & rail booking tools |

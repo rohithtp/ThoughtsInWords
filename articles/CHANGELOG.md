@@ -10,6 +10,14 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ---
 
+## December 2026
+
+
+### December 2, 2026
+* **Reviewed & Updated:** [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied all 19 prioritized recommendations covering Key Points, Notation Key & `k = 4` plug-in, corrected lump-sum vs. recurring runway math (Core Protected vs. Total Exhaustion), monthlyized sinking funds & deductible floors, Pool/Bridge/Silo NFR trade-off matrix, 2026 instant-payment rail friction & IADI deposit safety, high-APR debt/freelancer/high-inflation/S ≤ 0 adaptations, household/relational balance, cross-category Digital Garden link, and 9 primary references ([Review Report](../reviews/philosophy/three-layer-cash-safety-net-emergency-cash-crunch-review.md)). *(Retains active `[NEW]` badge.)*
+* **Added:** [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) — Three-layer liquidity safety net architecture (Cashflow Buffer, Friction Buffer, Core Emergency Fund), currency-agnostic sizing formulas, normalized 1,000-unit worked examples, and a four-phase emergency cash crunch drawdown and replenishment playbook.
+* **Updated:** [Navigating Layoff: A Strategic Guide](philosophy/navigating-layoff-strategic-guide.md) — Added `## Related Articles` cross-links to the three-layer cash safety net guide, mid-career pivot guide, and emotional critical-thinking framework, plus revision tracking.
+* **Rotated (`[NEW]`):** [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md) rotated out of the 5-article `Recent Additions` cap.
 ## November 2026
 
 

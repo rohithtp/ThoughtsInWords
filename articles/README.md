@@ -33,7 +33,7 @@ articles/
 ├── environment/           # Climate & planetary systems (2)
 ├── frontend/              # Web development, mobile & frameworks (17)
 ├── licensing/             # Open source licensing (1)
-├── philosophy/            # Tech philosophy, thinking & wellness (22)
+├── philosophy/            # Tech philosophy, thinking & wellness (23)
 │   ├── Career & Growth
 │   ├── Critical Thinking & Emotions
 │   ├── Information & Thought
@@ -60,7 +60,7 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (120 Articles)
+## Category Directory (121 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
@@ -72,7 +72,7 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 | [Environment](#environment) | 2 | — |
 | [Frontend](#frontend) | 17 | — |
 | [Licensing](#licensing) | 1 | — |
-| [Philosophy](#philosophy) | 22 | Career (3), Critical Thinking (6), Info & Thought (6), Wellness (4), Programming (3) |
+| [Philosophy](#philosophy) | 23 | Career (4), Critical Thinking (6), Info & Thought (6), Wellness (4), Programming (3) |
 | [Testing](#testing) | 2 | — |
 | [Tools](#tools) | 12 | — |
 | [Travel](#travel) | 3 | — |
@@ -146,7 +146,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](devops/design-first-partner-api-openapi-architecture.md) [UPDATED]
 - [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) [NEW]
 - [Holy Grail: A Journey in Standardization of Strategies for Resource Bundle Consumption](devops/holy-grail-resource-bundle-standardization.md)
-- [OpenAPI Specification v3.2.0: Highlights and Changes](devops/openapi-spec-v3-2-0-highlights.md) [UPDATED]
+- [OpenAPI Specification v3.2.0: Highlights and Changes](devops/openapi-spec-v3-2-0-highlights.md)
 - [OpenFeature API Specification: A Vendor-Agnostic Standard for Feature Flags](devops/openfeature-api-spec.md)
 - [Understanding Headless Delivery Models: API-First Architecture for Multi-Channel Delivery](devops/understanding-headless-delivery-models.md)
 
@@ -220,7 +220,8 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Job Sidequests vs. Hobbies: The Art of XP Management](philosophy/job-sidequests-vs-hobbies.md)
 - [Mid-Career Pivot: From Old Hand to New Bee](philosophy/mid-career-pivot.md)
-- [Navigating Layoff: A Strategic Guide](philosophy/navigating-layoff-strategic-guide.md)
+- [Navigating Layoff: A Strategic Guide](philosophy/navigating-layoff-strategic-guide.md) [UPDATED]
+- [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) [NEW]
 
 #### Critical Thinking & Emotions
 
@@ -265,7 +266,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Comparison of Open Source Alternatives to Taskade](tools/taskade-open-source-alternatives.md)
 - [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](tools/decoupling-modern-code-editor.md)
 - [Go 1.26: Key Changes and Features](tools/go-1-26-changes.md) [UPDATED]
-- [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md) [NEW]
+- [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md)
 - [Mac OS Shells: A Dive into Open Source Power](tools/mac-os-shells-open-source.md)
 - [PodPDF: Free & Open Source Markdown-to-PDF Generator (Bun & Puppeteer)](tools/podpdf-usage-guide.md)
 - [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](tools/google-password-manager-sync-strategy.md)

@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](../articles/philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) | `philosophy` | [Review Report](philosophy/three-layer-cash-safety-net-emergency-cash-crunch-review.md) | `7.2` | `9.2` | `+2.0` | Dec 2, 2026 |
 | [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](../articles/design/local-first-zero-backend-utility-design.md) | `design` | [Review Report](design/local-first-zero-backend-utility-design-review.md) | `7.8` | `9.5` | `+1.7` | Nov 29, 2026 |
 | [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](../articles/devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) | `devops` | [Review Report](devops/east-west-api-gateway-hexagonal-architecture-mock-to-live-review.md) | `7.6` | `9.4` | `+1.8` | Nov 28, 2026 |
 | [Architecting High-Throughput API Gateways for Device Certification and Innovation Sandboxes](../articles/devops/high-throughput-api-gateways-device-certification-sandboxes.md) | `devops` | [Review Report](devops/high-throughput-api-gateways-device-certification-sandboxes-review.md) | `6.6` | `9.1` | `+2.5` | Nov 26, 2026 |
