@@ -119,7 +119,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Air-Gapped Environment Development and Deployment: Data Isolation Behind the Wall](cloud-native/air-gapped-environment-development-deployment.md)
 - [Cloud-Native Applications: Architecture, Resilience, and Migration](cloud-native/cloud-native-applications.md)
-- [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](cloud-native/data-isolation-multi-tenant-multi-stage.md)
+- [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](cloud-native/data-isolation-multi-tenant-multi-stage.md) [UPDATED]
 - [Sandbox and Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md)
 - [Vercel Sandbox: An Ephemeral Compute Primitive for Untrusted Code](cloud-native/vercel-sandbox.md)
 
@@ -265,7 +265,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Burp Proxy Alternatives: Open Source and Free Libraries](tools/burp-proxy-alternatives.md)
 - [Comparison of Open Source Alternatives to Taskade](tools/taskade-open-source-alternatives.md)
 - [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](tools/decoupling-modern-code-editor.md)
-- [Go 1.26: Key Changes and Features](tools/go-1-26-changes.md) [UPDATED]
+- [Go 1.26: Key Changes and Features](tools/go-1-26-changes.md)
 - [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md)
 - [Mac OS Shells: A Dive into Open Source Power](tools/mac-os-shells-open-source.md)
 - [PodPDF: Free & Open Source Markdown-to-PDF Generator (Bun & Puppeteer)](tools/podpdf-usage-guide.md)
