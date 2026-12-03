@@ -34,16 +34,17 @@ Each skill is evaluated across 6 architectural conversion parameters (`0.0–10.
 
 | Current Skill | Context Isolation | Parallel Fan-Out | Least-Privilege | Shared-State Safety (As-Is) | Model Tiering | Schema Contract | **Conversion ROI (`0–10`)** | Target Architectural Role |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| [`review_article`](../.agent/skills/review_article/SKILL.md) | `9.5` | `10.0` | `9.5` | `6.0` | `8.5` | `9.5` | **`9.5`** | **Convert immediately** into 3 read-only Reviewer Agents + `run_workflow` orchestrator. |
-| [`organize_readme`](../.agent/skills/organize_readme/SKILL.md) | `9.0` | `3.0` | `7.5` | `9.0` *(Single Writer)* | `9.0` | `9.0` | **`8.5`** | **Convert to Single-Writer `index-reconciler` Agent** (`flash` tier) owning all index/badge writes. |
-| [`create_article`](../.agent/skills/create_article/SKILL.md) | `8.5` | `8.0` | `7.5` | `3.5` | `7.5` | `8.5` | **`8.0`** | **Convert to Scoped `article-author` Agent** (writes only `articles/<cat>/<slug>.md`). |
-| [`simplify_article`](../.agent/skills/simplify_article/SKILL.md) | `7.5` | `8.5` | `7.0` | `4.0` | `8.5` | `8.0` | **`7.5`** | **Convert to Scoped `article-refactor` Agent** for isolated/batch readability refactoring. |
-| [`update_article`](../.agent/skills/update_article/SKILL.md) | `6.0` | `6.5` | `6.5` | `3.5` | `7.0` | `7.5` | **`6.0`** | **Keep Hybrid:** Skill for minor direct edits; Subagent for multi-article cross-link backfills. |
-| [`commit_and_push`](../.agent/skills/commit_and_push/SKILL.md) | `1.5` | `1.0` | `2.0` | `2.0` | `2.0` | `3.0` | **`2.0`** | **Do NOT convert to an agent.** Retained as a two-phase guarded Skill with [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) pre-push `verify_links.sh` gate *(Implemented)*. |
+| [`review_article`](../.agent/skills/review_article/SKILL.md) | `9.5` | `10.0` | `9.5` | `6.0` | `8.5` | `9.5` | **`9.5`** | **Implemented (Options B4 + H3):** 3 stateful read-only Reviewer handles + `run_review_workflow.py` orchestrator. |
+| [`retire_article`](../.agent/skills/retire_article/SKILL.md) | `9.0` | `7.5` | `9.5` | `8.5` *(Single Writer)* | `8.5` | `9.5` | **`9.0`** | **Implemented (Phase 5 — Invariant 5):** 4-stage read-only Auditor + optional Replacement Author + scoped Archival Remediator (`run_retire_workflow.py`) + `verify_retirement_mutation()`. |
+| [`organize_readme`](../.agent/skills/organize_readme/SKILL.md) | `9.0` | `3.0` | `7.5` | `9.5` *(Single Writer)* | `9.0` | `9.5` | **`8.5`** | **Implemented (Options A4 + H3 + Phase 5):** Deterministic single-writer `reconcile_indexes.py` owning all index, badge, review, archive, and changelog writes. |
+| [`create_article`](../.agent/skills/create_article/SKILL.md) | `8.5` | `8.0` | `7.5` | `3.5` | `7.5` | `8.5` | **`8.0`** | **Implemented (Option H3):** Scoped authoring via `run_content_workflow.py` (`mode="create"`) writing only `articles/<cat>/<slug>.md`. |
+| [`simplify_article`](../.agent/skills/simplify_article/SKILL.md) | `7.5` | `8.5` | `7.0` | `4.0` | `8.5` | `8.0` | **`7.5`** | **Implemented (Option H3):** Scoped single/batch (`workspace="share"`) refactoring via `run_content_workflow.py` (`mode="simplify"`). |
+| [`update_article`](../.agent/skills/update_article/SKILL.md) | `6.0` | `6.5` | `6.5` | `3.5` | `7.0` | `7.5` | **`6.0`** | **Implemented (Option H3):** Hybrid Skill + `run_content_workflow.py` (`mode="update"`) with reciprocal sibling backfill sync. |
+| [`commit_and_push`](../.agent/skills/commit_and_push/SKILL.md) | `1.5` | `1.0` | `2.0` | `2.0` | `2.0` | `3.0` | **`2.0`** | **Do NOT convert to an agent.** Retained as a two-phase guarded Skill with [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) pre-push `verify_links.sh` Checks 1–9 gate *(Implemented)*. |
 
 ---
 
-## 3. Six Architectural Changes Required for Conversion
+## 3. Eight Architectural Changes Implemented for the Pure Hybrid Control Plane
 
 ### Change 1 — Decouple Content Mutation from Index Mutation (Single-Writer Pattern) *(Implemented — Option A4)*
 * **Problem:** Previously, `create_article`, `update_article`, `simplify_article`, and `review_article` all edited [`README.md`](../README.md), [`articles/README.md`](../articles/README.md), and [`articles/CHANGELOG.md`](../articles/CHANGELOG.md) directly. Running two authoring or review agents concurrently risked clobbering `[NEW]` / `[UPDATED]` cohorts and article totals.
@@ -139,6 +140,14 @@ Each skill is evaluated across 6 architectural conversion parameters (`0.0–10.
   * **Unified Hybrid Content Workflow:** Deployed [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) supporting `mode: "create" | "update" | "simplify"`, single `article_path` (`inherit`) or parallel batch `article_paths` (`share`), `verify_article_mutation()` gating, optional `chain_review=True`, and `--self-test`.
   * **Reciprocal Auto-Expansion & Least-Privilege Batch Reviews:** Wired `expand_reciprocal_handoffs()` + `--self-test` into [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py), and upgraded [`run_review_workflow.py`](../.agent/skills/review_article/scripts/run_review_workflow.py) with configurable `reviewer_type` (`"research"` / `"self"`), model tiering (`reviewer_model` / `remediator_model`), Stage 3 `verify_article_mutation()`, and batch `article_paths`.
 
+### Change 8 — Governed Article Retirement & Archival Lifecycle (`retire_article` + Invariant 5 + Check 9) *(Implemented — Phase 5)*
+* **Problem:** Retiring or superseding legacy articles (such as proprietary-vendor articles violating Invariant 1) lacked a dedicated archive layout, broken-link migration protocol, Reading Trail rewiring, historical `articles/CHANGELOG.md` link protection, and automated archive verification.
+* **Solution:**
+  * **Invariant 5 ([`.agent/rules/AGENTS.md`](../.agent/rules/AGENTS.md)):** Defines `archive/<category>/<kebab-case-slug>.md`, [`archive/README.md`](../archive/README.md), mandatory archival header metadata (`**Date:**`, `**Status:** Retired (Superseded|Archived)`, `**Retired:**`, optional `**Superseded By:**`, `> **Archived:**` callout, bottom `## Changelog`), zero-broken-link migration, and `archive/reviews/` handling for paired review reports.
+  * **Schemas & Pre-Handoff Gate ([`schemas.py`](../.agent/skills/review_article/scripts/schemas.py)):** Added `RETIREMENT_AUDIT_SCHEMA`, `RETIREMENT_RESULT_SCHEMA`, `"Retired"` in `INDEX_HANDOFF_SCHEMA`, and `verify_retirement_mutation()`.
+  * **4-Stage Retirement Orchestrator ([`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py)):** Executes Stage 1 Read-Only `Retirement Auditor` → Stage 2 optional pure-OSS `Replacement Author` → Stage 3 scoped `Retirement Remediator` (archiving target + rewiring inbound siblings) + `verify_retirement_mutation()` → Stage 4 single-writer [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py) handoff (removing retired entries, rewiring Reading Trails, maintaining `archive/README.md`, rewriting historical `CHANGELOG.md` links, sanitizing article-local `.md` links in changelog summaries) + optional `chain_review=True`.
+  * **Check 9 ([`verify_links.sh`](../verify_links.sh)):** Validates `archive/README.md`, `kebab-case.md`, zero duplicate active/archived copies, mandatory Invariant 5 metadata, zero broken links in archived articles/reviews, and runs `run_retire_workflow.py --self-test` in Check 8.
+
 ---
 
 ## 4. Target Pure Hybrid Architecture Topology & File Layout
@@ -147,12 +156,13 @@ Each skill is evaluated across 6 architectural conversion parameters (`0.0–10.
 flowchart TD
     User["User Request"] --> Coord["Main Coordinator Agent (Reads Thin Routing Skills)"]
 
-    subgraph Rules[".agent/rules/AGENTS.md (Always-On Invariants)"]
-        Inv["Pure Open-Source Mandate | kebab-case.md | Immutable Date | Badge Rules"]
+    subgraph Rules[".agent/rules/AGENTS.md (Always-On Invariants 1-5)"]
+        Inv["Pure Open-Source Mandate | kebab-case.md | Immutable Date | Badge Rules | Archival Lifecycle"]
     end
 
     Coord -->|"Create / Expand / Simplify"| ContentWorkflow["run_workflow: run_content_workflow.py"]
     Coord -->|"Review & Rate (0-10)"| ReviewWorkflow["run_workflow: run_review_workflow.py"]
+    Coord -->|"Retire / Supersede"| RetireWorkflow["run_workflow: run_retire_workflow.py"]
 
     subgraph ContentWorkflow["Hybrid Content Workflow (create / update / simplify)"]
         Snap["Stage 1: Baseline Snapshot (Date, Links)"]
@@ -170,13 +180,22 @@ flowchart TD
         Remediator -->|"Updated Article -> AFTER_SCORECARD_SCHEMA + Python Report"| R1 & R2 & R3
     end
 
+    subgraph RetireWorkflow["Governed Retirement Workflow (archive / supersede)"]
+        RAudit["Stage 1: Read-Only Retirement Auditor (RETIREMENT_AUDIT_SCHEMA)"]
+        RReplace["Stage 2: Optional Pure-OSS Replacement Author"]
+        RMove["Stage 3: Scoped Archival & Sibling Link Rewiring + verify_retirement_mutation()"]
+        RAudit --> RReplace --> RMove
+    end
+
     ArtGate -->|"INDEX_HANDOFF_SCHEMA (+ reciprocal_articles_touched)"| Reconciler
     ReviewWorkflow -->|"INDEX_HANDOFF_SCHEMA (Single or Batch)"| Reconciler
+    RMove -->|"INDEX_HANDOFF_SCHEMA (Retired + Added + reciprocal_articles_touched)"| Reconciler
+    RetireWorkflow -.->|"Optional chain_review=True"| ReviewWorkflow
 
     subgraph Reconciler["Single-Writer Reconciler (reconcile_indexes.py)"]
         Recip["expand_reciprocal_handoffs() (Auto-Update Sibling Trail)"]
-        Org["Single-Writer Engine (Owns README.md, articles/README.md, reviews/README.md, CHANGELOG.md)"]
-        Gate["bash verify_links.sh (Checks 1-8 == Exit 0)"]
+        Org["Single-Writer Engine (README.md, articles/README.md, reviews/README.md, archive/README.md, CHANGELOG.md)"]
+        Gate["bash verify_links.sh (Checks 1-9 == Exit 0)"]
         Recip --> Org --> Gate
     end
 
@@ -189,16 +208,16 @@ flowchart TD
 .gitignore                                             # Python bytecode, venv & uv/linter cache ignore rules [Live]
 pyproject.toml                                         # uv project manifest, PEP 621 deps & pyright settings [Live]
 requirements.txt                                       # pip/uv fallback dependency requirements list [Live]
-pyrightconfig.json                                     # Static extraPaths & basic type-checking config for IDE/Pylance [Live]
+pyrightconfig.json                                     # Static extraPaths (4 script dirs) & basic type-checking [Live]
 .agent/
 ├── rules/
-│   └── AGENTS.md                                      # Shared invariants (OS-only, kebab-case, date/badge rules) [Live]
+│   └── AGENTS.md                                      # Shared invariants 1-5 (OS-only, layout, metadata, badges, archival) [Live]
 └── skills/
-    ├── README.md                                      # Control plane overview & capability directory [Live]
+    ├── README.md                                      # Control plane overview & 7-skill capability directory [Live]
     ├── commit_and_push/
     │   ├── SKILL.md                                   # Guarded two-phase jj workflow [Live]
     │   └── scripts/
-    │       └── prepare_commit.sh                      # Atomic pre-push verify_links.sh gate & jj bookmark stager [Live]
+    │       └── prepare_commit.sh                      # Atomic pre-push verify_links.sh (Checks 1-9) & jj stager [Live]
     ├── create_article/
     │   ├── SKILL.md                                   # Thin router -> run_content_workflow.py (create) & reconcile_indexes.py [Live]
     │   └── scripts/
@@ -207,11 +226,15 @@ pyrightconfig.json                                     # Static extraPaths & bas
     │   ├── SKILL.md                                   # Single-writer reconciler trigger & link-healing fallback [Live]
     │   └── scripts/
     │       ├── run_python.sh                          # uv-first / pip-fallback dependency & Python runner [Live]
-    │       └── reconcile_indexes.py                   # Deterministic single-writer index, reciprocal expansion, badge & --self-test engine [Live]
+    │       └── reconcile_indexes.py                   # Deterministic single-writer index, archive, reciprocal & --self-test engine [Live]
+    ├── retire_article/
+    │   ├── SKILL.md                                   # Thin router -> run_retire_workflow.py (archive/supersede) & Invariant 5 [Live]
+    │   └── scripts/
+    │       └── run_retire_workflow.py                 # 4-stage retirement/archival orchestrator + offline mock --self-test [Live]
     ├── review_article/
     │   ├── SKILL.md                                   # Thin trigger -> runpy.run_path('...run_review_workflow.py') [Live]
     │   ├── scripts/
-    │   │   ├── schemas.py                             # 5 schemas, verify_article_mutation(), uv/pip helpers & Check 7 renderer [Live]
+    │   │   ├── schemas.py                             # 7 schemas, Invariant 3 & 5 gates, uv/pip helpers & Check 7 renderer [Live]
     │   │   └── run_review_workflow.py                 # Standard-Python single/batch run_pipeline() + offline mock --self-test [Live]
     │   ├── references/rubric-and-repo-alignment.md    # 12-parameter 0-10 rubric & philosophy checks [Live]
     │   └── resources/report-template.md               # Canonical review report template [Live]

@@ -1,6 +1,7 @@
 # Sandbox and Ephemeral Identity Primitives
 
 **Date:** July 21, 2026
+**Last Updated:** December 3, 2026
 
 In modern cloud-native architectures, securing untrusted workloads and managing their access to resources has become a paramount concern. Two foundational concepts have emerged to address these challenges: **Sandboxing** and **Ephemeral Identity Primitives**. When combined, they provide a robust framework for executing code safely while granting precise, time-bound access to necessary services.
 
@@ -53,7 +54,12 @@ The combination of sandboxing and ephemeral identities forms a powerful security
 
 ## Related Articles
 
-- [Vercel Sandbox: An Ephemeral Compute Primitive](vercel-sandbox.md) — a concrete microVM execution primitive for untrusted and AI-generated code.
+- [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](open-source-ephemeral-compute-sandboxes.md) — pure open-source microVM, user-space kernel, and WebAssembly isolation primitives for untrusted and AI-generated code.
 - [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](data-isolation-multi-tenant-multi-stage.md) — enforcing multi-tenant boundaries across compute and storage.
 - [OIDC Changes in the OAuth 2.0 to 2.1 Transition](../devops/oidc-changes-oauth2-to-oauth21.md) — short-lived OIDC federation standards powering workload identity.
 - [Policy Brain: ABAC and the Future of Authorization](../devops/policy-brain-abac-and-future.md) — evaluating dynamic workload attributes in zero-trust architectures.
+
+## Changelog
+
+- **Dec 3, 2026:** Rewired related article link from retired `vercel-sandbox.md` to [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](open-source-ephemeral-compute-sandboxes.md).
+- **Jul 21, 2026:** Initial publication.

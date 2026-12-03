@@ -253,7 +253,7 @@ INDEX_HANDOFF_SCHEMA: dict[str, Any] = {
     "properties": {
         "action": {
             "type": "string",
-            "enum": ["Added", "Updated", "Simplified", "Reviewed & Updated"],
+            "enum": ["Added", "Updated", "Simplified", "Reviewed & Updated", "Retired"],
         },
         "article_path": {
             "type": "string",
@@ -263,6 +263,20 @@ INDEX_HANDOFF_SCHEMA: dict[str, Any] = {
         "date": {"type": "string"},
         "last_updated": {"type": "string"},
         "changelog_summary": {"type": "string"},
+        "archive_path": {
+            "type": "string",
+            "pattern": "^archive/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "retired_date": {"type": "string"},
+        "retirement_reason": {"type": "string"},
+        "superseded_by": {
+            "type": "string",
+            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "archived_review_path": {
+            "type": "string",
+            "pattern": "^archive/reviews/[a-z0-9-]+/[a-z0-9-]+-review\\.md$",
+        },
         "review_move": {
             "type": "object",
             "required": [
@@ -286,6 +300,99 @@ INDEX_HANDOFF_SCHEMA: dict[str, Any] = {
         "reciprocal_articles_touched": {
             "type": "array",
             "items": {"type": "string"},
+        },
+    },
+}
+
+RETIREMENT_AUDIT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": [
+        "article_path",
+        "title",
+        "date",
+        "retirement_reason",
+        "core_concepts",
+        "inbound_article_links",
+        "reading_trail_references",
+        "has_review_report",
+    ],
+    "properties": {
+        "article_path": {
+            "type": "string",
+            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "title": {"type": "string"},
+        "date": {"type": "string"},
+        "retirement_reason": {"type": "string"},
+        "core_concepts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string"},
+        },
+        "oss_alignment_mapping": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "inbound_article_links": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+            },
+        },
+        "reading_trail_references": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "has_review_report": {"type": "boolean"},
+        "review_report_path": {"type": "string"},
+    },
+}
+
+RETIREMENT_RESULT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": [
+        "action",
+        "article_path",
+        "archive_path",
+        "title",
+        "date",
+        "retired_date",
+        "retirement_reason",
+        "changelog_summary",
+    ],
+    "properties": {
+        "action": {
+            "type": "string",
+            "enum": ["Retired"],
+        },
+        "article_path": {
+            "type": "string",
+            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "archive_path": {
+            "type": "string",
+            "pattern": "^archive/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "title": {"type": "string"},
+        "date": {"type": "string"},
+        "retired_date": {"type": "string"},
+        "retirement_reason": {"type": "string"},
+        "superseded_by": {
+            "type": "string",
+            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "archived_review_path": {
+            "type": "string",
+            "pattern": "^archive/reviews/[a-z0-9-]+/[a-z0-9-]+-review\\.md$",
+        },
+        "changelog_summary": {"type": "string"},
+        "reciprocal_articles_touched": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+            },
         },
     },
 }
@@ -432,6 +539,147 @@ def verify_article_mutation(
         "last_updated": after_last_updated,
         "retained_links_count": len(after_links),
         "dropped_links": [],
+    }
+
+
+def verify_retirement_mutation(
+    before_text: str,
+    archived_text: str,
+    archive_abs_path: os.PathLike[str] | str,
+    original_abs_path: os.PathLike[str] | str,
+    superseded_by_rel: str | None = None,
+    repo_root: os.PathLike[str] | str | None = None,
+) -> dict[str, Any]:
+    """Deterministically enforce Invariant 5 on an archived article before index reconciliation."""
+    orig_path = os.fspath(original_abs_path)
+    arch_path = os.fspath(archive_abs_path)
+    if os.path.exists(orig_path):
+        raise SchemaValidationError(
+            f"Original active article still exists on disk after retirement: {orig_path}"
+        )
+    if not os.path.isfile(arch_path):
+        raise SchemaValidationError(
+            f"Archived article missing on disk at expected path: {arch_path}"
+        )
+
+    head_before = before_text[:2000]
+    head_arch = archived_text[:2500]
+
+    title_m = re.search(r"^#\s+(.+?)\s*$", head_arch, flags=re.MULTILINE)
+    if not title_m:
+        raise SchemaValidationError("Archived article is missing a top-level '# Title' heading.")
+    arch_title = title_m.group(1).strip()
+
+    arch_date_m = re.search(r"^\*\*Date:\*\*\s*(.+?)\s*$", head_arch, flags=re.MULTILINE)
+    if not arch_date_m:
+        raise SchemaValidationError("Archived article is missing immutable '**Date:** Month Day, Year' header.")
+    arch_date = arch_date_m.group(1).strip()
+    try:
+        datetime.strptime(arch_date, "%B %d, %Y")
+    except ValueError as exc:
+        raise SchemaValidationError(
+            f"Invalid archived '**Date:**' format {arch_date!r}; expected 'Month Day, Year'."
+        ) from exc
+
+    before_date_m = re.search(r"^\*\*Date:\*\*\s*(.+?)\s*$", head_before, flags=re.MULTILINE)
+    if before_date_m:
+        before_date = before_date_m.group(1).strip()
+        if arch_date != before_date:
+            raise SchemaValidationError(
+                f"Immutable '**Date:**' was altered during archival: expected {before_date!r}, got {arch_date!r}."
+            )
+
+    status_m = re.search(
+        r"^\*\*Status:\*\*\s*(Retired \((?:Superseded|Archived)\))\s*$",
+        head_arch,
+        flags=re.MULTILINE,
+    )
+    if not status_m:
+        raise SchemaValidationError(
+            "Archived article must include '**Status:** Retired (Superseded)' or '**Status:** Retired (Archived)'."
+        )
+    arch_status = status_m.group(1).strip()
+
+    retired_m = re.search(r"^\*\*Retired:\*\*\s*(.+?)\s*$", head_arch, flags=re.MULTILINE)
+    if not retired_m:
+        raise SchemaValidationError("Archived article is missing '**Retired:** Month Day, Year' header.")
+    retired_date = retired_m.group(1).strip()
+    try:
+        datetime.strptime(retired_date, "%B %d, %Y")
+    except ValueError as exc:
+        raise SchemaValidationError(
+            f"Invalid '**Retired:**' format {retired_date!r}; expected 'Month Day, Year'."
+        ) from exc
+
+    superseded_link: str | None = None
+    sup_m = re.search(
+        r"^\*\*Superseded By:\*\*\s*\[[^\]]+\]\(([^)]+\.md)\)\s*$",
+        head_arch,
+        flags=re.MULTILINE,
+    )
+    if superseded_by_rel:
+        if arch_status != "Retired (Superseded)":
+            raise SchemaValidationError(
+                f"Superseded article must declare '**Status:** Retired (Superseded)', got {arch_status!r}."
+            )
+        if not sup_m:
+            raise SchemaValidationError(
+                "Superseded article must include '**Superseded By:** [Title](../../articles/<category>/<slug>.md)'."
+            )
+        superseded_link = sup_m.group(1).strip()
+        resolved_sup = os.path.normpath(os.path.join(os.path.dirname(arch_path), superseded_link))
+        expected_sup = (
+            os.path.normpath(os.path.join(os.fspath(repo_root), superseded_by_rel))
+            if repo_root is not None
+            else os.path.normpath(superseded_by_rel)
+        )
+        if not os.path.isfile(resolved_sup):
+            raise SchemaValidationError(
+                f"'**Superseded By:**' target does not exist on disk: {superseded_link} -> {resolved_sup}"
+            )
+        if repo_root is not None and os.path.abspath(resolved_sup) != os.path.abspath(expected_sup):
+            raise SchemaValidationError(
+                f"'**Superseded By:**' resolves to {resolved_sup}, expected {expected_sup}"
+            )
+
+    if not re.search(r"^>\s*\*\*Archived:\*\*\s+.+$", head_arch, flags=re.MULTILINE):
+        raise SchemaValidationError(
+            "Archived article must include an archival notice blockquote ('> **Archived:** ...') beneath the header."
+        )
+
+    cleaned_for_headings = re.sub(r"```.*?```", "", archived_text, flags=re.DOTALL)
+    cl_m = re.search(r"^## Changelog\s*$", cleaned_for_headings, flags=re.MULTILINE)
+    if not cl_m:
+        raise SchemaValidationError("Archived article is missing required '## Changelog' section at the bottom.")
+    after_cl = cleaned_for_headings[cl_m.end():]
+    trailing_h2 = re.search(r"^##\s+(.+)$", after_cl, flags=re.MULTILINE)
+    if trailing_h2:
+        raise SchemaValidationError(
+            f"'## Changelog' must be the bottom-most section in archived file, found '## {trailing_h2.group(1).strip()}'."
+        )
+    if not re.search(r"^\s*[-*]\s+\*\*[^*]+:\*\*\s+.+$", after_cl, flags=re.MULTILINE):
+        raise SchemaValidationError("Archived '## Changelog' must contain at least one '- **Mon DD, YYYY:** <summary>' entry.")
+
+    arch_dir = os.path.dirname(arch_path)
+    broken_links: list[str] = []
+    for raw_link in sorted(extract_markdown_links(archived_text)):
+        target = raw_link.split("#", 1)[0].strip()
+        if not target or target.startswith(("http://", "https://", "mailto:")) or not target.endswith(".md"):
+            continue
+        resolved = os.path.normpath(os.path.join(arch_dir, target))
+        if not os.path.isfile(resolved):
+            broken_links.append(f"{raw_link} -> {resolved}")
+    if broken_links:
+        raise SchemaValidationError(
+            f"Archived article contains broken relative .md links: {broken_links}"
+        )
+
+    return {
+        "title": arch_title,
+        "date": arch_date,
+        "status": arch_status,
+        "retired_date": retired_date,
+        "superseded_by_link": superseded_link,
     }
 
 
@@ -1033,6 +1281,84 @@ def _run_self_test() -> None:
     except SchemaValidationError:
         pass
 
+    # Verify retirement schemas & verify_retirement_mutation()
+    retire_audit_sample = {
+        "article_path": "articles/cloud-native/legacy-tool.md",
+        "title": "Legacy Tool Overview",
+        "date": "July 20, 2026",
+        "retirement_reason": "Superseded by pure open-source replacement (Invariant 1).",
+        "core_concepts": ["Ephemeral microVM isolation"],
+        "oss_alignment_mapping": ["Proprietary sandbox -> Firecracker + Kata Containers"],
+        "inbound_article_links": ["articles/cloud-native/sibling.md"],
+        "reading_trail_references": ["Air-Gapped & Isolated Compute"],
+        "has_review_report": False,
+    }
+    validate_against_schema(retire_audit_sample, RETIREMENT_AUDIT_SCHEMA, "retire_audit")
+
+    retire_result_sample = {
+        "action": "Retired",
+        "article_path": "articles/cloud-native/legacy-tool.md",
+        "archive_path": "archive/cloud-native/legacy-tool.md",
+        "title": "Legacy Tool Overview",
+        "date": "July 20, 2026",
+        "retired_date": "December 3, 2026",
+        "retirement_reason": "Superseded by pure open-source replacement.",
+        "superseded_by": "articles/cloud-native/open-source-sandbox.md",
+        "changelog_summary": "Retired proprietary article and superseded with pure open-source guide.",
+        "reciprocal_articles_touched": ["articles/cloud-native/sibling.md"],
+    }
+    validate_against_schema(retire_result_sample, RETIREMENT_RESULT_SCHEMA, "retire_result")
+    validate_against_schema(retire_result_sample, INDEX_HANDOFF_SCHEMA, "retire_handoff")
+
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp_retire:
+        tmp_path = os.path.join(tmp_retire)
+        os.makedirs(os.path.join(tmp_path, "articles", "cloud-native"), exist_ok=True)
+        os.makedirs(os.path.join(tmp_path, "archive", "cloud-native"), exist_ok=True)
+        rep_abs = os.path.join(tmp_path, "articles", "cloud-native", "open-source-sandbox.md")
+        with open(rep_abs, "w", encoding="utf-8") as fh:
+            fh.write("# Open-Source Sandbox\n\n**Date:** December 3, 2026\n")
+        arch_abs = os.path.join(tmp_path, "archive", "cloud-native", "legacy-tool.md")
+        orig_abs = os.path.join(tmp_path, "articles", "cloud-native", "legacy-tool.md")
+        before_retire_md = "# Legacy Tool Overview\n\n**Date:** July 20, 2026\n\nBody.\n"
+        archived_ok_md = (
+            "# Legacy Tool Overview\n\n"
+            "**Date:** July 20, 2026\n"
+            "**Status:** Retired (Superseded)\n"
+            "**Retired:** December 3, 2026\n"
+            "**Superseded By:** [Open-Source Sandbox](../../articles/cloud-native/open-source-sandbox.md)\n\n"
+            "> **Archived:** This article was retired for Invariant 1 pure open-source alignment.\n\n"
+            "Body.\n\n"
+            "## Changelog\n\n"
+            "- **Dec 3, 2026:** Retired and archived; superseded by Open-Source Sandbox.\n"
+            "- **Jul 20, 2026:** Initial publication.\n"
+        )
+        with open(arch_abs, "w", encoding="utf-8") as fh:
+            fh.write(archived_ok_md)
+        retire_gate = verify_retirement_mutation(
+            before_retire_md,
+            archived_ok_md,
+            arch_abs,
+            orig_abs,
+            superseded_by_rel="articles/cloud-native/open-source-sandbox.md",
+            repo_root=tmp_path,
+        )
+        assert retire_gate["status"] == "Retired (Superseded)"
+        # Negative check: missing archival callout must fail
+        try:
+            verify_retirement_mutation(
+                before_retire_md,
+                archived_ok_md.replace("> **Archived:**", "Archived note:"),
+                arch_abs,
+                orig_abs,
+                superseded_by_rel="articles/cloud-native/open-source-sandbox.md",
+                repo_root=tmp_path,
+            )
+            raise AssertionError("Expected SchemaValidationError when archival callout is missing")
+        except SchemaValidationError:
+            pass
+
     ensure_dependencies(["json", "re"])
     ver_cmd = build_python_cmd("--version")
     assert ver_cmd[-2:] == ["-B", "--version"], f"Unexpected build_python_cmd: {ver_cmd}"
@@ -1040,7 +1366,7 @@ def _run_self_test() -> None:
     assert "Python" in (ver_proc.stdout or ver_proc.stderr)
 
     print(
-        "✅ schemas.py self-test passed (5 schemas, link-retention & Invariant 3 mutation gate, "
+        "✅ schemas.py self-test passed (7 schemas, Invariant 3 & Invariant 5 mutation gates, "
         "uv/pip helpers, anti-inflation clamp, math & Check 7 renderer verified)."
     )
 

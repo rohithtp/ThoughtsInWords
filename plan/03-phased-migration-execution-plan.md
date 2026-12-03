@@ -13,6 +13,7 @@
 | **Phase 2** | `8.5 / 10` | Shared rules & single-writer reconciliation | [`.agent/rules/AGENTS.md`](../.agent/rules/AGENTS.md) + `SKILL.md` deduplication *(Completed — Option 4)*; [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py) + `INDEX_HANDOFF_SCHEMA` *(Implemented — Option A4)* | **Low–Medium** |
 | **Phase 3** | `8.0 / 10` | Scoped content agents & VCS verification gate | Single-writer content skill partitioning (`create_article`, `update_article`, `simplify_article`) + pre-push [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) *(Implemented — Options 4 + A4)* | **Medium** |
 | **Phase 4** | `9.7 / 10` | Grow to Pure Hybrid Control Plane | `verify_article_mutation()` + [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) + `reciprocal_articles_touched` expansion in `reconcile_indexes.py` + batch/least-privilege `run_review_workflow.py` + Check 8 4-engine gates *(Implemented — Option H3)* | **Low** |
+| **Phase 5** | `9.0 / 10` | Governed Article Retirement & Archival | Invariant 5 in [`AGENTS.md`](../.agent/rules/AGENTS.md) + retirement schemas & `verify_retirement_mutation()` in `schemas.py` + [`retire_article`](../.agent/skills/retire_article/SKILL.md) / [`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py) + `archive/` support in `reconcile_indexes.py` + Check 9 & 5th Check 8 engine *(Implemented)* | **Low** |
 
 ---
 
@@ -105,3 +106,25 @@
 * `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/create_article/scripts/run_content_workflow.py --self-test` exits `0`.
 * `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/organize_readme/scripts/reconcile_indexes.py --self-test` exits `0`.
 * `bash verify_links.sh` passes Checks 1–8 with exit code `0` across all 4 compiled/self-tested Python engines and 100% resolved control-plane/plan links.
+
+---
+
+## Phase 5: Governed Article Retirement & Archival Lifecycle *(Implemented — Invariant 5)*
+
+**Target Outcome:** Enable clean retirement and pure-OSS supersession of legacy articles into `archive/<category>/<slug>.md` with zero broken inbound links, Reading Trail continuity, preserved historical changelogs, and deterministic Check 9 verification.
+
+### Step-by-Step Tasks
+
+1. **Add Invariant 5 to [`.agent/rules/AGENTS.md`](../.agent/rules/AGENTS.md) *(Implemented)*:**
+   * Codifies `archive/<category>/<kebab-case-slug>.md`, [`archive/README.md`](../archive/README.md), immutable `**Date:**`, `**Status:** Retired (Superseded|Archived)`, `**Retired:**`, optional `**Superseded By:**`, archival blockquote (`> **Archived:** ...`), bottom `## Changelog`, inbound link / Reading Trail / historical `CHANGELOG.md` migration, and `archive/reviews/` paired report archival.
+2. **Extend [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py) *(Implemented)*:**
+   * Added `RETIREMENT_AUDIT_SCHEMA`, `RETIREMENT_RESULT_SCHEMA`, `"Retired"` handoff fields in `INDEX_HANDOFF_SCHEMA`, `verify_retirement_mutation()`, and positive/negative self-test assertions (7 schemas total).
+3. **Deploy [`retire_article/SKILL.md`](../.agent/skills/retire_article/SKILL.md) & [`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py) *(Implemented)*:**
+   * Implements a 4-stage `run_workflow` orchestrator supporting `mode="archive"` and `mode="supersede"` (Stage 1 read-only `Retirement Auditor` → Stage 2 optional pure-OSS `Replacement Author` → Stage 3 scoped `Retirement Remediator` + `verify_retirement_mutation()` → Stage 4 single-writer `reconcile_indexes.py` handoff + optional `chain_review=True`), verified via offline `--self-test`.
+4. **Extend [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py) & [`verify_links.sh`](../verify_links.sh) *(Implemented)*:**
+   * Added `scan_archived_articles()`, `reconcile_archive_readme()`, Reading Trail rewiring, active index removal, root `README.md` archive ledger pointer, historical `articles/CHANGELOG.md` link rewriting, article-local `.md` link sanitization in changelog summaries, and `--self-test` coverage.
+   * Added **Check 9 (Archive Integrity & Retirement Compliance)** to [`verify_links.sh`](../verify_links.sh), registered `run_retire_workflow.py` as the 5th `--self-test` engine in Check 8, and added `.agent/skills/retire_article/scripts` to `extraPaths` in [`pyrightconfig.json`](../pyrightconfig.json) and [`pyproject.toml`](../pyproject.toml).
+
+### Phase 5 Acceptance Criteria
+* `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/retire_article/scripts/run_retire_workflow.py --self-test` exits `0`.
+* End-to-end validation: retiring `articles/cloud-native/vercel-sandbox.md` into [`archive/cloud-native/vercel-sandbox.md`](../archive/cloud-native/vercel-sandbox.md) and superseding it with [`articles/cloud-native/open-source-ephemeral-compute-sandboxes.md`](../articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) passes `bash verify_links.sh` Checks 1–9 (`exit 0`).

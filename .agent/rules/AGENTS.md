@@ -1,6 +1,6 @@
 # ThoughtsInWords Repository Governance Rules
 
-This rule governs all article authoring, updating, simplification, multi-persona review, and index reconciliation workflows in **ThoughtsInWords**.
+This rule governs all article authoring, updating, simplification, multi-persona review, retirement/archival, and index reconciliation workflows in **ThoughtsInWords**.
 
 ## Invariant 1 — Pure Open-Source Systems Mandate & `Scope & Licensing Note`
 
@@ -30,5 +30,11 @@ This rule governs all article authoring, updating, simplification, multi-persona
 
 * **Hybrid Window `[NEW]` Formula:** Keep `[NEW]` on all articles published within **7 days** of the newest article's `**Date:**`, bounded by a minimum of `3` and maximum of `5`: `expected_count = min(5, max(3, count_within_7_days))`.
 * **`[UPDATED]` Exclusivity & Cap:** Maintain at most `5` revised entries under `* **Recently Updated (Revision Trail, Max 5):**` in [`README.md`](../../README.md) and [`articles/README.md`](../../articles/README.md). An article holding `[NEW]` must **never** simultaneously hold `[UPDATED]`.
-* **1-to-1 Index & Changelog Parity:** `[NEW]`, `[UPDATED]`, and category/total article counts must match 1-to-1 between [`README.md`](../../README.md) and [`articles/README.md`](../../articles/README.md), and every lifecycle event (`Added`, `Updated`, `Simplified`, `Reviewed & Updated`, `Rotated (\`[NEW]\`)`) must be recorded under `### Month Day, Year` in [`articles/CHANGELOG.md`](../../articles/CHANGELOG.md) per [`organize_readme/SKILL.md`](../skills/organize_readme/SKILL.md).
-* **Mandatory Verification Gate:** Every content or index mutation must pass `bash verify_links.sh` ([`verify_links.sh`](../../verify_links.sh) Checks 1–8 == exit code `0`).
+* **1-to-1 Index & Changelog Parity:** `[NEW]`, `[UPDATED]`, and category/total article counts must match 1-to-1 between [`README.md`](../../README.md) and [`articles/README.md`](../../articles/README.md), and every lifecycle event (`Added`, `Updated`, `Simplified`, `Reviewed & Updated`, `Retired`, `Rotated (\`[NEW]\`)`) must be recorded under `### Month Day, Year` in [`articles/CHANGELOG.md`](../../articles/CHANGELOG.md) per [`organize_readme/SKILL.md`](../skills/organize_readme/SKILL.md).
+* **Mandatory Verification Gate:** Every content, retirement, or index mutation must pass `bash verify_links.sh` ([`verify_links.sh`](../../verify_links.sh) Checks 1–9 == exit code `0`).
+
+## Invariant 5 — Article Retirement & Archival Lifecycle
+
+* **Archive Directory Layout:** Retired articles move from `articles/<category>/<slug>.md` to `archive/<category>/<kebab-case-slug>.md` (preserving `kebab-case.md` naming and zero empty directories) and are cataloged in [`archive/README.md`](../../archive/README.md) so active `articles/` counts and `[NEW]`/`[UPDATED]` cohorts remain clean.
+* **Immutable Dates & Archival Metadata:** Every archived article **MUST** preserve its original `**Date:** Month Day, Year` verbatim, add `**Status:** Retired (Superseded)` or `**Status:** Retired (Archived)` and `**Retired:** Month Day, Year` directly beneath `**Date:**`, include `**Superseded By:** [Replacement Title](../../articles/<category>/<new-slug>.md)` when superseded, display an archival notice blockquote (`> **Archived:** ...`) beneath the header, and append a retirement bullet to its bottom `## Changelog`.
+* **Zero-Broken-Link Migration:** Before completing retirement, every inbound link across `articles/` and `articles/README.md` (including Reading Trails) **MUST** be rewired to the replacement article (or removed/noted if archived without replacement), historical links in [`articles/CHANGELOG.md`](../../articles/CHANGELOG.md) updated to `../archive/<category>/<slug>.md`, relative links inside the archived file adjusted to resolve from `archive/<category>/`, and any paired review report moved to `archive/reviews/<category>/<slug>-review.md`.

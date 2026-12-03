@@ -84,7 +84,7 @@ Topics that span multiple folders can be explored through these curated paths:
 * **Security, Identity & Trust:**
   [Understanding OAuth 2.0](devops/understanding-oauth2.md) → [OIDC Introduction & History](devops/oidc-protocol-introduction-and-history.md) → [OIDC in OAuth 2.0 to 2.1](devops/oidc-changes-oauth2-to-oauth21.md) → [Policy Brain: ABAC](devops/policy-brain-abac-and-future.md) → [National-Scale SSO Requirements](design/national-sso-requirements.md) → [RBAC vs. Modular Role-Focused Apps](design/rbac-vs-modular-role-focused-applications.md) → [MITM in Distributed Apps](distributed-systems/mitm-in-heterogeneous-distributed-applications.md) → [Preventing MITM in React + Django](frontend/preventing-mitm-react-django.md)
 * **Air-Gapped & Isolated Compute:**
-  [Air-Gapped Environment Dev & Deployment](cloud-native/air-gapped-environment-development-deployment.md) → [Multi-Tenant Data Isolation](cloud-native/data-isolation-multi-tenant-multi-stage.md) → [Vercel Sandbox](cloud-native/vercel-sandbox.md) → [Sandbox & Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md) → [Public Font CDNs Anti-Pattern](frontend/airgapped-font-cdn-anti-pattern.md) → [Airgapped Production Font Deployment](frontend/airgapped-production-font-deployment.md)
+  [Air-Gapped Environment Dev & Deployment](cloud-native/air-gapped-environment-development-deployment.md) → [Multi-Tenant Data Isolation](cloud-native/data-isolation-multi-tenant-multi-stage.md) → [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](cloud-native/open-source-ephemeral-compute-sandboxes.md) → [Sandbox & Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md) → [Public Font CDNs Anti-Pattern](frontend/airgapped-font-cdn-anti-pattern.md) → [Airgapped Production Font Deployment](frontend/airgapped-production-font-deployment.md)
 * **Mental Models & Engineering Longevity:**
   [The Slow Navigator Framework](philosophy/the-slow-navigator-framework.md) → [Chasing Different Phantoms in Info Dev](philosophy/chasing-different-phantoms-in-information-development.md) → [Phantoms in Development & Debugging](philosophy/phantoms-in-development-and-debugging.md) → [Critical Thinking: Managing Emotions](philosophy/critical-thinking-managing-emotions.md) → [Ageless Programming](philosophy/ageless-programming.md) → [The Silent Architecture of Utility Modules](design/silent-architecture-of-utility-modules.md)
 
@@ -120,8 +120,8 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Air-Gapped Environment Development and Deployment: Data Isolation Behind the Wall](cloud-native/air-gapped-environment-development-deployment.md)
 - [Cloud-Native Applications: Architecture, Resilience, and Migration](cloud-native/cloud-native-applications.md)
 - [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](cloud-native/data-isolation-multi-tenant-multi-stage.md) [UPDATED]
-- [Sandbox and Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md)
-- [Vercel Sandbox: An Ephemeral Compute Primitive for Untrusted Code](cloud-native/vercel-sandbox.md)
+- [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](cloud-native/open-source-ephemeral-compute-sandboxes.md) [NEW]
+- [Sandbox and Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md) [UPDATED]
 
 ### Design
 
@@ -142,7 +142,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [API Health and Future Capabilities: Non-Functional Requirements for APIs](devops/api-health-and-nfr.md)
 - [API History and Future: From System Calls to AI-Native Meshes](devops/api-history-and-future.md)
-- [Architecting High-Throughput API Gateways for Device Certification and Innovation Sandboxes](devops/high-throughput-api-gateways-device-certification-sandboxes.md) [NEW]
+- [Architecting High-Throughput API Gateways for Device Certification and Innovation Sandboxes](devops/high-throughput-api-gateways-device-certification-sandboxes.md)
 - [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](devops/design-first-partner-api-openapi-architecture.md) [UPDATED]
 - [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) [NEW]
 - [Holy Grail: A Journey in Standardization of Strategies for Resource Bundle Consumption](devops/holy-grail-resource-bundle-standardization.md)
@@ -271,7 +271,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [PodPDF: Free & Open Source Markdown-to-PDF Generator (Bun & Puppeteer)](tools/podpdf-usage-guide.md)
 - [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](tools/google-password-manager-sync-strategy.md)
 - [Top Online Markdown Editors for Uploading to Scribd](tools/markdown-editors-for-scribd-upload.md)
-- [Why I Chose WezTerm over Alacritty and Kitty](tools/wezterm-choice.md) [UPDATED]
+- [Why I Chose WezTerm over Alacritty and Kitty](tools/wezterm-choice.md)
 - [Why Neovim Is the Future of Text Editing](tools/neovim-guide.md)
 
 ### Travel

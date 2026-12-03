@@ -1,0 +1,13 @@
+# Retired & Archived Articles
+
+Welcome to the archival ledger for **ThoughtsInWords** ([Root Overview](../README.md) | [Full Article Index](../articles/README.md) | [Garden Changelog](../articles/CHANGELOG.md) | [Review Reports](../reviews/README.md)).
+
+Articles listed here have been retired from the active digital garden under [Invariant 5](../.agent/rules/AGENTS.md) via the [Retire Article Skill](../.agent/skills/retire_article/SKILL.md)—typically because they were superseded by pure open-source, architecture-aligned replacements or consolidated into newer guides. Original publication dates and historical context are preserved intact.
+
+---
+
+## Archive Index (1 Archived)
+
+| Archived Article | Category | Original Date | Retired Date | Status | Superseded By |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| [Vercel Sandbox: An Ephemeral Compute Primitive](cloud-native/vercel-sandbox.md) | `cloud-native` | Jul 20, 2026 | Dec 3, 2026 | `Retired (Superseded)` | [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](../articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) |

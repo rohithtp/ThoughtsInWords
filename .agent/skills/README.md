@@ -1,8 +1,8 @@
 # ThoughtsInWords Agent Skills Directory
 
-Welcome to the agentic control plane for **ThoughtsInWords** ([Root Overview](../../README.md) | [Full Article Index](../../articles/README.md) | [Review Reports Index](../../reviews/README.md) | [Activity Changelog](../../articles/CHANGELOG.md) | [Repository Rules](../rules/AGENTS.md)).
+Welcome to the agentic control plane for **ThoughtsInWords** ([Root Overview](../../README.md) | [Full Article Index](../../articles/README.md) | [Review Reports Index](../../reviews/README.md) | [Archive Ledger](../../archive/README.md) | [Activity Changelog](../../articles/CHANGELOG.md) | [Repository Rules](../rules/AGENTS.md)).
 
-The `.agent/skills/` folder houses **6 modular agent skills** (backed by 8 Markdown specification, reference, and template files totaling 546 lines plus 6 deterministic/orchestration scripts totaling 3,496 lines, statically indexed by [`pyrightconfig.json`](../../pyrightconfig.json) and managed via [`pyproject.toml`](../../pyproject.toml) / [`requirements.txt`](../../requirements.txt)) governed by the always-on workspace rule [`.agent/rules/AGENTS.md`](../rules/AGENTS.md) (34 lines). Together they form a **Pure Hybrid Control Plane (Option H3)** automating the complete lifecycle of the digital garden: ingesting, authoring, updating, and simplifying articles via scoped subagents and deterministic pre-handoff invariant/link-retention gates (`run_content_workflow.py` + `verify_article_mutation()`), running schema-validated multi-subagent `0–10` architectural audits (`run_review_workflow.py`), reconciling repository indexes and `reciprocal_articles_touched` trails via a single-writer engine (`reconcile_indexes.py`) executed through the `uv`-first / `pip`-fallback wrapper [`run_python.sh`](./organize_readme/scripts/run_python.sh), and publishing via Jujutsu (`jj`).
+The `.agent/skills/` folder houses **7 modular agent skills** governed by the always-on workspace rule [`.agent/rules/AGENTS.md`](../rules/AGENTS.md) (Invariants 1–5), statically indexed by [`pyrightconfig.json`](../../pyrightconfig.json) and managed via [`pyproject.toml`](../../pyproject.toml) / [`requirements.txt`](../../requirements.txt). Together they form a **Pure Hybrid Control Plane (Option H3)** automating the complete lifecycle of the digital garden: ingesting, authoring, updating, simplifying, and retiring/archiving articles via scoped subagents and deterministic pre-handoff invariant/link-retention gates (`run_content_workflow.py`, `run_retire_workflow.py`, `verify_article_mutation()`, `verify_retirement_mutation()`), running schema-validated multi-subagent `0–10` architectural audits (`run_review_workflow.py`), reconciling repository indexes, archive ledgers, and `reciprocal_articles_touched` trails via a single-writer engine (`reconcile_indexes.py`) executed through the `uv`-first / `pip`-fallback wrapper [`run_python.sh`](./organize_readme/scripts/run_python.sh), and publishing via Jujutsu (`jj`).
 
 ---
 
@@ -14,27 +14,28 @@ Before cataloging individual capabilities, this control plane is evaluated acros
 
 | # | Architectural Parameter | Scale Required (`0–10`) | Scope & Engineering Rationale |
 | :-: | :--- | :---: | :--- |
-| **1** | **Discovery & Context Window Scale** | `2.5` | Small, bounded markdown surface area: 1 always-on rule file (`AGENTS.md`, 34 lines) + 6 skill directories (8 Markdown files, 546 lines) + 6 scripts (`prepare_commit.sh`, `run_python.sh`, `reconcile_indexes.py`, `run_content_workflow.py`, `schemas.py`, `run_review_workflow.py`; 3,496 lines), easily indexed in one context pass. |
-| **2** | **Agentic Compute & Orchestration Scale** | `2.0` / `8.0` | `2.0` for static index/skill discovery; peaks at `8.0` at runtime across [`review_article`](./review_article/SKILL.md) (3 stateful read-only reviewer handles across Stage 1/Stage 4 + batch `article_paths`) and [`run_content_workflow.py`](./create_article/scripts/run_content_workflow.py) (parallel scoped content subagents via `workspace: "share"`). |
-| **3** | **State Mutation & Blast Radius Scale** | `1.5` / `8.0` | `1.5` for documenting `.agent/skills/README.md`; `8.0` across the skills themselves, partitioned so content workflows pass `verify_article_mutation()` before `reconcile_indexes.py` mutates singleton indexes (`README.md`, `articles/README.md`, `articles/CHANGELOG.md`, `reviews/README.md`). |
-| **4** | **Cross-Skill Dependency & DAG Coupling Scale** | `8.0` | High workflow coupling: `create_article`, `update_article`, `simplify_article`, and `review_article` inherit invariants from `.agent/rules/AGENTS.md`, validate article mutations in `schemas.py`, and emit `INDEX_HANDOFF_SCHEMA` payloads (including `reciprocal_articles_touched`) to `reconcile_indexes.py` and `verify_links.sh`. |
-| **5** | **Governance & Repository Invariant Scale** | `9.0` | Strict invariant surface centralized in `.agent/rules/AGENTS.md`: Hybrid Window `[NEW]` math, `[UPDATED]` exclusivity, Pure Open-Source Systems mandate, immutable `**Date:**`, zero-loss link retention, and a 12-parameter `0–10` review rubric. |
-| **6** | **Verification & Deterministic Gate Scale** | `9.0` | Backed by [`verify_links.sh`](../../verify_links.sh) (Checks 1–8), `schemas.py --self-test` (5 schemas + link-retention/Invariant 3 gate + anti-inflation validation), `run_review_workflow.py --self-test` (single & batch 5-stage pipeline), `run_content_workflow.py --self-test` (create/update/batch simplify + link-drop rejection), and `reconcile_indexes.py --self-test`. |
+| **1** | **Discovery & Context Window Scale** | `2.5` | Small, bounded markdown surface area: 1 always-on rule file (`AGENTS.md`, 40 lines, Invariants 1–5) + 7 skill directories (9 Markdown files, 598 lines) + 7 scripts (`prepare_commit.sh`, `run_python.sh`, `reconcile_indexes.py`, `run_content_workflow.py`, `run_retire_workflow.py`, `schemas.py`, `run_review_workflow.py`; 4,720 lines), easily indexed in one context pass. |
+| **2** | **Agentic Compute & Orchestration Scale** | `2.0` / `8.0` | `2.0` for static index/skill discovery; peaks at `8.0` at runtime across [`review_article`](./review_article/SKILL.md) (3 stateful read-only reviewer handles across Stage 1/Stage 4 + batch `article_paths`), [`retire_article`](./retire_article/SKILL.md) (4-stage audit/replace/archive/reconcile workflow + optional `chain_review`), and [`run_content_workflow.py`](./create_article/scripts/run_content_workflow.py) (parallel scoped content subagents via `workspace: "share"`). |
+| **3** | **State Mutation & Blast Radius Scale** | `1.5` / `8.0` | `1.5` for documenting `.agent/skills/README.md`; `8.0` across the skills themselves, partitioned so content and retirement workflows pass `verify_article_mutation()` / `verify_retirement_mutation()` before `reconcile_indexes.py` mutates singleton indexes (`README.md`, `articles/README.md`, `articles/CHANGELOG.md`, `reviews/README.md`, `archive/README.md`). |
+| **4** | **Cross-Skill Dependency & DAG Coupling Scale** | `8.5` | High workflow coupling: `create_article`, `update_article`, `simplify_article`, `review_article`, and `retire_article` inherit Invariants 1–5 from `.agent/rules/AGENTS.md`, validate mutations in `schemas.py`, and emit `INDEX_HANDOFF_SCHEMA` payloads (including `reciprocal_articles_touched` and `"Retired"`) to `reconcile_indexes.py` and `verify_links.sh`. |
+| **5** | **Governance & Repository Invariant Scale** | `9.5` | Strict invariant surface centralized in `.agent/rules/AGENTS.md`: Hybrid Window `[NEW]` math, `[UPDATED]` exclusivity, Pure Open-Source Systems mandate, immutable `**Date:**`, zero-loss link retention, a 12-parameter `0–10` review rubric, and Invariant 5 archival/supersession rules. |
+| **6** | **Verification & Deterministic Gate Scale** | `9.5` | Backed by [`verify_links.sh`](../../verify_links.sh) (Checks 1–9), `schemas.py --self-test` (7 schemas + Invariant 3/5 gates + anti-inflation validation), `run_review_workflow.py --self-test`, `run_content_workflow.py --self-test`, `run_retire_workflow.py --self-test`, and `reconcile_indexes.py --self-test`. |
 | **7** | **Documentation Depth & Dual-Audience Ergonomics** | `8.0` | Must serve both **human maintainers** (navigating workflows, invariants, and VCS rules) and **AI agents** (fast capability routing, preconditions, and execution contracts). |
-| **8** | **Operational Maintenance & Drift-Prevention Scale** | `6.5` | Centralizing declarative invariants in `.agent/rules/AGENTS.md`, article mutation checks in `schemas.py`, index writes in `reconcile_indexes.py`, and workflow orchestration in `run_content_workflow.py` / `run_review_workflow.py` prevents multi-file rule and arithmetic drift. |
+| **8** | **Operational Maintenance & Drift-Prevention Scale** | `6.5` | Centralizing declarative invariants in `.agent/rules/AGENTS.md`, mutation checks in `schemas.py`, index/archive writes in `reconcile_indexes.py`, and workflow orchestration in `run_content_workflow.py` / `run_review_workflow.py` / `run_retire_workflow.py` prevents multi-file rule and arithmetic drift. |
 
 ### 1.2 Architectural Maturity Scorecard of Existing Skills (`0–10`)
 
-Each skill in `.agent/skills/` is rated below across 5 architectural dimensions (`0.0–10.0`):
+Each of the 7 skills in `.agent/skills/` is rated below across 5 architectural dimensions (`0.0–10.0`):
 
 | Skill | Determinism | Invariant Coverage | Multi-Agent Orchestration | Verification Coupling | Idempotency & Safety | Composite (`0–10`) | Key Architectural Observation |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | [`review_article`](./review_article/SKILL.md) | `10.0` | `9.9` | `9.9` | `9.9` | `9.8` | **`9.9`** | *(Upgraded `9.1 → 9.7 → 9.9` via Options B4 + A4 + H3)* Stateful `run_workflow` module ([`run_review_workflow.py`](./review_article/scripts/run_review_workflow.py)) with configurable `reviewer_type` / model tiering, batch `article_paths`, Stage 3 `verify_article_mutation()` gate, [`schemas.py`](./review_article/scripts/schemas.py) anti-inflation clamping, and single-writer `reconcile_indexes.py` handoff. |
-| [`organize_readme`](./organize_readme/SKILL.md) | `9.9` | `9.9` | `9.6` | `9.8` | `9.8` | **`9.8`** | *(Upgraded `7.8 → 9.5 → 9.8` via Options A4 + H3)* Deterministic single-writer [`reconcile_indexes.py`](./organize_readme/scripts/reconcile_indexes.py) expanding `reciprocal_articles_touched` into validated `"Updated"` handoffs, computing `[NEW]`/`[UPDATED]` parity, updating counts/changelogs/reviews, and verified via `--self-test` + `verify_links.sh`. |
+| [`organize_readme`](./organize_readme/SKILL.md) | `9.9` | `9.9` | `9.6` | `9.9` | `9.8` | **`9.8`** | *(Upgraded `7.8 → 9.5 → 9.8` via Options A4 + H3 + Phase 5)* Deterministic single-writer [`reconcile_indexes.py`](./organize_readme/scripts/reconcile_indexes.py) expanding `reciprocal_articles_touched`, handling `"Retired"` handoffs, rewiring Reading Trails, managing `archive/README.md`, computing `[NEW]`/`[UPDATED]` parity, and verified via `--self-test` + `verify_links.sh` (Checks 1–9). |
+| [`retire_article`](./retire_article/SKILL.md) | `9.7` | `9.8` | `9.6` | `9.9` | `9.6` | **`9.7`** | *(Added in Phase 5 — Invariant 5)* 4-stage `run_workflow` orchestrator ([`run_retire_workflow.py`](./retire_article/scripts/run_retire_workflow.py)) supporting `archive` and `supersede` modes: read-only `Retirement Auditor`, optional pure-OSS replacement authoring, scoped archival + sibling link rewiring, `verify_retirement_mutation()`, optional `chain_review`, and Check 9 verification. |
 | [`create_article`](./create_article/SKILL.md) | `9.6` | `9.6` | `9.6` | `9.8` | `9.4` | **`9.6`** | *(Upgraded `7.3 → 8.8 → 9.6` via Options A4 + H3)* Scoped authoring backed by [`run_content_workflow.py`](./create_article/scripts/run_content_workflow.py) (`mode="create"`), `CONTENT_MUTATION_RESULT_SCHEMA` + `verify_article_mutation()`, optional `chain_review`, and atomic `reconcile_indexes.py` handoff. |
 | [`update_article`](./update_article/SKILL.md) | `9.6` | `9.6` | `9.5` | `9.8` | `9.5` | **`9.6`** | *(Upgraded `7.7 → 8.9 → 9.6` via Options A4 + H3)* Scoped edits backed by [`run_content_workflow.py`](./create_article/scripts/run_content_workflow.py) (`mode="update"`), immutable `**Date:**` & link-retention diffing, reciprocal backfill sync, and `reconcile_indexes.py` handoff. |
 | [`simplify_article`](./simplify_article/SKILL.md) | `9.6` | `9.6` | `9.5` | `9.8` | `9.5` | **`9.6`** | *(Upgraded `7.0 → 8.8 → 9.6` via Options A4 + H3)* Parallel batch-ready (`workspace: "share"`) structural refactoring via [`run_content_workflow.py`](./create_article/scripts/run_content_workflow.py) (`mode="simplify"`), deterministic 100% link-retention diff gate, and single-writer handoff. |
-| [`commit_and_push`](./commit_and_push/SKILL.md) | `9.6` | `9.2` | `2.0` | `9.8` | `9.4` | **`8.0`** | Two-phase guarded `jj` workflow via [`prepare_commit.sh`](./commit_and_push/scripts/prepare_commit.sh): enforces `verify_links.sh` (Checks 1–8 across all 4 Python engines) before `jj describe` / `jj bookmark set`, parameterizes target bookmark (default `main`), and routes failures to `organize_readme`. |
+| [`commit_and_push`](./commit_and_push/SKILL.md) | `9.6` | `9.2` | `2.0` | `9.9` | `9.4` | **`8.0`** | Two-phase guarded `jj` workflow via [`prepare_commit.sh`](./commit_and_push/scripts/prepare_commit.sh): enforces `verify_links.sh` (Checks 1–9 across all 5 Python engines) before `jj describe` / `jj bookmark set`, parameterizes target bookmark (default `main`), and routes failures to `organize_readme`. |
 
 > **Architect's Note on Scoring:** The `Multi-Agent Orchestration` score reflects whether a skill requires subagent fan-out (`review_article` and batch content workflows do; atomic skills like `commit_and_push` intentionally do not, scoring `9.5` ex-orchestration). `Composite` is the equal-weighted mean across the 5 columns.
 
@@ -52,12 +53,17 @@ flowchart TD
     Route -->|"Expand or revise"| Update["update_article"]
     Route -->|"Reformat or clean prose"| Simplify["simplify_article"]
     Route -->|"Audit quality (0-10)"| Review["review_article"]
+    Route -->|"Retire or supersede"| Retire["retire_article"]
     Route -->|"Repair index or badges"| Organize["organize_readme"]
     Route -->|"Publish changes"| Push["commit_and_push"]
 
     Create & Update & Simplify -->|"mode: create / update / simplify"| ContentWF["run_content_workflow.py (Scoped Agent / Batch Parallel)"]
     ContentWF -->|"verify_article_mutation() (Invariants 1-3 + 100% Link Retention)"| ContentGate{"Pre-Handoff Gate"}
     ContentWF -.->|"Optional chain_review=True"| Review
+
+    Retire -->|"mode: archive / supersede"| RetireWF["run_retire_workflow.py (Audit -> Replace -> Archive & Rewire)"]
+    RetireWF -->|"verify_retirement_mutation() (Invariant 5)"| RetireGate{"Archival Gate"}
+    RetireWF -.->|"Optional chain_review=True"| Review
 
     subgraph FanOut["review_article: run_review_workflow.py (Single or Batch article_paths)"]
         Reviewer["Stage 1 & 4 Read-Only Handles (Reader, SME, Architect)"]
@@ -68,14 +74,15 @@ flowchart TD
 
     Review --> FanOut
     ContentGate -->|"INDEX_HANDOFF_SCHEMA (+ reciprocal_articles_touched)"| Sync["Single-Writer: reconcile_indexes.py"]
+    RetireGate -->|"INDEX_HANDOFF_SCHEMA (Retired + Added + reciprocal)"| Sync
     FanOut -->|"INDEX_HANDOFF_SCHEMA (Single or Batch)"| Sync
     Organize --> Sync
 
-    Sync --> Gate["verify_links.sh (Checks 1-8)"]
+    Sync --> Gate["verify_links.sh (Checks 1-9)"]
     Gate -->|"Exit 0"| Push
     Gate -->|"Errors found"| Organize
     Push -->|"prepare_commit.sh (verify_links.sh -> describe -> bookmark)"| Remote["jj git push --bookmark"]
-    Push -->|"Checks 1-8 fail"| Organize
+    Push -->|"Checks 1-9 fail"| Organize
 ```
 
 ---
@@ -87,9 +94,10 @@ flowchart TD
 | **Create Article** | [`create_article/`](./create_article/SKILL.md) | "create a new article", "add a summary of [URL]" | `articles/<category>/<slug>.md` (via `run_content_workflow.py` -> `reconcile_indexes.py`) | `verify_article_mutation()` + `reconcile_indexes.py` + `verify_links.sh` (Checks 1–8) |
 | **Update Article** | [`update_article/`](./update_article/SKILL.md) | "update article", "expand", "revise", "add a section to" | Existing article (+ optional reciprocal siblings -> `reconcile_indexes.py`) | `verify_article_mutation()` (100% link retention) + `reconcile_indexes.py` + `verify_links.sh` |
 | **Simplify Article** | [`simplify_article/`](./simplify_article/SKILL.md) | "simplify article", "make readable", "clean up format" | Existing article(s) via batch `workspace: "share"` -> `reconcile_indexes.py` | `verify_article_mutation()` (100% link retention) + `reconcile_indexes.py` + `verify_links.sh` |
-| **Review and Verify Article** | [`review_article/`](./review_article/SKILL.md) | Multi-persona quality audit, `0–10` scoring, architectural review | Target article(s), `reviews/<category>/<slug>-review.md` (`run_review_workflow.py` -> `reconcile_indexes.py`) | Stage 3 `verify_article_mutation()` + 4 `--self-test` gates + `verify_links.sh` |
-| **Organize README** | [`organize_readme/`](./organize_readme/SKILL.md) | "organize readme", "fix links", "update index" | Single-writer owner of `README.md`, `articles/README.md`, `reviews/README.md`, `articles/CHANGELOG.md` | `reconcile_indexes.py --self-test` + `bash verify_links.sh` (Checks 1–8) |
-| **Commit and Push with JJ** | [`commit_and_push/`](./commit_and_push/SKILL.md) | Save progress and push working copy to git remote | Jujutsu (`jj`) revision description, target bookmark (default `main`), remote git repository | `prepare_commit.sh` (`bash verify_links.sh` Checks 1–8) before `jj describe` / `bookmark set` / `jj git push` |
+| **Review and Verify Article** | [`review_article/`](./review_article/SKILL.md) | Multi-persona quality audit, `0–10` scoring, architectural review | Target article(s), `reviews/<category>/<slug>-review.md` (`run_review_workflow.py` -> `reconcile_indexes.py`) | Stage 3 `verify_article_mutation()` + 5 `--self-test` gates + `verify_links.sh` |
+| **Retire and Archive Article** | [`retire_article/`](./retire_article/SKILL.md) | "retire article", "archive article", "supersede with pure-OSS rewrite" | `archive/<category>/<slug>.md`, rewired siblings, optional replacement (`run_retire_workflow.py` -> `reconcile_indexes.py`) | `verify_retirement_mutation()` + `reconcile_indexes.py` + `verify_links.sh` (Checks 1–9) |
+| **Organize README** | [`organize_readme/`](./organize_readme/SKILL.md) | "organize readme", "fix links", "update index" | Single-writer owner of `README.md`, `articles/README.md`, `reviews/README.md`, `archive/README.md`, `articles/CHANGELOG.md` | `reconcile_indexes.py --self-test` + `bash verify_links.sh` (Checks 1–9) |
+| **Commit and Push with JJ** | [`commit_and_push/`](./commit_and_push/SKILL.md) | Save progress and push working copy to git remote | Jujutsu (`jj`) revision description, target bookmark (default `main`), remote git repository | `prepare_commit.sh` (`bash verify_links.sh` Checks 1–9) before `jj describe` / `bookmark set` / `jj git push` |
 
 ### 3.1 Create Article (`create_article`)
 
@@ -147,6 +155,14 @@ flowchart TD
   * **Two-Phase Guarded `jj` Publication Flow:** Phase 1 executes `prepare_commit.sh` locally (`set -euo pipefail`) to run `bash verify_links.sh` (Checks 1–8) **before** executing `jj describe -m "..."` and `jj bookmark set <bookmark> -r @` (default `main`). Phase 2 executes `jj git push --bookmark <bookmark>` only after Phase 1 exits `0`, isolating network access strictly to the push step.
   * **Hard Gate & Self-Healing Routing:** Aborts before any bookmark mutation if Checks 1–8 fail, forbids manual bypass, and routes index/badge/link drift to [`organize_readme`](./organize_readme/SKILL.md) before retrying.
 
+### 3.7 Retire and Archive Article (`retire_article`)
+
+* **Specification:** [`retire_article/SKILL.md`](./retire_article/SKILL.md)
+* **Supporting Script:** [`retire_article/scripts/run_retire_workflow.py`](./retire_article/scripts/run_retire_workflow.py)
+* **Core Capabilities:**
+  * **4-Stage Governed Retirement & Supersession:** Supports `mode="archive"` and `mode="supersede"` via read-only concept/inbound-link auditing (`RETIREMENT_AUDIT_SCHEMA`), optional pure-OSS replacement authoring, scoped archival move to `archive/<category>/<slug>.md` with Invariant 5 metadata and sibling link rewiring, deterministic `verify_retirement_mutation()`, and atomic single-writer reconciliation in [`reconcile_indexes.py`](./organize_readme/scripts/reconcile_indexes.py).
+  * **Zero-Broken-Link Guarantee:** Rewires active inbound links, `articles/README.md` Reading Trails, and historical `articles/CHANGELOG.md` links, updates `archive/README.md`, and gates on `bash verify_links.sh` (Checks 1–9).
+
 ---
 
 ## 4. Cross-Skill Repository Invariants & Governance Contract
@@ -160,7 +176,9 @@ Declarative repository invariants are centralized as an always-on workspace rule
    * `[NEW]` applies to all articles published within **7 days** of the newest article's `**Date:**`, clamped to min `3` and max `5`: `expected_count = min(5, max(3, count_within_7_days))`.
    * `[UPDATED]` applies to at most **5** revised articles (`**Last Updated:**` + `## Changelog`) that do **not** currently hold `[NEW]`.
    * Both badge sets and counts must match 1-to-1 between root [`README.md`](../../README.md) and [`articles/README.md`](../../articles/README.md), with events logged via [`organize_readme`](./organize_readme/SKILL.md) in [`articles/CHANGELOG.md`](../../articles/CHANGELOG.md).
-5. **Automated Verification Gate ([`verify_links.sh`](../../verify_links.sh)):**
+5. **Invariant 5 — Article Retirement & Archival Lifecycle:**
+   * Retired articles move from `articles/<category>/<slug>.md` to `archive/<category>/<kebab-case-slug>.md`, preserve immutable `**Date:**`, add `**Status:** Retired (Superseded|Archived)`, `**Retired:**`, optional `**Superseded By:**`, archival blockquote (`> **Archived:** ...`), rebased internal links, and bottom `## Changelog`, and are indexed in [`archive/README.md`](../../archive/README.md) with all active inbound links, Reading Trails, and historical `articles/CHANGELOG.md` links migrated cleanly.
+6. **Automated Verification Gate ([`verify_links.sh`](../../verify_links.sh)):**
    * **Check 1 / 1b / 1c:** Every relative `.md` link in `articles/README.md`, `README.md`, and `articles/CHANGELOG.md` resolves on disk.
    * **Check 2:** Zero orphan articles (every article on disk is indexed in `articles/README.md`).
    * **Check 3:** Every internal relative `.md` cross-link inside every article resolves cleanly.
@@ -168,7 +186,8 @@ Declarative repository invariants are centralized as an always-on workspace rule
    * **Check 5:** Hybrid Window `[NEW]` cohort accuracy and article count parity across both READMEs.
    * **Check 6:** Revision trail integrity (`**Last Updated:**` format and date ordering, `## Changelog` entries, `[UPDATED]` cap of 5, mutual exclusivity with `[NEW]`, and `articles/CHANGELOG.md` presence).
    * **Check 7:** Review report structure (`reviews/<category>/<slug>-review.md`), `reviews/README.md` indexing, bidirectional article ↔ report linking, and required `0–10` scorecard/persona sections.
-   * **Check 8:** `uv`/`pip` manifests ([`pyproject.toml`](../../pyproject.toml), [`requirements.txt`](../../requirements.txt), [`pyrightconfig.json`](../../pyrightconfig.json), [`.gitignore`](../../.gitignore) Python patterns), Python compilation (`py_compile` across `.agent/skills/**/*.py`), offline `--self-test` gates across all 4 Python engines (`schemas.py`, `run_review_workflow.py`, `run_content_workflow.py`, `reconcile_indexes.py`) via [`run_python.sh`](./organize_readme/scripts/run_python.sh), and control-plane/plan relative link resolution.
+   * **Check 8:** `uv`/`pip` manifests ([`pyproject.toml`](../../pyproject.toml), [`requirements.txt`](../../requirements.txt), [`pyrightconfig.json`](../../pyrightconfig.json), [`.gitignore`](../../.gitignore) Python patterns), Python compilation (`py_compile` across `.agent/skills/**/*.py`), offline `--self-test` gates across all 5 Python engines (`schemas.py`, `run_review_workflow.py`, `run_content_workflow.py`, `run_retire_workflow.py`, `reconcile_indexes.py`) via [`run_python.sh`](./organize_readme/scripts/run_python.sh), and control-plane/plan relative link resolution.
+   * **Check 9:** Archive integrity (`archive/README.md` index completeness, `archive/<category>/<kebab-case>.md` layout, zero duplicate active copies, Invariant 5 metadata/callout/changelog checks, and zero broken links across archived articles and `archive/reviews/`).
 
 ---
 
@@ -189,10 +208,14 @@ Declarative repository invariants are centralized as an always-on workspace rule
     │   └── scripts/
     │       └── run_content_workflow.py                # Unified single/batch hybrid content orchestrator (create/update/simplify)
     ├── organize_readme/
-    │   ├── SKILL.md                                   # Single-writer index, badge, reciprocal & CHANGELOG trigger
+    │   ├── SKILL.md                                   # Single-writer index, badge, archive, reciprocal & CHANGELOG trigger
     │   └── scripts/
     │       ├── run_python.sh                          # uv-first / pip-fallback dependency & Python runner
-    │       └── reconcile_indexes.py                   # Deterministic single-writer index, reciprocal & verify_links.sh engine
+    │       └── reconcile_indexes.py                   # Deterministic single-writer index, archive, reciprocal & verify_links.sh engine
+    ├── retire_article/
+    │   ├── SKILL.md                                   # Thin router -> run_retire_workflow.py (archive/supersede) & Invariant 5
+    │   └── scripts/
+    │       └── run_retire_workflow.py                 # 4-stage retirement/archival orchestrator + offline mock --self-test
     ├── review_article/
     │   ├── SKILL.md                                   # Thin trigger -> runpy.run_path('...run_review_workflow.py')
     │   ├── references/
@@ -214,7 +237,7 @@ Declarative repository invariants are centralized as an always-on workspace rule
 
 Detailed `0–10` architectural assessments and the blueprint for growing these skills into a **Pure Hybrid Control Plane** (thin routing skills + scoped `run_workflow` subagents + deterministic Python mutation/index gates) live in the repository's [`plan/`](../../plan/README.md) folder:
 
-* **[Architectural Plans Index](../../plan/README.md):** Overview and executive summary of Phases 1–4 (Options 4, A4, B4, Strategy S4, and Option H3).
-* **[01 — Skills Capability & Scale Assessment (`0–10`)](../../plan/01-skills-capability-and-scale-assessment.md):** Prompt specification audit (`4.2 → 9.2`), 8-parameter AI/technical system scale evaluation, and current Phase 4 skill maturity scorecard.
-* **[02 — Skills-to-Agents Evaluation & Target Architecture](../../plan/02-skills-to-agents-evaluation-and-architecture.md):** 6-parameter conversion ROI matrix (`9.5` down to `2.0`), Option A1–A4, B1–B4, and H1–H3 trade-off matrices, JSON handoff/mutation contracts, and target Pure Hybrid Mermaid topology.
-* **[03 — Phased Migration Execution Plan](../../plan/03-phased-migration-execution-plan.md):** Step-by-step Phases 1–4 implementation tasks and verification acceptance criteria.
+* **[Architectural Plans Index](../../plan/README.md):** Overview and executive summary of Phases 1–5 (Options 4, A4, B4, Strategy S4, Option H3, and Phase 5 Invariant 5 retirement).
+* **[01 — Skills Capability & Scale Assessment (`0–10`)](../../plan/01-skills-capability-and-scale-assessment.md):** Prompt specification audit (`4.2 → 9.2`), 8-parameter AI/technical system scale evaluation, and current Phase 5 7-skill maturity scorecard.
+* **[02 — Skills-to-Agents Evaluation & Target Architecture](../../plan/02-skills-to-agents-evaluation-and-architecture.md):** 6-parameter conversion ROI matrix (`9.5` down to `2.0` across all 7 skills), Option A1–A4, B1–B4, and H1–H3 trade-off matrices, Change 8 archival architecture, and target Pure Hybrid Mermaid topology.
+* **[03 — Phased Migration Execution Plan](../../plan/03-phased-migration-execution-plan.md):** Step-by-step Phases 1–5 implementation tasks and Checks 1–9 verification acceptance criteria.

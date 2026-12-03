@@ -492,6 +492,7 @@ for test_script in (
     ".agent/skills/review_article/scripts/schemas.py",
     ".agent/skills/review_article/scripts/run_review_workflow.py",
     ".agent/skills/create_article/scripts/run_content_workflow.py",
+    ".agent/skills/retire_article/scripts/run_retire_workflow.py",
     ".agent/skills/organize_readme/scripts/reconcile_indexes.py",
 ):
     if not os.path.isfile(test_script):
@@ -536,10 +537,134 @@ if check8_ok:
         f"compiled & self-tested cleanly, and all {control_plane_links} control-plane/plan links resolve."
     )
 
+# Check 9: Archive Integrity & Retirement Compliance (Invariant 5)
+check9_ok = True
+all_archived_articles = []
+all_archived_reviews = []
+if os.path.isdir("archive"):
+    for root, dirs, files in os.walk("archive"):
+        if not dirs and not files:
+            errors.append(f"[Check 9] Empty directory under archive/: {root}")
+            check9_ok = False
+
+    all_archived_articles = sorted(
+        f for f in glob.glob("archive/**/*.md", recursive=True)
+        if f != "archive/README.md" and not f.startswith("archive/reviews/")
+    )
+    all_archived_reviews = sorted(glob.glob("archive/reviews/**/*.md", recursive=True))
+
+    resolved_archive_readme_targets = set()
+    if not os.path.isfile("archive/README.md"):
+        errors.append("[Check 9] Missing archive ledger index: archive/README.md.")
+        check9_ok = False
+    else:
+        with open("archive/README.md", encoding="utf-8") as fh:
+            archive_readme_text = fh.read()
+        for link in extract_md_links(archive_readme_text):
+            full_path = os.path.normpath(os.path.join("archive", link))
+            if not os.path.isfile(full_path):
+                errors.append(f"[Check 9] Broken link in archive/README.md: {link} -> {full_path}")
+                check9_ok = False
+            else:
+                resolved_archive_readme_targets.add(full_path)
+
+    for arch_file in all_archived_articles:
+        rel_arch = os.path.relpath(arch_file, "archive")
+        parts = rel_arch.split(os.sep)
+        basename = os.path.basename(arch_file)
+        if len(parts) != 2 or not kebab_re.match(basename):
+            errors.append(
+                f"[Check 9] Archived article must be placed at archive/<category>/<kebab-case>.md: {arch_file}"
+            )
+            check9_ok = False
+            continue
+
+        active_duplicate = os.path.normpath(os.path.join("articles", parts[0], basename))
+        if os.path.isfile(active_duplicate):
+            errors.append(
+                f"[Check 9] Duplicate active & archived article detected: {active_duplicate} and {arch_file}"
+            )
+            check9_ok = False
+
+        if arch_file not in resolved_archive_readme_targets:
+            errors.append(f"[Check 9] Archived article missing from archive/README.md index: {arch_file}")
+            check9_ok = False
+
+        with open(arch_file, encoding="utf-8") as fh:
+            arch_text = fh.read()
+        head = arch_text[:2500]
+
+        date_m = re.search(r"^\*\*Date:\*\*\s*([A-Za-z]+ \d{1,2}, \d{4})\s*$", head, flags=re.MULTILINE)
+        if not date_m:
+            errors.append(f"[Check 9] Archived article missing valid **Date:** header: {arch_file}")
+            check9_ok = False
+
+        status_m = re.search(
+            r"^\*\*Status:\*\*\s*(Retired \((?:Superseded|Archived)\))\s*$",
+            head,
+            flags=re.MULTILINE,
+        )
+        if not status_m:
+            errors.append(
+                f"[Check 9] Archived article missing '**Status:** Retired (Superseded|Archived)': {arch_file}"
+            )
+            check9_ok = False
+
+        retired_m = re.search(r"^\*\*Retired:\*\*\s*([A-Za-z]+ \d{1,2}, \d{4})\s*$", head, flags=re.MULTILINE)
+        if not retired_m:
+            errors.append(f"[Check 9] Archived article missing valid **Retired:** header: {arch_file}")
+            check9_ok = False
+
+        if status_m and status_m.group(1) == "Retired (Superseded)":
+            sup_m = re.search(
+                r"^\*\*Superseded By:\*\*\s*\[[^\]]+\]\(([^)]+\.md)\)\s*$",
+                head,
+                flags=re.MULTILINE,
+            )
+            if not sup_m:
+                errors.append(
+                    f"[Check 9] Superseded archived article missing '**Superseded By:**' link: {arch_file}"
+                )
+                check9_ok = False
+
+        if not re.search(r"^>\s*\*\*Archived:\*\*\s+.+$", head, flags=re.MULTILINE):
+            errors.append(f"[Check 9] Archived article missing '> **Archived:** ...' callout: {arch_file}")
+            check9_ok = False
+
+        if not re.search(r"^## Changelog\s*$", strip_code(arch_text), flags=re.MULTILINE):
+            errors.append(f"[Check 9] Archived article missing '## Changelog' section: {arch_file}")
+            check9_ok = False
+
+        arch_dir = os.path.dirname(arch_file)
+        for link in extract_md_links(arch_text):
+            target_path = os.path.normpath(os.path.join(arch_dir, link))
+            if not os.path.isfile(target_path):
+                errors.append(f"[Check 9] Broken internal link in {arch_file}: {link} -> {target_path}")
+                check9_ok = False
+
+    for arch_rev in all_archived_reviews:
+        with open(arch_rev, encoding="utf-8") as fh:
+            rev_text = fh.read()
+        rev_dir = os.path.dirname(arch_rev)
+        for link in extract_md_links(rev_text):
+            target_path = os.path.normpath(os.path.join(rev_dir, link))
+            if not os.path.isfile(target_path):
+                errors.append(f"[Check 9] Broken link in archived review {arch_rev}: {link} -> {target_path}")
+                check9_ok = False
+
+    if check9_ok:
+        print(
+            f"✅ Check 9 passed: archive/README.md valid and {len(all_archived_articles)} archived article(s) "
+            f"(+{len(all_archived_reviews)} archived review(s)) verified cleanly."
+        )
+else:
+    print("✅ Check 9 passed: No archived articles present (archive/ not yet initialized).")
+
 print("\n--- Summary ---")
 print(f"Total articles: {len(all_articles)}")
 print(f"Articles with internal links: {linked_articles} ({internal_link_count} total links)")
 print(f"Review reports verified: {len(all_reviews)}")
+print(f"Archived articles verified: {len(all_archived_articles)}")
 
 if errors:
     print("\n❌ Verification failed:")

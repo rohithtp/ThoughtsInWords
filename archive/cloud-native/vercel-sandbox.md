@@ -1,6 +1,11 @@
 # Vercel Sandbox: An Ephemeral Compute Primitive
 
 **Date:** July 20, 2026
+**Status:** Retired (Superseded)
+**Retired:** December 3, 2026
+**Superseded By:** [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](../../articles/cloud-native/open-source-ephemeral-compute-sandboxes.md)
+
+> **Archived:** This article was retired on December 3, 2026 under Invariant 1 (Pure Open-Source Systems Mandate) because it focused on the proprietary Vercel Sandbox platform and `@vercel/sandbox` SDK. It has been superseded by [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](../../articles/cloud-native/open-source-ephemeral-compute-sandboxes.md).
 
 Vercel Sandbox is a purpose-built, ephemeral, and isolated compute environment designed specifically to safely execute untrusted or user-generated code. As AI agents and automated workflows become more sophisticated, the need for a secure "compute primitive" to run arbitrary code without risking production infrastructure has grown significantly. 
 
@@ -52,6 +57,11 @@ Vercel Sandbox represents a shift in how serverless platforms approach arbitrary
 
 ## Related Articles
 
-- [Sandbox and Ephemeral Identity Primitives](sandbox-ephemeral-identity-primitive.md) — pairing isolated compute sandboxes with short-lived workload credentials.
-- [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](data-isolation-multi-tenant-multi-stage.md) — broader isolation architectures across tenants and stages.
-- [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](../tools/decoupling-modern-code-editor.md) — moving developer tooling into isolated sandbox environments.
+- [Sandbox and Ephemeral Identity Primitives](../../articles/cloud-native/sandbox-ephemeral-identity-primitive.md) — pairing isolated compute sandboxes with short-lived workload credentials.
+- [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](../../articles/cloud-native/data-isolation-multi-tenant-multi-stage.md) — broader isolation architectures across tenants and stages.
+- [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](../../articles/tools/decoupling-modern-code-editor.md) — moving developer tooling into isolated sandbox environments.
+
+## Changelog
+
+- **Dec 3, 2026:** Retired and archived under Invariant 1 (Pure Open-Source Systems Mandate); superseded by [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](../../articles/cloud-native/open-source-ephemeral-compute-sandboxes.md).
+- **Jul 20, 2026:** Initial publication.

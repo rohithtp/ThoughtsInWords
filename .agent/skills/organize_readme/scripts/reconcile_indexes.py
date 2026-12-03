@@ -181,7 +181,9 @@ def scan_articles(repo_root: Path) -> dict[str, dict[str, Any]]:
             bullet_match = re.search(r"^\s*[-*]\s+\*\*[^*]+:\*\*\s*(.+)$", cl_body, flags=re.MULTILINE)
             if bullet_match:
                 has_valid_changelog = True
-                latest_cl_note = bullet_match.group(1).strip().rstrip(".")
+                raw_note = bullet_match.group(1).strip().rstrip(".")
+                # Strip relative .md link syntax so article-local paths never break root README.md / CHANGELOG.md
+                latest_cl_note = re.sub(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]+\.md(?:#[^)]*)?\)", r"\1", raw_note)
 
         articles[rel_path] = {
             "rel_path": rel_path,
@@ -335,16 +337,84 @@ def compute_badge_cohorts(
     }
 
 
+def scan_archived_articles(repo_root: Path) -> dict[str, dict[str, Any]]:
+    """Discover all retired articles under archive/<category>/<slug>.md and parse archival metadata."""
+    archived: dict[str, dict[str, Any]] = {}
+    archive_root = repo_root / "archive"
+    if not archive_root.is_dir():
+        return archived
+
+    for abs_str in sorted(glob.glob(str(archive_root / "**" / "*.md"), recursive=True)):
+        abs_path = Path(abs_str)
+        rel_path = abs_path.relative_to(repo_root).as_posix()
+        if rel_path == "archive/README.md" or rel_path.startswith("archive/reviews/"):
+            continue
+        parts = Path(rel_path).parts
+        if len(parts) != 3:
+            continue
+        category = parts[1]
+        archive_rel_path = f"{category}/{parts[2]}"
+        text = abs_path.read_text(encoding="utf-8")
+        head = text[:2500]
+
+        title_m = re.search(r"^#\s+(.+?)\s*$", head, flags=re.MULTILINE)
+        title = title_m.group(1).strip() if title_m else abs_path.stem
+
+        date_m = re.search(r"^\*\*Date:\*\*\s*(.+?)\s*$", head, flags=re.MULTILINE)
+        pub_date = parse_long_date(date_m.group(1)) if date_m else None
+
+        status_m = re.search(r"^\*\*Status:\*\*\s*(.+?)\s*$", head, flags=re.MULTILINE)
+        status = status_m.group(1).strip() if status_m else "Retired (Archived)"
+
+        retired_m = re.search(r"^\*\*Retired:\*\*\s*(.+?)\s*$", head, flags=re.MULTILINE)
+        retired_date = parse_long_date(retired_m.group(1)) if retired_m else None
+
+        sup_m = re.search(r"^\*\*Superseded By:\*\*\s*\[([^\]]+)\]\(([^)]+\.md)\)\s*$", head, flags=re.MULTILINE)
+        sup_title = sup_m.group(1).strip() if sup_m else None
+        sup_rel: str | None = None
+        if sup_m:
+            resolved_sup = os.path.normpath(os.path.join(os.path.dirname(rel_path), sup_m.group(2).strip())).replace(os.sep, "/")
+            sup_rel = resolved_sup
+
+        reason_m = re.search(r"^>\s*\*\*Archived:\*\*\s*(.+?)\s*$", head, flags=re.MULTILINE)
+        reason = reason_m.group(1).strip() if reason_m else ""
+
+        archived[rel_path] = {
+            "rel_path": rel_path,
+            "archive_rel_path": archive_rel_path,
+            "original_article_path": f"articles/{archive_rel_path}",
+            "category": category,
+            "title": title,
+            "date": pub_date,
+            "status": status,
+            "retired_date": retired_date,
+            "superseded_by": sup_rel,
+            "superseded_by_title": sup_title,
+            "reason": reason,
+        }
+    return archived
+
+
 def reconcile_articles_readme(
     original_text: str,
     articles: dict[str, dict[str, Any]],
     cohorts: dict[str, Any],
     handoff_titles: dict[str, str],
+    retired_handoffs: list[dict[str, Any]] | None = None,
+    archived_articles: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[str, dict[str, str]]:
     """Update articles/README.md index entries, badges, tree counts, and Category Directory counts."""
     lines = original_text.splitlines()
     new_set = cohorts["new_cohort_set"]
     updated_set = cohorts["updated_cohort_set"]
+
+    # Build retirement lookup: original articles/<cat>/<slug>.md -> optional replacement articles/<cat>/<new>.md
+    retired_map: dict[str, str | None] = {}
+    for arch in (archived_articles or {}).values():
+        retired_map[arch["original_article_path"]] = arch.get("superseded_by")
+    for h in retired_handoffs or []:
+        if h.get("action") == "Retired":
+            retired_map[h["article_path"]] = h.get("superseded_by")
 
     # Map basename -> unique path for moved-link self-healing
     by_basename: dict[str, list[str]] = {}
@@ -359,7 +429,7 @@ def reconcile_articles_readme(
     header_lines = lines[: index_start + 1]
     index_lines = lines[index_start + 1 :]
 
-    # Parse ## Article Index into category/subsection blocks, self-heal moved links, strip old badges
+    # Parse ## Article Index into category/subsection blocks, self-heal moved links, strip old badges, remove retired entries
     indexed_paths: set[str] = set()
     updated_index_lines: list[str] = []
 
@@ -372,7 +442,6 @@ def reconcile_articles_readme(
     }
 
     # First pass: locate category insertion points and normalize existing entry lines
-    first_block_end_line: dict[str, int] = {}
     for raw_line in index_lines:
         stripped = raw_line.strip()
         if stripped in HEADING_TO_CATEGORY:
@@ -390,6 +459,9 @@ def reconcile_articles_readme(
             prefix, title, mid, target_rel, close_paren = m.groups()
             norm_full = os.path.normpath(os.path.join("articles", target_rel)).replace(os.sep, "/")
             if norm_full not in articles:
+                if norm_full in retired_map:
+                    # Retired/archived article: omit from active index
+                    continue
                 candidates = by_basename.get(Path(target_rel).name, [])
                 if len(candidates) == 1:
                     target_rel = candidates[0]
@@ -479,9 +551,36 @@ def reconcile_articles_readme(
 
     total_articles = sum(cat_entries.values())
 
-    # Update header_lines (## Organization tree & ## Category Directory table)
+    # Update header_lines (## Organization tree, ## Reading Trails rewiring, & ## Category Directory table)
     new_header_lines: list[str] = []
     for ln in header_lines:
+        # Rewire retired links in Reading Trails or header links when superseded (or drop cleanly if archived without replacement)
+        if retired_map and ".md)" in ln:
+            for orig_ap, sup_ap in retired_map.items():
+                orig_art_rel = orig_ap[len("articles/"):]
+                if f"({orig_art_rel})" not in ln:
+                    continue
+                if sup_ap and sup_ap in articles:
+                    sup_art_rel = articles[sup_ap]["articles_rel_path"]
+                    sup_title = handoff_titles.get(sup_ap) or final_titles.get(sup_ap) or articles[sup_ap]["title"]
+                    ln = re.sub(
+                        r"\[[^\]]+\]\(" + re.escape(orig_art_rel) + r"\)",
+                        f"[{sup_title}]({sup_art_rel})",
+                        ln,
+                    )
+                else:
+                    # Remove standalone trail link segment cleanly
+                    ln = re.sub(
+                        r"\s*→\s*\[[^\]]+\]\(" + re.escape(orig_art_rel) + r"\)",
+                        "",
+                        ln,
+                    )
+                    ln = re.sub(
+                        r"\[[^\]]+\]\(" + re.escape(orig_art_rel) + r"\)\s*→\s*",
+                        "",
+                        ln,
+                    )
+
         # Organization tree lines: ├── ai/ ... (17)
         tree_match = re.match(r"^(.*?(?:├──|└──)\s+([a-z0-9-]+)/.*?\()(\d+)(\).*)$", ln)
         if tree_match and tree_match.group(2) in cat_entries:
@@ -527,10 +626,12 @@ def reconcile_root_readme(
     final_titles: dict[str, str],
     existing_state: dict[str, Any],
     handoff_summaries: dict[str, str],
+    has_archive: bool = False,
 ) -> str:
-    """Update README.md total count, Recent Additions ([NEW]), Recently Updated ([UPDATED]), and topic counts."""
+    """Update README.md total count, Recent Additions ([NEW]), Recently Updated ([UPDATED]), archive link, and topic counts."""
     lines = original_text.splitlines()
     total_articles = len(articles)
+    has_archive_link = any("./archive/README.md" in ln for ln in lines)
 
     # Category counts from scanned articles on disk
     cat_counts: dict[str, int] = {cat: 0 for cat in CATEGORY_CONFIG}
@@ -571,6 +672,14 @@ def reconcile_root_readme(
                 ln,
             )
             out.append(ln)
+            i += 1
+            continue
+
+        if "* **[Browse Expert & Architecture Review Reports](./reviews/README.md)**" in ln:
+            out.append(ln)
+            if has_archive and not has_archive_link:
+                out.append("* **[Browse Retired & Archived Articles](./archive/README.md)**")
+                has_archive_link = True
             i += 1
             continue
 
@@ -711,6 +820,9 @@ def reconcile_reviews_readme(
                     f"`{info['after_score']:.1f}` | `{info['delta']}` | {info['review_date']} |"
                 )
                 continue
+            # Drop rows whose review report was moved/archived out of reviews/
+            if not (repo_root / rpath).is_file():
+                continue
         updated_rows.append(ln)
 
     # Prepend newly added review reports that were not already in reviews/README.md
@@ -730,27 +842,124 @@ def reconcile_reviews_readme(
     return result
 
 
+def reconcile_archive_readme(
+    archived_articles: dict[str, dict[str, Any]],
+    articles: dict[str, dict[str, Any]],
+    final_titles: dict[str, str],
+) -> str:
+    """Render deterministic archive/README.md index for all retired/archived articles (Invariant 5)."""
+    lines: list[str] = [
+        "# Retired & Archived Articles",
+        "",
+        "Welcome to the archival ledger for **ThoughtsInWords** "
+        "([Root Overview](../README.md) | [Full Article Index](../articles/README.md) | "
+        "[Garden Changelog](../articles/CHANGELOG.md) | [Review Reports](../reviews/README.md)).",
+        "",
+        "Articles listed here have been retired from the active digital garden under "
+        "[Invariant 5](../.agent/rules/AGENTS.md) via the "
+        "[Retire Article Skill](../.agent/skills/retire_article/SKILL.md)—typically because they were "
+        "superseded by pure open-source, architecture-aligned replacements or consolidated into newer guides. "
+        "Original publication dates and historical context are preserved intact.",
+        "",
+        "---",
+        "",
+        f"## Archive Index ({len(archived_articles)} Archived)",
+        "",
+        "| Archived Article | Category | Original Date | Retired Date | Status | Superseded By |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+
+    ranked = sorted(
+        archived_articles.values(),
+        key=lambda a: (
+            -(a["retired_date"].toordinal() if a["retired_date"] else 0),
+            a["title"].lower(),
+        ),
+    )
+    for meta in ranked:
+        orig_dt = format_short_date(meta["date"]) if meta["date"] else "—"
+        ret_dt = format_short_date(meta["retired_date"]) if meta["retired_date"] else "—"
+        sup_rel = meta.get("superseded_by")
+        if sup_rel and sup_rel in articles:
+            sup_title = final_titles.get(sup_rel) or articles[sup_rel]["title"]
+            sup_cell = f"[{sup_title}](../{sup_rel})"
+        elif sup_rel:
+            sup_title = meta.get("superseded_by_title") or Path(sup_rel).stem
+            sup_cell = f"[{sup_title}](../{sup_rel})"
+        else:
+            sup_cell = "—"
+
+        lines.append(
+            f"| [{meta['title']}]({meta['archive_rel_path']}) | `{meta['category']}` | "
+            f"{orig_dt} | {ret_dt} | `{meta['status']}` | {sup_cell} |"
+        )
+
+    lines.append("")
+    return "\n".join(lines)
+
+
 def reconcile_changelog(
     original_text: str,
     articles: dict[str, dict[str, Any]],
     cohorts: dict[str, Any],
     handoffs: list[dict[str, Any]],
     final_titles: dict[str, str],
+    archived_articles: dict[str, dict[str, Any]] | None = None,
 ) -> str:
     """Insert handoff events and [NEW] rotation notices into articles/CHANGELOG.md idempotently."""
+    # Rewrite historical links in articles/CHANGELOG.md for any retired/archived articles so Check 1c never breaks
+    working_text = original_text
+    retired_link_rewrites: dict[str, str] = {}
+    for arch in (archived_articles or {}).values():
+        orig_art_rel = arch["original_article_path"][len("articles/"):]
+        retired_link_rewrites[orig_art_rel] = f"../{arch['rel_path']}"
+    for h in handoffs:
+        if h.get("action") == "Retired" and h.get("archive_path"):
+            orig_art_rel = h["article_path"][len("articles/"):]
+            retired_link_rewrites[orig_art_rel] = f"../{h['archive_path']}"
+
+    for old_rel, new_rel in retired_link_rewrites.items():
+        working_text = working_text.replace(f"]({old_rel})", f"]({new_rel})")
+
     events_by_date: dict[date, list[str]] = {}
     new_set = cohorts["new_cohort_set"]
 
     latest_handoff_date: date | None = None
     for h in handoffs:
         ap = h["article_path"]
+        action = h["action"]
+        raw_summary = h["changelog_summary"].strip().rstrip(".")
+        # Strip embedded review report links or article-local relative .md links so CHANGELOG.md never breaks Check 1c
+        summary = re.sub(r"\s*\(\[Review Report\]\([^)]+\)\)", "", raw_summary)
+        summary = re.sub(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]+\.md(?:#[^)]*)?\)", r"\1", summary).strip().rstrip(".")
+
+        if action == "Retired":
+            archive_path = h.get("archive_path") or f"archive/{ap[len('articles/'):]}"
+            archive_rel = f"../{archive_path}"
+            title = h["title"]
+            raw_date = h.get("retired_date") or h.get("last_updated") or h["date"]
+            ev_date = parse_long_date(raw_date) or cohorts["latest_date"]
+            if latest_handoff_date is None or ev_date > latest_handoff_date:
+                latest_handoff_date = ev_date
+
+            sup_ap = h.get("superseded_by")
+            if sup_ap and sup_ap in articles:
+                sup_title = final_titles.get(sup_ap, articles[sup_ap]["title"])
+                sup_art_rel = articles[sup_ap]["articles_rel_path"]
+                bullet = (
+                    f"* **Retired:** [{title}]({archive_rel}) — {summary} "
+                    f"(Superseded by [{sup_title}]({sup_art_rel}))."
+                )
+            else:
+                bullet = f"* **Retired:** [{title}]({archive_rel}) — {summary}."
+            events_by_date.setdefault(ev_date, []).append(bullet)
+            continue
+
         meta = articles.get(ap)
         if not meta:
             continue
         art_rel = meta["articles_rel_path"]
         title = final_titles.get(ap, h["title"])
-        action = h["action"]
-        summary = h["changelog_summary"].strip().rstrip(".")
 
         raw_date = h.get("last_updated") or h["date"]
         ev_date = parse_long_date(raw_date) or cohorts["latest_date"]
@@ -792,9 +1001,9 @@ def reconcile_changelog(
             events_by_date.setdefault(rot_date, []).append(bullet)
 
     if not events_by_date:
-        return original_text
+        return working_text
 
-    lines = original_text.splitlines()
+    lines = working_text.splitlines()
     for ev_date in sorted(events_by_date.keys()):
         month_header = f"## {ev_date.strftime('%B %Y')}"
         day_header = f"### {format_long_date(ev_date)}"
@@ -906,13 +1115,14 @@ def write_if_changed(path: Path, new_text: str, dry_run: bool) -> bool:
     if dry_run:
         print(f"[dry-run] Would update {path.relative_to(REPO_ROOT).as_posix()}")
     else:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(new_text, encoding="utf-8")
         print(f"✅ Updated {path.relative_to(REPO_ROOT).as_posix()}")
     return True
 
 
 def _run_self_test() -> None:
-    """Verify reciprocal_articles_touched expansion, cohort exclusivity, and changelog output."""
+    """Verify reciprocal_articles_touched expansion, retirement reconciliation, cohort exclusivity, and changelog output."""
     synthetic_articles: dict[str, dict[str, Any]] = {
         "articles/devops/new-one.md": {
             "rel_path": "articles/devops/new-one.md",
@@ -963,12 +1173,23 @@ def _run_self_test() -> None:
             "date": "November 20, 2026",
             "changelog_summary": "Created New One",
             "reciprocal_articles_touched": ["articles/devops/recip-target.md"],
-        }
+        },
+        {
+            "action": "Retired",
+            "article_path": "articles/devops/legacy-one.md",
+            "archive_path": "archive/devops/legacy-one.md",
+            "title": "Legacy One",
+            "date": "July 1, 2026",
+            "retired_date": "November 20, 2026",
+            "retirement_reason": "Superseded by pure open-source New One.",
+            "superseded_by": "articles/devops/new-one.md",
+            "changelog_summary": "Retired Legacy One in favor of pure open-source New One",
+        },
     ]
     expanded = expand_reciprocal_handoffs(base_handoffs, synthetic_articles)
-    assert len(expanded) == 2
-    assert expanded[1]["action"] == "Updated"
-    assert expanded[1]["article_path"] == "articles/devops/recip-target.md"
+    assert len(expanded) == 3
+    assert expanded[2]["action"] == "Updated"
+    assert expanded[2]["article_path"] == "articles/devops/recip-target.md"
 
     existing_state = {
         "current_new_set": {"articles/devops/new-two.md", "articles/devops/new-three.md"},
@@ -983,16 +1204,69 @@ def _run_self_test() -> None:
     assert "articles/devops/recip-target.md" in cohorts["updated_cohort_set"]
     assert "articles/devops/recip-target.md" not in cohorts["new_cohort_set"]
 
-    changelog_sample = "# Changelog\n\n---\n\n## November 2026\n\n### November 18, 2026\n\n* **Added:** [New Three](devops/new-three.md) — Initial.\n"
+    # Verify retirement removes entry from active index and rewires Reading Trail
+    sample_articles_readme = (
+        "# Articles\n\n"
+        "Trail: [Legacy One](devops/legacy-one.md) → [New Two](devops/new-two.md)\n\n"
+        "## Category Directory (4 Articles)\n\n"
+        "| [DevOps & Infrastructure](#devops--infrastructure) | 4 | — |\n\n"
+        "## Article Index\n\n"
+        "### DevOps & Infrastructure\n\n"
+        "- [Legacy One](devops/legacy-one.md)\n"
+        "- [New Three](devops/new-three.md)\n"
+        "- [New Two](devops/new-two.md)\n"
+        "- [Reciprocal Target](devops/recip-target.md)\n"
+    )
+    reconciled_art_readme, _ = reconcile_articles_readme(
+        sample_articles_readme,
+        synthetic_articles,
+        cohorts,
+        {"articles/devops/new-one.md": "New One"},
+        retired_handoffs=[h for h in expanded if h["action"] == "Retired"],
+    )
+    assert "devops/legacy-one.md" not in reconciled_art_readme
+    assert "Trail: [New One](devops/new-one.md) → [New Two](devops/new-two.md)" in reconciled_art_readme
+
+    synthetic_archived = {
+        "archive/devops/legacy-one.md": {
+            "rel_path": "archive/devops/legacy-one.md",
+            "archive_rel_path": "devops/legacy-one.md",
+            "original_article_path": "articles/devops/legacy-one.md",
+            "category": "devops",
+            "title": "Legacy One",
+            "date": date(2026, 7, 1),
+            "status": "Retired (Superseded)",
+            "retired_date": date(2026, 11, 20),
+            "superseded_by": "articles/devops/new-one.md",
+            "superseded_by_title": "New One",
+            "reason": "Superseded by pure open-source New One.",
+        }
+    }
+    arch_readme = reconcile_archive_readme(
+        synthetic_archived,
+        synthetic_articles,
+        {p: meta["title"] for p, meta in synthetic_articles.items()},
+    )
+    assert "| [Legacy One](devops/legacy-one.md) | `devops` |" in arch_readme
+    assert "[New One](../articles/devops/new-one.md)" in arch_readme
+
+    changelog_sample = (
+        "# Changelog\n\n---\n\n## November 2026\n\n### November 18, 2026\n\n"
+        "* **Added:** [Legacy One](devops/legacy-one.md) — Old entry.\n"
+        "* **Added:** [New Three](devops/new-three.md) — Initial.\n"
+    )
     cl_out = reconcile_changelog(
         changelog_sample,
         synthetic_articles,
         cohorts,
         expanded,
         {p: meta["title"] for p, meta in synthetic_articles.items()},
+        archived_articles=synthetic_archived,
     )
     assert "* **Added:** [New One](devops/new-one.md)" in cl_out
     assert "* **Updated:** [Reciprocal Target](devops/recip-target.md)" in cl_out
+    assert "* **Retired:** [Legacy One](../archive/devops/legacy-one.md)" in cl_out
+    assert "* **Added:** [Legacy One](../archive/devops/legacy-one.md)" in cl_out
 
     try:
         expand_reciprocal_handoffs(
@@ -1010,11 +1284,14 @@ def _run_self_test() -> None:
     except ValueError:
         pass
 
-    print("✅ reconcile_indexes.py self-test passed (reciprocal handoff expansion, badge exclusivity & changelog verified).")
+    print(
+        "✅ reconcile_indexes.py self-test passed "
+        "(reciprocal handoff expansion, retirement/archive reconciliation, badge exclusivity & changelog verified)."
+    )
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Single-writer index, badge, review & changelog reconciler.")
+    parser = argparse.ArgumentParser(description="Single-writer index, badge, review, archive & changelog reconciler.")
     parser.add_argument("--handoff", help="JSON string of one INDEX_HANDOFF_SCHEMA object or array.")
     parser.add_argument("--handoff-file", help="Path to JSON file containing handoff payload(s).")
     parser.add_argument("--dry-run", action="store_true", help="Preview mutations without writing files.")
@@ -1028,12 +1305,14 @@ def main() -> int:
 
     handoffs = load_handoffs(args.handoff, args.handoff_file)
     articles = scan_articles(REPO_ROOT)
+    archived_articles = scan_archived_articles(REPO_ROOT)
     handoffs = expand_reciprocal_handoffs(handoffs, articles)
 
     root_readme_path = REPO_ROOT / "README.md"
     articles_readme_path = REPO_ROOT / "articles" / "README.md"
     changelog_path = REPO_ROOT / "articles" / "CHANGELOG.md"
     reviews_readme_path = REPO_ROOT / "reviews" / "README.md"
+    archive_readme_path = REPO_ROOT / "archive" / "README.md"
 
     root_readme_orig = root_readme_path.read_text(encoding="utf-8")
     articles_readme_orig = articles_readme_path.read_text(encoding="utf-8")
@@ -1049,12 +1328,16 @@ def main() -> int:
         for h in handoffs
         if h["action"] in {"Updated", "Simplified", "Reviewed & Updated"}
     }
+    retired_handoffs = [h for h in handoffs if h["action"] == "Retired"]
+    has_archive = bool(archived_articles) or archive_readme_path.exists()
 
     articles_readme_new, final_titles = reconcile_articles_readme(
         articles_readme_orig,
         articles,
         cohorts,
         handoff_titles,
+        retired_handoffs=retired_handoffs,
+        archived_articles=archived_articles,
     )
     root_readme_new = reconcile_root_readme(
         root_readme_orig,
@@ -1063,6 +1346,7 @@ def main() -> int:
         final_titles,
         existing_state,
         handoff_summaries,
+        has_archive=has_archive,
     )
     reviews_readme_new = reconcile_reviews_readme(
         reviews_readme_orig,
@@ -1076,6 +1360,7 @@ def main() -> int:
         cohorts,
         handoffs,
         final_titles,
+        archived_articles=archived_articles,
     )
 
     changed = False
@@ -1083,6 +1368,9 @@ def main() -> int:
     changed |= write_if_changed(root_readme_path, root_readme_new, args.dry_run)
     changed |= write_if_changed(reviews_readme_path, reviews_readme_new, args.dry_run)
     changed |= write_if_changed(changelog_path, changelog_new, args.dry_run)
+    if has_archive:
+        archive_readme_new = reconcile_archive_readme(archived_articles, articles, final_titles)
+        changed |= write_if_changed(archive_readme_path, archive_readme_new, args.dry_run)
 
     if not changed:
         print(
