@@ -143,7 +143,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [API Health and Future Capabilities: Non-Functional Requirements for APIs](devops/api-health-and-nfr.md)
 - [API History and Future: From System Calls to AI-Native Meshes](devops/api-history-and-future.md)
 - [Architecting High-Throughput API Gateways for Device Certification and Innovation Sandboxes](devops/high-throughput-api-gateways-device-certification-sandboxes.md)
-- [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](devops/design-first-partner-api-openapi-architecture.md) [UPDATED]
+- [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](devops/design-first-partner-api-openapi-architecture.md)
 - [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) [NEW]
 - [Holy Grail: A Journey in Standardization of Strategies for Resource Bundle Consumption](devops/holy-grail-resource-bundle-standardization.md)
 - [OpenAPI Specification v3.2.0: Highlights and Changes](devops/openapi-spec-v3-2-0-highlights.md)
@@ -212,7 +212,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 ### Licensing
 
-- [Comparison of The Unlicense and Creative Commons Zero (CC0) License](licensing/unlicense-vs-cc0-comparison.md)
+- [Comparison of The Unlicense and Creative Commons Zero (CC0) License](licensing/unlicense-vs-cc0-comparison.md) [UPDATED]
 
 ### Philosophy
 
