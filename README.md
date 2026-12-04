@@ -43,18 +43,18 @@ The philosophy of *ThoughtsInWords* is one of **Radical Responsibility.** It sug
 
 ## Explore the Digital Garden
 
-* **[Browse Full Article Index (121 Articles)](./articles/README.md)**
+* **[Browse Full Article Index (122 Articles)](./articles/README.md)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
 * **[Browse Retired & Archived Articles](./archive/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](./articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) *(Dec 3, 2026)* `[NEW]`
   * [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](./articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) *(Dec 3, 2026)* `[NEW]`
   * [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](./articles/philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) *(Dec 2, 2026)* `[NEW]`
   * [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](./articles/design/local-first-zero-backend-utility-design.md) *(Nov 29, 2026)* `[NEW]`
   * [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](./articles/design/calm-technology-ambient-progress-indicators.md) *(Nov 29, 2026)* `[NEW]`
-  * [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](./articles/devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) *(Nov 28, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
-  * [Comparison of The Unlicense and Creative Commons Zero (CC0) License](./articles/licensing/unlicense-vs-cc0-comparison.md) *(Updated Dec 3, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); corrected inverted code vs. data use cases, CC0 dedication terminology, and attribution claims; added Summary, Key Points, socio-legal framing, Not Legal Advice and Invariant 1 Scope & Licensing Notes, 6-license NFR trade-off matrix, CC0 3-tier vs. Unlicense legal architecture and jurisdictional edge cases (UrhG § 29, 17 U.S.C. § 203, EU sui generis rights), 2020–2026 OSI/FSF/Fedora Legal governance stances, blast-radius and When-NOT-to-Use analysis, Mermaid decision and legal-circuit diagrams, pure-OSS SPDX/REUSE/ScanCode dual-asset hygiene, 4 cross-category Related Articles, 13 primary References, and full Invariant 3 headers and Changelog)* `[UPDATED]`
+  * [Comparison of The Unlicense and Creative Commons Zero (CC0) License](./articles/licensing/unlicense-vs-cc0-comparison.md) *(Updated Dec 3, 2026 — Added reciprocal cross-link to the dual-asset licensing migration and rating guide (CC BY 4.0 + MIT))* `[UPDATED]`
   * [Sandbox and Ephemeral Identity Primitives](./articles/cloud-native/sandbox-ephemeral-identity-primitive.md) *(Updated Dec 3, 2026 — Rewired related article link from retired `vercel-sandbox.md` to Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes)* `[UPDATED]`
   * [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](./articles/cloud-native/data-isolation-multi-tenant-multi-stage.md) *(Updated Dec 3, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); replaced all non-OSI/proprietary tools with pure open-source equivalents, added the mandatory Scope & Licensing Note, hardened PostgreSQL RLS and PgBouncer transaction-pooling mechanics, added NFR/blast-radius trade-off matrix, 'When NOT to Use' guidance, non-relational stateful isolation surfaces, authenticated context propagation, envelope encryption/ALE trade-offs, anonymization failure modes, socio-technical break-glass reality check, zero-downtime tier graduation, crypto-shredding, continuous CI verification, Mermaid diagrams, authoritative references, and full Invariant 3 lifecycle headers/sections)* `[UPDATED]`
   * [Navigating Layoff: A Strategic Guide](./articles/philosophy/navigating-layoff-strategic-guide.md) *(Updated Dec 2, 2026 — Added `## Related Articles` cross-links to the three-layer cash safety net guide, mid-career pivot guide, and emotional critical-thinking framework, plus revision tracking)* `[UPDATED]`
@@ -71,8 +71,17 @@ The philosophy of *ThoughtsInWords* is one of **Radical Responsibility.** It sug
 | [Distributed Systems](./articles/README.md#distributed-systems) | 5 | Distributed locks, Kafka alternatives, MITM mitigation, Sagas |
 | [Environment](./articles/README.md#environment) | 2 | Atmospheric water generation and planetary magnetospheres |
 | [Frontend](./articles/README.md#frontend) | 17 | React, Expo, static search, air-gapped fonts, TypeScript, UI frameworks |
-| [Licensing](./articles/README.md#licensing) | 1 | Unlicense vs. CC0 open-source licensing |
+| [Licensing](./articles/README.md#licensing) | 2 | Unlicense vs. CC0 open-source licensing |
 | [Philosophy](./articles/README.md#philosophy) | 23 | Career growth, critical thinking, information development, programming philosophy |
 | [Testing](./articles/README.md#testing) | 2 | Self-healing tests and reuse vs. functional steps |
 | [Tools](./articles/README.md#tools) | 12 | Editors, shells, terminals, Go 1.26, proxy & productivity tools |
 | [Travel](./articles/README.md#travel) | 3 | Travel guides, wellness retreats, visa & rail booking tools |
+
+---
+
+## License
+
+This repository uses a **dual-asset licensing model** to match the legal needs of written prose and software tooling:
+
+* **Written Content & Documentation (`articles/`, `reviews/`, `archive/`, `plan/`, and `README.md`):** Licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](./LICENSE). You are free to share and adapt the articles—even commercially—provided you give appropriate credit to **Rohith TP**, link to the original material, and indicate if changes were made.
+* **Code, Scripts & Agent Tooling (`.agent/`, `verify_links.sh`, `*.sh`, `pyproject.toml`, and inline code examples):** Licensed under the [MIT License](./LICENSE-CODE).

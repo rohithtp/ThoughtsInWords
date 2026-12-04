@@ -3,6 +3,8 @@ name = "thoughts-in-words-agents"
 version = "0.1.0"
 description = "Agent skills, single-writer index reconciler, and schema-validated review workflows for ThoughtsInWords"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE-CODE"]
 requires-python = ">=3.11"
 dependencies = []
 

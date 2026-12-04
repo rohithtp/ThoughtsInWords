@@ -238,6 +238,7 @@ Clear machine-readable metadata eliminates guesswork for downstream engineers an
 * [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](../philosophy/vendor-lock-in-fable.md) — Illustrates why building on unencumbered, shared open commons protects communities from sudden proprietary gatekeeping.
 * [Understanding Third-, Second-, and First-Party Providers: A Single-Page Summary](../devops/third-party-providers.md) — Frames how third-party components cross organizational trust boundaries, directly connecting to SBOM and enterprise open-source license gates.
 * [Egoless Programming](../philosophy/egoless-programming.md) — Explores detaching personal ego and territorial ownership from software—the cultural mindset behind sharing work generously while still picking pragmatic legal tools.
+* [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](dual-asset-licensing-digital-gardens-cc-by-mit.md) — Applies this article's legal trade-offs to a real repository migration, scoring seven license models and three packaging layouts.
 
 ## References
 
@@ -257,6 +258,7 @@ Clear machine-readable metadata eliminates guesswork for downstream engineers an
 
 ## Changelog
 
+- **Dec 03, 2026:** Added reciprocal cross-link to the dual-asset licensing migration and rating guide (CC BY 4.0 + MIT).
 - **Dec 03, 2026:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../reviews/licensing/unlicense-vs-cc0-comparison-review.md)).
 - **Jan 25, 2026:** Simplified structure and formatting for readability.
 - **Jan 11, 2026:** Initial publication.

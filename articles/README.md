@@ -32,7 +32,7 @@ articles/
 ├── distributed-systems/   # Distributed systems & messaging (5)
 ├── environment/           # Climate & planetary systems (2)
 ├── frontend/              # Web development, mobile & frameworks (17)
-├── licensing/             # Open source licensing (1)
+├── licensing/             # Open source licensing (2)
 ├── philosophy/            # Tech philosophy, thinking & wellness (23)
 │   ├── Career & Growth
 │   ├── Critical Thinking & Emotions
@@ -60,7 +60,7 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (121 Articles)
+## Category Directory (122 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
@@ -71,7 +71,7 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 | [Distributed Systems](#distributed-systems) | 5 | — |
 | [Environment](#environment) | 2 | — |
 | [Frontend](#frontend) | 17 | — |
-| [Licensing](#licensing) | 1 | — |
+| [Licensing](#licensing) | 2 | — |
 | [Philosophy](#philosophy) | 23 | Career (4), Critical Thinking (6), Info & Thought (6), Wellness (4), Programming (3) |
 | [Testing](#testing) | 2 | — |
 | [Tools](#tools) | 12 | — |
@@ -144,7 +144,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [API History and Future: From System Calls to AI-Native Meshes](devops/api-history-and-future.md)
 - [Architecting High-Throughput API Gateways for Device Certification and Innovation Sandboxes](devops/high-throughput-api-gateways-device-certification-sandboxes.md)
 - [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](devops/design-first-partner-api-openapi-architecture.md)
-- [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md) [NEW]
+- [East-West API Gateways and Hexagonal Architecture: Decoupling Mock-to-Live Traffic Graduation](devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md)
 - [Holy Grail: A Journey in Standardization of Strategies for Resource Bundle Consumption](devops/holy-grail-resource-bundle-standardization.md)
 - [OpenAPI Specification v3.2.0: Highlights and Changes](devops/openapi-spec-v3-2-0-highlights.md)
 - [OpenFeature API Specification: A Vendor-Agnostic Standard for Feature Flags](devops/openfeature-api-spec.md)
@@ -213,6 +213,7 @@ Topics that span multiple folders can be explored through these curated paths:
 ### Licensing
 
 - [Comparison of The Unlicense and Creative Commons Zero (CC0) License](licensing/unlicense-vs-cc0-comparison.md) [UPDATED]
+- [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) [NEW]
 
 ### Philosophy
 
