@@ -14,6 +14,7 @@
 | **Phase 3** | `8.0 / 10` | Scoped content agents & VCS verification gate | Single-writer content skill partitioning (`create_article`, `update_article`, `simplify_article`) + pre-push [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) *(Implemented — Options 4 + A4)* | **Medium** |
 | **Phase 4** | `9.7 / 10` | Grow to Pure Hybrid Control Plane | `verify_article_mutation()` + [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) + `reciprocal_articles_touched` expansion in `reconcile_indexes.py` + batch/least-privilege `run_review_workflow.py` + Check 8 4-engine gates *(Implemented — Option H3)* | **Low** |
 | **Phase 5** | `9.0 / 10` | Governed Article Retirement & Archival | Invariant 5 in [`AGENTS.md`](../.agent/rules/AGENTS.md) + retirement schemas & `verify_retirement_mutation()` in `schemas.py` + [`retire_article`](../.agent/skills/retire_article/SKILL.md) / [`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py) + `archive/` support in `reconcile_indexes.py` + Check 9 & 5th Check 8 engine *(Implemented)* | **Low** |
+| **Phase 6** | `7.3 / 10` | Periodic Garden Identity Revaluation & Drift Detection | [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) + [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) + [`revaluation-checklist.md`](../.agent/skills/revaluate_garden/references/revaluation-checklist.md) + `README.md` / `articles/README.md` / `rubric-and-repo-alignment.md` sync + Check 8 6th engine + [Plan 04](./04-garden-identity-evolution-and-revaluation-plan.md) *(Implemented Phases 6A–6B; 6C Ongoing)* | **Low** |
 
 ---
 
@@ -128,3 +129,23 @@
 ### Phase 5 Acceptance Criteria
 * `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/retire_article/scripts/run_retire_workflow.py --self-test` exits `0`.
 * End-to-end validation: retiring `articles/cloud-native/vercel-sandbox.md` into [`archive/cloud-native/vercel-sandbox.md`](../archive/cloud-native/vercel-sandbox.md) and superseding it with [`articles/cloud-native/open-source-ephemeral-compute-sandboxes.md`](../articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) passes `bash verify_links.sh` Checks 1–9 (`exit 0`).
+
+---
+
+## Phase 6: Periodic Garden Identity Revaluation & Drift Detection *(Implemented Phases 6A–6B; 6C Ongoing — Plan 04)*
+
+**Target Outcome:** Keep [`README.md`](../README.md), [`articles/README.md`](../articles/README.md), and [`rubric-and-repo-alignment.md`](../.agent/skills/review_article/references/rubric-and-repo-alignment.md) grounded in the repository's actual inner-thought essays, documented deviations, and preserved archival history via a repeatable revaluation skill.
+
+### Step-by-Step Tasks
+
+1. **Realign Root Identity, Deviations & Archival History *(Implemented — Phase 6A)*:**
+   * Rewrote [`README.md`](../README.md) around five codebase-linked pillars while retaining the `"Engineer's Philosophy"` self-critique, added `## Deviations & Revisions` and `## History & Archival Record` (with the 4-pillar archival map and collapsible `<details>` verbatim Jan 25, 2026 baseline), synced [`articles/README.md`](../articles/README.md) (approach bullets + 4th Reading Trail), and aligned Section 3 of [`rubric-and-repo-alignment.md`](../.agent/skills/review_article/references/rubric-and-repo-alignment.md).
+2. **Deploy [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) & [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) *(Implemented — Phase 6B)*:**
+   * Created the 4-stage revaluation skill, [`revaluation-checklist.md`](../.agent/skills/revaluate_garden/references/revaluation-checklist.md), and read-only telemetry/drift scanner (`--self-test`), wired `.agent/skills/revaluate_garden/scripts` into [`pyrightconfig.json`](../pyrightconfig.json) and [`pyproject.toml`](../pyproject.toml), registered `scan_garden_drift.py` as the 6th Check 8 engine in [`verify_links.sh`](../verify_links.sh), and documented Phase 6C ongoing triggers in [`04-garden-identity-evolution-and-revaluation-plan.md`](./04-garden-identity-evolution-and-revaluation-plan.md).
+
+### Phase 6 Acceptance Criteria
+* `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py --self-test` exits `0`.
+* `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py` reports `0` structural drift warnings.
+* `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/organize_readme/scripts/reconcile_indexes.py --dry-run` and `bash verify_links.sh` (Checks 1–9 across all 6 engines) exit `0`.
+
+**Next Document:** [04 — Garden Identity Evolution, Archival History & Revaluation Plan](./04-garden-identity-evolution-and-revaluation-plan.md)

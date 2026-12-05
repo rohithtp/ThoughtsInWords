@@ -25,6 +25,7 @@ extraPaths = [
     ".agent/skills/organize_readme/scripts",
     ".agent/skills/create_article/scripts",
     ".agent/skills/retire_article/scripts",
+    ".agent/skills/revaluate_garden/scripts",
 ]
 pythonVersion = "3.11"
 typeCheckingMode = "basic"

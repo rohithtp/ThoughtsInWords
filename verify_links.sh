@@ -494,6 +494,7 @@ for test_script in (
     ".agent/skills/create_article/scripts/run_content_workflow.py",
     ".agent/skills/retire_article/scripts/run_retire_workflow.py",
     ".agent/skills/organize_readme/scripts/reconcile_indexes.py",
+    ".agent/skills/revaluate_garden/scripts/scan_garden_drift.py",
 ):
     if not os.path.isfile(test_script):
         errors.append(f"[Check 8] Missing required skill self-test script: {test_script}")

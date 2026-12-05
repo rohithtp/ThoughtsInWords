@@ -53,6 +53,8 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 * **Evolution**: Some notes may start as rough thoughts (seedlings) and evolve into comprehensive guides (evergreens).
 * **Interconnectivity**: Bidirectional `## Related Articles` footers and cross-cutting reading trails connect ideas across folder boundaries.
 * **Revision Trail & Changelog**: Articles preserve their original `**Date:**`, track revisions via `**Last Updated:**` and an in-article `## Changelog`, surface recent edits with `[UPDATED]`, and record all additions, updates, and badge rotations in [CHANGELOG.md](CHANGELOG.md).
+* **Multi-Persona Audits**: Evergreen articles undergo structured Reader, SME, and Technical Architect audits with transparent Before/After `0–10` scorecards in [reviews/README.md](../reviews/README.md).
+* **Governed Archival**: Superseded or non-OSS legacy pieces are retired under Invariant 5 into [archive/README.md](../archive/README.md) rather than silently deleted, preserving original dates and migration history.
 
 ## Getting Started
 
@@ -87,6 +89,8 @@ Topics that span multiple folders can be explored through these curated paths:
   [Air-Gapped Environment Dev & Deployment](cloud-native/air-gapped-environment-development-deployment.md) → [Multi-Tenant Data Isolation](cloud-native/data-isolation-multi-tenant-multi-stage.md) → [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](cloud-native/open-source-ephemeral-compute-sandboxes.md) → [Sandbox & Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md) → [Public Font CDNs Anti-Pattern](frontend/airgapped-font-cdn-anti-pattern.md) → [Airgapped Production Font Deployment](frontend/airgapped-production-font-deployment.md)
 * **Mental Models & Engineering Longevity:**
   [The Slow Navigator Framework](philosophy/the-slow-navigator-framework.md) → [Chasing Different Phantoms in Info Dev](philosophy/chasing-different-phantoms-in-information-development.md) → [Phantoms in Development & Debugging](philosophy/phantoms-in-development-and-debugging.md) → [Critical Thinking: Managing Emotions](philosophy/critical-thinking-managing-emotions.md) → [Ageless Programming](philosophy/ageless-programming.md) → [The Silent Architecture of Utility Modules](design/silent-architecture-of-utility-modules.md)
+* **Inner Architecture, Presence & Sovereign Systems:**
+  [The Split Inside the Human Mind](philosophy/the-split-inside-the-human-mind.md) → [Energy Resolving into Stillness](philosophy/energy-resolving-into-stillness.md) → [The Slow Navigator Framework](philosophy/the-slow-navigator-framework.md) → [Varying Goals and Actualities in Design](design/varying-goals-and-actualities-in-design.md) → [File Over App](philosophy/file-over-app-manifesto.md) → [Local-First & Zero-Backend Utility Design](design/local-first-zero-backend-utility-design.md) → [Calm Technology & Ambient Progress Indicators](design/calm-technology-ambient-progress-indicators.md) → [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT)](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md)
 
 ## Article Index
 

@@ -64,19 +64,19 @@ Evaluates both the technical viability of proposed solutions and the article's a
 
 Per the root [README.md](../../../../README.md) and [articles/README.md](../../../../articles/README.md), the Technical Architect & Repo Concept Steward must verify solutions and framing against these core pillars:
 
-1. **The Intersection of Logic and Emotion ("Rational Dreamer"):**
-   * Balances analytical, scientific rigor with human context—acknowledging how real people (developers, operators, users) experience the system, not just idealized components.
-2. **Optimistic Nihilism & Pragmatic Agency:**
-   * Acknowledges messy, chaotic real-world constraints without cynicism, converting limitations into clear, deliberate design agency.
-3. **Intellectual Humility & Constant Evolution (Digital Garden Ethos):**
-   * Treats knowledge as evolving rather than dogmatic. Avoids "one-size-fits-all" absolutes; states assumptions, boundary conditions, and where perspectives must adapt as new experience/data arrives.
-4. **Solitude, Inner Architecture & Connective Tissue:**
-   * Connects isolated technical mechanisms back to broader systems, teams, or cross-domain patterns rather than treating components in a vacuum.
+1. **Inner Architecture, Emotional Multitudes & Undivided Presence:**
+   * Balances analytical rigor with lived human reality—treating emotions as signal rather than noise, naming the concrete discomfort beneath overthinking, and respecting behavioral guardrails (*Slow Navigator*) and unforced clarity (*Shanta*).
+2. **Living with Gaps, Phantoms & Graceful Impermanence:**
+   * Recognizes moving targets and the permanent gap between design goals and actualities under constraints, favoring durable fundamentals alongside modular, replaceable cores over fragile dogma.
+3. **Digital Sovereignty, Calm Agency & Intellectual Humility:**
+   * Prefers user-owned files, local-first autonomy, calm peripheral interfaces, and explicit boundary conditions/assumptions—treating knowledge as evolving rather than finished.
+4. **Pragmatic Resilience & Systemic Connective Tissue:**
+   * Grounds ideas in real-world turbulence (financial buffers, career shifts, maintenance burden, cross-team dependencies) and links isolated technical mechanisms back to broader garden trails.
 5. **Guarding Against the "Engineer's Philosophy" Pitfall:**
-   * *Critical check from `README.md`:* While analytical deconstruction makes abstract ideas grounded, it **risks over-simplifying deep-seated systemic, organizational, or psychological problems by treating them as simple "bugs" fixed by a quick perspective shift or silver-bullet pattern.**
+   * *Critical check from `README.md`:* While analytical deconstruction makes abstract ideas grounded, it **risks over-simplifying deep-seated systemic, organizational, socio-legal, or psychological problems by treating them as simple "bugs" fixed by a quick perspective shift or silver-bullet pattern.**
    * **Verify:** Does the article acknowledge organizational incentives, legacy constraints, socio-technical friction, or migration costs—rather than pretending a diagram or single abstraction magically eliminates systemic complexity?
 6. **Radical Responsibility & Craft:**
-   * Takes ownership of precision in language ("words") and architecture ("thoughts"), ensuring references, trade-offs, and failure modes are explicitly named.
+   * Takes ownership of precision in language ("words") and architecture ("thoughts"), ensuring references, trade-offs, deviations, and failure modes are explicitly named.
 7. **Pure Open-Source Systems Mandate:**
    * Articles covering tools, frameworks, or software architectures must include **only pure open-source systems** (governed by OSI-approved open-source licenses with the full feature set self-hostable and free of vendor lock-in or paywalled tiers).
    * **Exclude:** Premium/commercial-only systems, proprietary/vendor-locked systems, and community-based/open-core ("Community Edition") systems where core features sit behind paid tiers.
