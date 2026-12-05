@@ -251,13 +251,13 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Random Acts of Kindness](philosophy/random-acts-of-kindness.md)
 - [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md)
 - [The Hero's Journey in Tech: A Framework for Understanding Product Transformation](philosophy/heros-journey-tech-quest.md)
-- [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md)
+- [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md) [UPDATED]
 
 #### Programming Philosophy
 
 - [Ageless Programming: Timeless Software Design](philosophy/ageless-programming.md)
 - [Egoless Programming](philosophy/egoless-programming.md)
-- [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md) [UPDATED]
+- [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md)
 
 ### Testing
 

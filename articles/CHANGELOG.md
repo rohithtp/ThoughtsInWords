@@ -14,6 +14,9 @@ This log permanently records additions, substantive updates, simplifications, an
 
 
 
+
+### December 5, 2026
+* **Reviewed & Updated:** [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md) — Completed multi-persona review (Reader, SME, Technical Architect); expanded circadian Two-Process Model mechanics, pharmacological hygiene, quantitative light/temperature thresholds, hard-commitment boundary fallback protocol, structural constraints & exclusions, Mermaid cue loop, comparison table, checklist, 3 related articles, and 7 primary references ([Review Report](../reviews/philosophy/wake-up-naturally-review.md)).
 ### December 3, 2026
 * **Reviewed & Updated:** [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) — Completed multi-persona review (Reader, SME, Technical Architect); added explicit 40%/40%/20% packaging rubric weights, Git forge NOASSERTION caveats, Blast Radius & When NOT to Use guidance, sub-file SPDX-Snippet boundary resolution, PEP 639 build-backend floors, CC-BY-4.0 legal clauses and GPLv3 incompatibility, Socio-Legal Reality Check, 5-step Maintainer Migration Checklist, plain-English glosses, cross-category devops/ link, and 14 primary references ([Review Report](../reviews/licensing/dual-asset-licensing-digital-gardens-cc-by-mit-review.md)). *(Retains active `[NEW]` badge.)*
 * **Added:** [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) — Explained the migration from The Unlicense to dual-asset licensing (CC BY 4.0 for prose + MIT for code), scoring seven candidate license models and three repository packaging layouts on a weighted 0–10 rubric.

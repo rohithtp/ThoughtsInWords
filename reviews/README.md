@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Wake Up Naturally Without Alarms](../articles/philosophy/wake-up-naturally.md) | `philosophy` | [Review Report](philosophy/wake-up-naturally-review.md) | `3.9` | `9.0` | `+5.1` | Dec 5, 2026 |
 | [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](../articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) | `licensing` | [Review Report](licensing/dual-asset-licensing-digital-gardens-cc-by-mit-review.md) | `8.5` | `9.5` | `+1.0` | Dec 3, 2026 |
 | [The Unlicense vs. Creative Commons Zero (CC0 1.0): Choosing a Public-Domain Dedication for Code, Data, and Creative Works](../articles/licensing/unlicense-vs-cc0-comparison.md) | `licensing` | [Review Report](licensing/unlicense-vs-cc0-comparison-review.md) | `2.7` | `9.2` | `+6.5` | Dec 3, 2026 |
 | [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](../articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) | `cloud-native` | [Review Report](cloud-native/open-source-ephemeral-compute-sandboxes-review.md) | `7.8` | `9.3` | `+1.5` | Dec 3, 2026 |
