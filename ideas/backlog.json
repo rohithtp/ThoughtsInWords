@@ -142,16 +142,17 @@
       "title": "Rootless Containers and Linux User Namespace Boundaries",
       "proposed_slug": "rootless-containers-user-namespace-boundaries",
       "proposed_category": "cloud-native",
-      "thesis": "Unprivileged user namespaces reduce host privilege escalation blast radius, yet carry subtle UID mapping, networking, and kernel attack-surface trade-offs compared to microVMs.",
-      "angle": "Extends the Air-Gapped & Isolated Compute Reading Trail between container sandboxes and microVM boundaries.",
+      "thesis": "Linux user namespaces (CLONE_NEWUSER) decouple container root from host UID 0 via subordinate UID/GID mapping, shrinking privilege-escalation blast radius without KVM overhead\u2014yet still share the host kernel and introduce subtle user-space networking (pasta/slirp4netns), cgroup v2 delegation, and kernel attack-surface trade-offs.",
+      "angle": "Strengthens the thin cloud-native category (5 essays) and deepens the Air-Gapped & Isolated Compute Reading Trail by unpacking the Linux user-namespace, rootless OCI networking/storage, and kernel attack-surface boundary that sits between rootful daemons and KVM microVMs\u2014without duplicating open-source-ephemeral-compute-sandboxes.md.",
       "origin": "garden_gap",
       "source_urls": [
         "https://podman.io/docs"
       ],
       "outline_points": [
-        "How UID/GID namespace remapping isolates container root from host root",
-        "Comparing Podman rootless boundaries against Firecracker microVMs for untrusted workloads",
-        "Operational trade-offs: slirp4netns/pasta networking, cgroup v2 delegation, and air-gapped image stores"
+        "UID/GID namespace remapping mechanics: how /etc/subuid, /etc/subgid, newuidmap/newgidmap, and CLONE_NEWUSER isolate container UID 0 from host root while scoping capabilities inside the child user namespace",
+        "The shared-kernel paradox and microVM boundary: why unprivileged user namespaces still expose host kernel subsystems (netfilter/nf_tables, overlayfs, io_uring) and when workloads must step up from rootless Podman/crun/RootlessKit to Firecracker microVMs",
+        "Operational trade-offs in pure-OSS rootless stacks: pasta (passt) vs. slirp4netns socket/MTU/source-IP behavior, systemd --user cgroup v2 delegation, native rootless OverlayFS vs. fuse-overlayfs, and air-gapped containers/storage image stores",
+        "Guarding against the Engineer's Philosophy pitfall: subuid range collisions (--userns=auto vs. shared user pools), privileged port/ping friction, and why 'just run rootless' fails without host kernel hardening and operational hygiene"
       ],
       "related_articles": [
         "articles/cloud-native/open-source-ephemeral-compute-sandboxes.md",
@@ -162,12 +163,314 @@
       "oss_compliance_status": "verified",
       "garden_pillars": [
         "digital-sovereignty-oss",
+        "gaps-and-craft",
+        "engineers-philosophy-critique"
+      ],
+      "scores": {
+        "cross_link_trail_leverage": 9,
+        "evergreen_durability": 9,
+        "garden_pillar_alignment": 9,
+        "invariant1_oss_readiness": 10,
+        "novelty_non_overlap": 8.5,
+        "scope_source_readiness": 8
+      },
+      "priority_score": 8.9,
+      "effort": "standard-essay",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-005",
+      "title": "SPDX, REUSE, and SBOM Automation for Pure Open-Source Repositories",
+      "proposed_slug": "spdx-reuse-sbom-license-compliance-automation",
+      "proposed_category": "licensing",
+      "thesis": "Pairing machine-readable SPDX file and snippet metadata under FSFE REUSE 3.3 with offline SPDX and CycloneDX SBOM generation prevents silent license drift across dual-asset repositories and air-gapped build pipelines using pure open-source tooling.",
+      "angle": "Strengthens the thin 2-article licensing category by graduating ThoughtsInWords' dual-asset CC-BY-4.0 + MIT foundation into automated FSFE REUSE 3.3 metadata enforcement, SPDX vs. CycloneDX SBOM generation, and offline air-gapped CI compliance gates\u2014distinct from IDEA-009's human contributor DCO/CLA provenance scope.",
+      "origin": "garden_gap",
+      "source_urls": [
+        "https://reuse.software/spec/",
+        "https://spdx.dev/learn/",
+        "https://cyclonedx.org/specification/overview/"
+      ],
+      "outline_points": [
+        "Why root LICENSE files and forge auto-detectors (NOASSERTION / 'Other') break down across dual-asset prose-and-code repositories, embedded Markdown code snippets, and transitive dependency trees",
+        "Enforcing per-file and sub-file boundaries with FSFE REUSE 3.3 (REUSE.toml, LICENSES/, SPDX-License-Identifier headers, and SPDX-SnippetBegin/SPDX-SnippetEnd tags) across CC-BY-4.0 prose and MIT/Apache-2.0 code",
+        "Comparing SPDX (ISO/IEC 5962) and CycloneDX (ECMA-424) SBOM models and automating offline SBOM generation and policy checks in air-gapped CI using pure OSS tooling (reuse lint/spdx, ScanCode Toolkit [Apache-2.0], and Syft [Apache-2.0])",
+        "Guarding against the Engineer's Philosophy pitfall: why automated SPDX/SBOM gates surface ambiguity (NOASSERTION, undeclared snippets, license-compatibility friction, and patent/export blind spots) rather than replacing human legal judgment"
+      ],
+      "related_articles": [
+        "articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md",
+        "articles/licensing/unlicense-vs-cc0-comparison.md",
+        "articles/cloud-native/air-gapped-environment-development-deployment.md",
+        "articles/devops/third-party-providers.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "digital-sovereignty-oss",
+        "gaps-and-craft",
+        "engineers-philosophy-critique"
+      ],
+      "scores": {
+        "cross_link_trail_leverage": 9.5,
+        "evergreen_durability": 9,
+        "garden_pillar_alignment": 9,
+        "invariant1_oss_readiness": 10,
+        "novelty_non_overlap": 9.5,
+        "scope_source_readiness": 9
+      },
+      "priority_score": 9.3,
+      "effort": "standard-essay",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-006",
+      "title": "Mutation Testing: Measuring Test Suite Integrity Beyond Line Coverage",
+      "proposed_slug": "mutation-testing-beyond-line-coverage",
+      "proposed_category": "testing",
+      "thesis": "Line and branch coverage prove only that code executed, not that assertions verified behavior; pure open-source mutation testing injects controlled syntactic faults to measure assertion rigor, expose phantom test confidence, and reveal brittle DRY abstractions.",
+      "angle": "Expands the 2-article testing category without overlapping IDEA-001 (OpenAPI fuzzing) or IDEA-010 (isolation CI gates), connecting DRY-vs.-DAMP test readability and self-healing false positives to the Mental Models & Engineering Longevity trail by treating 100% coverage as a deceptive phantom metric.",
+      "origin": "garden_gap",
+      "source_urls": [
+        "https://stryker-mutator.io/docs/",
+        "https://mutmut.readthedocs.io/",
+        "https://pitest.org/"
+      ],
+      "outline_points": [
+        "The coverage phantom: why 100% line and branch coverage still permits silent logic regressions, missing boundary assertions, and false-positive self-healing passes",
+        "Mutation mechanics from first principles: competent-programmer hypothesis, coupling effect, core mutation operators (arithmetic, conditional boundary, return-value, negation), and killed vs. survived vs. no-coverage mutants",
+        "Pure open-source mutation engines across runtimes: StrykerJS (Apache-2.0 with local HTML/JSON reporters), mutmut (BSD-3-Clause), and core PITest (Apache-2.0, excluding commercial extensions like Arcmutate)",
+        "Taming combinatorial CI cost without SaaS lock-in: git-diff target scoping, coverage-guided test filtering, local incremental caches (Stryker --incremental, PITest withHistory), and equivalent-mutant triage",
+        "Guarding against the Engineer's Philosophy pitfall: balancing DRY vs. DAMP test maintainability and treating mutation score as a targeted audit lens on critical invariants rather than a dogmatic 100% CI gate"
+      ],
+      "related_articles": [
+        "articles/testing/balancing-reuse-vs-functional-steps.md",
+        "articles/testing/self-healing-test-scripts-mocha-chai.md",
+        "articles/philosophy/phantoms-in-development-and-debugging.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "gaps-and-craft",
+        "digital-sovereignty-oss",
+        "engineers-philosophy-critique"
+      ],
+      "scores": {
+        "cross_link_trail_leverage": 9,
+        "evergreen_durability": 9,
+        "garden_pillar_alignment": 9,
+        "invariant1_oss_readiness": 10,
+        "novelty_non_overlap": 9.5,
+        "scope_source_readiness": 9
+      },
+      "priority_score": 9.2,
+      "effort": "standard-essay",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-007",
+      "title": "Workload Attestation and Zero-Trust East-West mTLS with SPIFFE and SPIRE",
+      "proposed_slug": "workload-attestation-zero-trust-mtls-spiffe-spire",
+      "proposed_category": "distributed-systems",
+      "thesis": "Static API keys, IP allowlists, and edge-terminated TLS leave east-west service hops vulnerable to lateral movement; SPIFFE and SPIRE (Apache-2.0) replace location-based trust with two-stage node and workload attestation that issues short-lived, auto-rotating X.509-SVID and JWT-SVID identities over local Unix Domain Sockets\u2014without external SaaS dependencies or secret-zero sprawl, even inside air-gapped clusters.",
+      "angle": "Strengthens the 5-article distributed-systems category with a dedicated deep-architecture treatment of SPIFFE/SPIRE\u2014unpacking the internal mechanics that five existing essays treat as a black box\u2014while bridging the Security, Identity & Trust trail with the Air-Gapped & Isolated Compute trail around pure CNCF Apache-2.0 standards.",
+      "origin": "garden_gap",
+      "source_urls": [
+        "https://spiffe.io/docs/latest/spiffe-about/overview/",
+        "https://spiffe.io/docs/latest/spire-about/"
+      ],
+      "outline_points": [
+        "The East-West Identity Gap & Secret-Zero Dilemma: why IP allowlists, static API keys, and edge-terminated TLS fail under lateral movement, and why manual internal CA rotation breaks across ephemeral pods and microVMs",
+        "The SPIFFE Standard & Workload API: trust domains (spiffe://), Trust Bundles, X.509-SVID vs. JWT-SVID trade-offs, and secretless credential delivery via the node-local Unix Domain Socket and Envoy SDS (Apache-2.0)",
+        "Two-Stage Cryptographic Attestation in SPIRE (Apache-2.0): solving secret zero through Node Attestation (tpm_devid, x509pop, sshpop, k8s_psat, join_token) followed by kernel- and orchestrator-verified Workload Attestation (unix, k8s, docker, systemd)",
+        "Nested SPIRE & Air-Gapped Federation: hierarchical server topologies, cross-trust-domain bundle federation, and pairing SPIFFE SVIDs with isolated compute sandboxes and OPA (Apache-2.0) L7 authorization behind disconnected walls",
+        "Operational Trade-Offs & Engineer's Philosophy Reality Check: CA/bundle rotation overlap windows, clock-skew failure modes, SPIRE Server HA datastore design, why SPIFFE proves runtime identity rather than authorization or supply-chain integrity, and a 'When NOT to Deploy SPIRE' complexity boundary"
+      ],
+      "related_articles": [
+        "articles/distributed-systems/mitm-in-heterogeneous-distributed-applications.md",
+        "articles/cloud-native/sandbox-ephemeral-identity-primitive.md",
+        "articles/devops/policy-brain-abac-and-future.md",
+        "articles/cloud-native/air-gapped-environment-development-deployment.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "digital-sovereignty-oss",
+        "gaps-and-craft",
+        "engineers-philosophy-critique"
+      ],
+      "scores": {
+        "cross_link_trail_leverage": 9.5,
+        "evergreen_durability": 9,
+        "garden_pillar_alignment": 9,
+        "invariant1_oss_readiness": 10,
+        "novelty_non_overlap": 9,
+        "scope_source_readiness": 9
+      },
+      "priority_score": 9.2,
+      "effort": "deep-architecture",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-008",
+      "title": "Confidential Containers and Remote Attestation: Protecting Untrusted-Host Workloads",
+      "proposed_slug": "confidential-containers-remote-attestation",
+      "proposed_category": "cloud-native",
+      "thesis": "Standard KVM microVMs protect a trusted host from untrusted guest code, leaving data-in-use exposed to a compromised hypervisor or host operator; Confidential Containers (CoCo, Apache-2.0) invert that trust boundary by pairing hardware-encrypted guest VMs (AMD SEV-SNP, Intel TDX) with self-hosted Trustee remote attestation and guest-side image decryption so sensitive workloads verify host hardware and boot integrity before secrets or container layers are released.",
+      "angle": "Completes the pure open-source isolation companion arc opened when retiring archive/cloud-native/vercel-sandbox.md into open-source-ephemeral-compute-sandboxes.md\u2014expanding review recommendation S-08's inverse-trust boundary into a full self-hosted CoCo + Trustee architecture while strengthening the thin cloud-native category (5 articles) and bridging the Air-Gapped & Isolated Compute and Security, Identity & Trust Reading Trails.",
+      "origin": "review_followup",
+      "source_urls": [
+        "https://confidentialcontainers.org/docs/",
+        "https://github.com/confidential-containers/trustee",
+        "https://github.com/kata-containers/kata-containers"
+      ],
+      "outline_points": [
+        "Inverting the microVM trust boundary: contrasting host-from-guest isolation (Firecracker and Kata sandboxes) with workload-from-host isolation against compromised hypervisors, rogue host operators, and cold-boot or memory-bus inspection",
+        "Hardware TEE and VMM foundations: pairing AMD SEV-SNP and Intel TDX memory encryption and integrity primitives with Kata Containers (Apache-2.0) and QEMU/Cloud Hypervisor inside Confidential Containers (CoCo, Apache-2.0)",
+        "Zero-host-trust guest plumbing: moving OCI image pulling, layer decryption, and secret mounting inside the encrypted guest via CoCo guest-components (attestation-agent, confidential-data-hub, image-rs) rather than trusting the host containerd snapshotter",
+        "Cryptographic remote attestation and conditional secret release: implementing IETF RATS (RFC 9334) flows with self-hosted Trustee (Key Broker Service, Attestation Service, and Reference Value Provider Service) before injecting decryption keys or ephemeral credentials",
+        "Boundary failure modes beyond encrypted RAM: protecting unencrypted virtio network and block I/O paths (guest-terminated mTLS and dm-crypt/dm-verity), guarding against rollback attacks, and managing golden-measurement (RVPS) drift across kernel and initrd updates",
+        "Engineer's Philosophy reality check and When NOT to use CoCo: acknowledging CPU microcode and firmware TCB assumptions, lost host-operator memory/debug visibility, firmware upgrade coordination, and why standard KVM microVMs suffice when you trust the host"
+      ],
+      "related_articles": [
+        "articles/cloud-native/open-source-ephemeral-compute-sandboxes.md",
+        "articles/cloud-native/sandbox-ephemeral-identity-primitive.md",
+        "articles/cloud-native/air-gapped-environment-development-deployment.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "digital-sovereignty-oss",
+        "gaps-and-craft",
+        "engineers-philosophy-critique"
+      ],
+      "scores": {
+        "cross_link_trail_leverage": 9.5,
+        "evergreen_durability": 9,
+        "garden_pillar_alignment": 9,
+        "invariant1_oss_readiness": 10,
+        "novelty_non_overlap": 9.5,
+        "scope_source_readiness": 9
+      },
+      "priority_score": 9.3,
+      "effort": "deep-architecture",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-009",
+      "title": "Inbound Contribution Provenance: DCO, CLA Alternatives, and Relicensing Consent",
+      "proposed_slug": "inbound-contribution-provenance-dco-relicensing",
+      "proposed_category": "licensing",
+      "thesis": "Scaling or relicensing an open-source repository beyond a single author fails when inbound commits lack verifiable legal authority; pairing Developer Certificate of Origin (DCO 1.1) sign-offs and Inbound=Outbound norms with pure open-source Git trailer checks, FSFE REUSE attribution headers, and ScanCode audits preserves provenance without asymmetric corporate CLA friction.",
+      "angle": "Deepens the 2-essay licensing category by tackling the multi-contributor governance, DCO-vs-CLA trade-off, and employer-IP boundary explicitly deferred by the sole-author dual-asset migration and CC0-vs-Unlicense essays, while staying cleanly distinct from IDEA-005's outbound SBOM/CycloneDX automation focus.",
+      "origin": "review_followup",
+      "source_urls": [
+        "https://developercertificate.org/",
+        "https://reuse.software/spec/",
+        "https://github.com/aboutcode-org/scancode-toolkit"
+      ],
+      "outline_points": [
+        "Why sole-author relicensing fails in multi-contributor repositories: split Git-history provenance, missing contributor consent, and why swapping root LICENSE files cannot retroactively relicense prior commits",
+        "Comparing inbound governance models: Developer Certificate of Origin (DCO 1.1 Signed-off-by attestations) and Inbound=Outbound symmetry vs. asymmetric Individual/Corporate CLAs (ICLA/CCLA) and unilateral relicensing power",
+        "Pure open-source provenance gates in Git and CI: enforcing git commit -s trailer validation via self-hosted hooks/CI scripts, tracking SPDX-FileContributor attribution with FSFE REUSE 3.3 (reuse lint), and auditing copied snippet boundaries with ScanCode Toolkit without proprietary CLA SaaS bots",
+        "Socio-legal reality check (Engineer's Philosophy pitfall): employer IP assignment and work-made-for-hire clauses, bot/agent commit attribution ambiguity, and practical consent thresholds for relicensing or clean-room rewriting legacy code"
+      ],
+      "related_articles": [
+        "articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md",
+        "articles/licensing/unlicense-vs-cc0-comparison.md",
+        "articles/devops/third-party-providers.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "digital-sovereignty-oss",
+        "engineers-philosophy-critique",
         "gaps-and-craft"
       ],
-      "scores": {},
-      "priority_score": null,
+      "scores": {
+        "cross_link_trail_leverage": 9.5,
+        "evergreen_durability": 9.5,
+        "garden_pillar_alignment": 9,
+        "invariant1_oss_readiness": 10,
+        "novelty_non_overlap": 9,
+        "scope_source_readiness": 9
+      },
+      "priority_score": 9.3,
       "effort": "standard-essay",
-      "status": "incubating",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-010",
+      "title": "Continuous Isolation Testing: pgTAP RLS Suites, BOLA Fuzzing, and Policy Gates",
+      "proposed_slug": "continuous-isolation-testing-pgtap-bola-policy-gates",
+      "proposed_category": "testing",
+      "thesis": "Row-level security, pooled session hygiene, and Kubernetes tenant boundaries silently regress across routine migrations and manifest edits unless exercised continuously in CI through pure open-source pgTAP database assertions, negative dual-tenant BOLA probes, and declarative OPA or Kyverno policy tests.",
+      "angle": "Strengthens the ultra-thin testing category (currently 2 essays) by turning the brief CI verification checklist from the data-isolation review (S-07 / R-07) into executable database, API authorization, and Kubernetes admission-policy test patterns using pure OSS tools. Connects DRY-vs-DAMP test fixture craft (balancing-reuse-vs-functional-steps.md) and centralized Rego policy engines (policy-brain-abac-and-future.md) to air-gapped CI gates while remaining strictly distinct from IDEA-001 (OpenAPI schema contract fuzzing) and IDEA-006 (mutation testing).",
+      "origin": "review_followup",
+      "source_urls": [
+        "https://pgtap.org/",
+        "https://www.openpolicyagent.org/docs/latest/policy-testing/",
+        "https://kyverno.io/docs/kyverno-cli/"
+      ],
+      "outline_points": [
+        "Why multi-tenant isolation boundaries silently regress across routine schema migrations (omitted FORCE ROW LEVEL SECURITY, missing WITH CHECK clauses, non-security_invoker views), PgBouncer transaction-pooling state leaks, async consumer paths, and Kubernetes manifest drift",
+        "Asserting PostgreSQL isolation invariants with pgTAP test suites: checking pg_class relrowsecurity/relforcerowsecurity catalog flags, switching to non-owner NOBYPASSRLS roles, verifying fail-closed zero-row reads without SET LOCAL app.current_tenant, and testing WITH CHECK rejection and security_invoker views",
+        "Automating dual-tenant (Tenant A vs. Tenant B) negative OWASP API1:2023 BOLA probes across REST, background job, and vector-retrieval paths alongside declarative offline policy suites using opa test (Rego) and kyverno test (NetworkPolicy and secret-path admission checks)",
+        "Avoiding the green-CI illusion (Engineer's Philosophy check): balancing DRY vs. DAMP multi-tenant test fixtures, matching CI connection pooling to production PgBouncer semantics, and surfacing blind spots that policy tests cannot cover (KMS key drift, noisy-neighbor IOPS, and break-glass P0 bypasses)"
+      ],
+      "related_articles": [
+        "articles/cloud-native/data-isolation-multi-tenant-multi-stage.md",
+        "articles/testing/balancing-reuse-vs-functional-steps.md",
+        "articles/devops/policy-brain-abac-and-future.md",
+        "articles/cloud-native/air-gapped-environment-development-deployment.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "gaps-and-craft",
+        "digital-sovereignty-oss",
+        "engineers-philosophy-critique"
+      ],
+      "scores": {
+        "cross_link_trail_leverage": 9.5,
+        "evergreen_durability": 9,
+        "garden_pillar_alignment": 9,
+        "invariant1_oss_readiness": 10,
+        "novelty_non_overlap": 9,
+        "scope_source_readiness": 9
+      },
+      "priority_score": 9.2,
+      "effort": "standard-essay",
+      "status": "ready",
       "created_date": "2026-12-05",
       "last_updated": "2026-12-05",
       "published_article_path": null,
