@@ -56,7 +56,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 | **Nov 2026** | "Update older pieces sparingly to preserve the moment" | Adopted living revision trails (`**Last Updated:**`, in-article `## Changelog`) and transparent `0–10` Before/After multi-persona audits (`2.7 → 9.2`, `2.8 → 8.9`, `5.5 → 9.1`) | [Garden Activity Log](./articles/CHANGELOG.md), [Review Reports](./reviews/README.md) |
 | **Nov–Dec 2026** | Mixed coverage of proprietary, open-core, and OSS tools | Enforced the **Pure Open-Source Systems Mandate (Invariant 1)**, remediating guides and retiring proprietary pieces into `archive/` | [Vercel Sandbox (Retired)](./archive/cloud-native/vercel-sandbox.md) → [Open-Source Ephemeral Compute Sandboxes](./articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) |
 | **Dec 3, 2026** | Single public-domain waiver (**The Unlicense**) | Migrated prospectively to **Dual-Asset Licensing (`CC BY 4.0` + `MIT`)** after scoring 7 candidate models (`4.7 → 9.4`) | [Why We Migrated to Dual-Asset Licensing](./articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) |
-| **Nov–Dec 2026** | Unstructured Markdown collection | Evolved into a governed **Pure Hybrid Control Plane** (9 skills, 8 Python engines, Invariants 1–5, Checks 1–10) with an upstream File-Over-App idea backlog | [Architectural Plans Index](./plan/README.md), [Identity Evolution & Revaluation Plan](./plan/04-garden-identity-evolution-and-revaluation-plan.md), [Idea Curation Plan](./plan/05-idea-curation-agent-and-skill-plan.md) |
+| **Nov–Dec 2026** | Unstructured Markdown collection | Evolved into a governed **Pure Hybrid Control Plane** (9 skills, 8 Python engines, Invariants 1–5, Checks 1–10) with an upstream File-Over-App idea backlog and a seeded article lifecycle triage ledger | [Architectural Plans Index](./plan/README.md), [Identity Evolution & Revaluation Plan](./plan/04-garden-identity-evolution-and-revaluation-plan.md), [Idea Curation Plan](./plan/05-idea-curation-agent-and-skill-plan.md), [Lifecycle Triage Plan](./plan/06-article-lifecycle-triage-and-supersession-plan.md) |
 
 ---
 
@@ -67,6 +67,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
 * **[Browse Retired & Archived Articles](./archive/README.md)**
 * **[Browse Idea Backlog & Curation Queue](./ideas/README.md)**
+* **[Browse Article Lifecycle Triage & Supersession Queue](./triage/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
   * [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](./articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) *(Dec 3, 2026)* `[NEW]`
   * [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](./articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) *(Dec 3, 2026)* `[NEW]`
@@ -114,6 +115,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 | **Archival & Dual-Asset Era (`743cd71`–`cbce914`)** | Dec 3, 2026 | Activated Invariant 5 (`archive/`), retired the first proprietary piece, and migrated prospectively from The Unlicense to `CC BY 4.0` + `MIT` |
 | **Identity Revaluation (Phase 6)** | Dec 5, 2026 | Realigned root narrative with actual inner-thought essays, codified `Deviations & Revisions`, preserved v1 baseline below, and added [`revaluate_garden`](./.agent/skills/revaluate_garden/SKILL.md) |
 | **Idea Curation Layer (Phase 7A–7C)** | Dec 5, 2026 | Added public File-Over-App `ideas/` backlog, [`curate_ideas`](./.agent/skills/curate_ideas/SKILL.md) (internal-only scouts, `0–10` readiness scoring, Check 10), and closed-loop `pick` → `create_article` handoff (Phase 7D web scouting deferred) |
+| **Lifecycle Triage Ledger (Plan 06 / Phase 8 Seed)** | Dec 5, 2026 | Audited all 122 active articles, locked Option T3 (planned 10th skill `triage_articles` + Check 11) in [Plan 06](./plan/06-article-lifecycle-triage-and-supersession-plan.md), and seeded the public File-Over-App [`triage/`](./triage/README.md) queue (35 verified disposition findings + 69 `## Related Articles` backfill targets) |
 
 ### Four-Pillar Archival Map
 
@@ -176,5 +178,5 @@ The philosophy of *ThoughtsInWords* is one of **Radical Responsibility.** It sug
 
 This repository uses a **dual-asset licensing model** to match the legal needs of written prose and software tooling:
 
-* **Written Content & Documentation (`articles/`, `reviews/`, `archive/`, `ideas/`, `plan/`, and `README.md`):** Licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](./LICENSE). You are free to share and adapt the articles—even commercially—provided you give appropriate credit to **Rohith TP**, link to the original material, and indicate if changes were made.
+* **Written Content & Documentation (`articles/`, `reviews/`, `archive/`, `ideas/`, `triage/`, `plan/`, and `README.md`):** Licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](./LICENSE). You are free to share and adapt the articles—even commercially—provided you give appropriate credit to **Rohith TP**, link to the original material, and indicate if changes were made.
 * **Code, Scripts & Agent Tooling (`.agent/`, `verify_links.sh`, `*.sh`, `pyproject.toml`, and inline code examples):** Licensed under the [MIT License](./LICENSE-CODE).
