@@ -22,6 +22,7 @@ run_workflow(
         "mode": "create",
         "article_path": "articles/<category>/<kebab-case-slug>.md",
         "source_url": "https://example.com/article",
+        "idea_id": "IDEA-001",  # optional: auto-loads IDEA_PICK_HANDOFF_SCHEMA brief & marks published on completion
         "chain_review": False,
     },
     Description="Run scoped hybrid article creation workflow",
@@ -29,6 +30,7 @@ run_workflow(
 ```
 
 * `run_content_workflow.py` enforces [`CONTENT_MUTATION_RESULT_SCHEMA`](../review_article/scripts/schemas.py) and `verify_article_mutation()` (Invariants 1–3, header metadata, bottom section ordering) before emitting `INDEX_HANDOFF_SCHEMA` (including `reciprocal_articles_touched`) to [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py).
+* When invoked from an explicit human `pick` in [`curate_ideas`](../curate_ideas/SKILL.md) (`idea_id` / `idea_brief` matching [`IDEA_PICK_HANDOFF_SCHEMA`](../review_article/scripts/schemas.py)), `run_content_workflow.py` injects the curated thesis, outline points, and seed related links into the scoped prompt, ensures the idea is `in_progress` prior to verification, and automatically marks it `published` via [`manage_ideas.py`](../curate_ideas/scripts/manage_ideas.py) after `reconcile_indexes.py` exits `0`.
 * Validate the orchestrator locally with `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/create_article/scripts/run_content_workflow.py --self-test`.
 
 ## Usage

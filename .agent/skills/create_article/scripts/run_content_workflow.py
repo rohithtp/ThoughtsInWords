@@ -45,12 +45,16 @@ RECONCILER_SCRIPT = (
     DEFAULT_REPO_ROOT / ".agent" / "skills" / "organize_readme" / "scripts" / "reconcile_indexes.py"
 )
 REVIEW_WORKFLOW_SCRIPT = REVIEW_SCRIPTS_DIR / "run_review_workflow.py"
+CURATE_SCRIPTS_DIR = DEFAULT_REPO_ROOT / ".agent" / "skills" / "curate_ideas" / "scripts"
+MANAGE_IDEAS_SCRIPT = CURATE_SCRIPTS_DIR / "manage_ideas.py"
 
-if str(REVIEW_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(REVIEW_SCRIPTS_DIR))
+for _extra_dir in (REVIEW_SCRIPTS_DIR, CURATE_SCRIPTS_DIR):
+    if str(_extra_dir) not in sys.path:
+        sys.path.insert(0, str(_extra_dir))
 
 from schemas import (  # noqa: E402
     CONTENT_MUTATION_RESULT_SCHEMA,
+    IDEA_PICK_HANDOFF_SCHEMA,
     INDEX_HANDOFF_SCHEMA,
     SchemaValidationError,
     build_python_cmd,
@@ -96,27 +100,98 @@ def _resolve_repo_root(env: dict[str, Any]) -> Path:
     return DEFAULT_REPO_ROOT
 
 
-def _normalize_items(wf_args: dict[str, Any]) -> list[dict[str, Any]]:
-    """Normalize single (`article_path`) or batch (`article_paths` / `items`) workflow arguments."""
+def _load_idea_brief_from_backlog(repo_root: Path, idea_id: str) -> tuple[dict[str, Any], str]:
+    """Load an idea record from ideas/backlog.json as an IDEA_PICK_HANDOFF_SCHEMA payload and status."""
+    backlog_path = repo_root / "ideas" / "backlog.json"
+    if not backlog_path.is_file():
+        raise FileNotFoundError(f"Cannot resolve idea_id {idea_id!r}: missing {backlog_path}")
+    backlog = json.loads(backlog_path.read_text(encoding="utf-8"))
+    match = next((it for it in backlog.get("ideas", []) if it.get("id") == idea_id), None)
+    if match is None:
+        raise KeyError(f"Idea ID {idea_id!r} not found in {backlog_path}")
+
+    brief: dict[str, Any] = {
+        "idea_id": match["id"],
+        "title": match["title"],
+        "proposed_slug": match["proposed_slug"],
+        "proposed_category": match["proposed_category"],
+        "thesis": match["thesis"],
+        "angle": match.get("angle", ""),
+        "effort": match.get("effort", "standard-essay"),
+        "outline_points": list(match.get("outline_points") or []),
+        "related_articles": list(match.get("related_articles") or []),
+        "requires_oss_mandate": bool(match.get("requires_oss_mandate", True)),
+        "source_urls": list(match.get("source_urls") or []),
+        "brief_path": match.get("brief_path"),
+    }
+    validate_against_schema(brief, IDEA_PICK_HANDOFF_SCHEMA, f"idea_brief[{idea_id}]")
+    return brief, str(match["status"])
+
+
+def _normalize_items(
+    wf_args: dict[str, Any],
+    repo_root: Path | None = None,
+    mode: str = "",
+) -> list[dict[str, Any]]:
+    """Normalize single (`article_path` or `idea_id`/`idea_brief`) or batch (`article_paths`/`items`) args."""
     raw_items: list[dict[str, Any]] = []
     if wf_args.get("items"):
         for entry in wf_args["items"]:
-            if not isinstance(entry, dict) or not entry.get("article_path"):
-                raise ValueError("Each entry in 'items' must be an object containing 'article_path'.")
+            if not isinstance(entry, dict) or not (
+                entry.get("article_path") or entry.get("idea_brief") or entry.get("idea_id")
+            ):
+                raise ValueError(
+                    "Each entry in 'items' must be an object containing 'article_path', 'idea_id', or 'idea_brief'."
+                )
             raw_items.append(dict(entry))
     elif wf_args.get("article_paths"):
         for path in wf_args["article_paths"]:
             raw_items.append({"article_path": path})
-    elif wf_args.get("article_path"):
-        raw_items.append({"article_path": wf_args["article_path"]})
+    elif wf_args.get("article_path") or wf_args.get("idea_brief") or wf_args.get("idea_id"):
+        single: dict[str, Any] = {}
+        if wf_args.get("article_path"):
+            single["article_path"] = wf_args["article_path"]
+        if wf_args.get("idea_id"):
+            single["idea_id"] = wf_args["idea_id"]
+        if wf_args.get("idea_brief"):
+            single["idea_brief"] = wf_args["idea_brief"]
+        raw_items.append(single)
     else:
         raise ValueError(
-            "Missing target specification: provide 'article_path', 'article_paths', or 'items'."
+            "Missing target specification: provide 'article_path', 'article_paths', 'items', 'idea_id', or 'idea_brief'."
         )
 
+    effective_root = repo_root or DEFAULT_REPO_ROOT
     seen: set[str] = set()
     normalized: list[dict[str, Any]] = []
     for item in raw_items:
+        brief = item.get("idea_brief")
+        idea_id = item.get("idea_id")
+        if brief is not None:
+            validate_against_schema(brief, IDEA_PICK_HANDOFF_SCHEMA, "idea_brief")
+            idea_id = idea_id or brief["idea_id"]
+            item["idea_id"] = idea_id
+            if idea_id and (effective_root / "ideas" / "backlog.json").is_file():
+                try:
+                    _, status = _load_idea_brief_from_backlog(effective_root, idea_id)
+                    item["_idea_status"] = status
+                except KeyError:
+                    pass
+        elif idea_id:
+            if mode and mode != "create":
+                raise ValueError("'idea_id' handoff is only supported for mode='create'.")
+            brief, status = _load_idea_brief_from_backlog(effective_root, str(idea_id))
+            item["idea_brief"] = brief
+            item["_idea_status"] = status
+
+        if brief is not None:
+            if not item.get("article_path"):
+                item["article_path"] = f"articles/{brief['proposed_category']}/{brief['proposed_slug']}.md"
+            if not item.get("title") and not wf_args.get("title"):
+                item["title"] = brief["title"]
+            if not item.get("source_url") and not wf_args.get("source_url") and brief.get("source_urls"):
+                item["source_url"] = brief["source_urls"][0]
+
         rel_path = str(item["article_path"]).strip().lstrip("./")
         if not ARTICLE_PATH_RE.match(rel_path):
             raise ValueError(
@@ -148,8 +223,9 @@ def _build_scoped_prompt(
     shared_guard = (
         "STRICT WRITE SCOPE (Option A4 + H3 Single-Writer Partitioning):\n"
         f"- Target article: `{rel_path}` (category: `{category}`).\n"
-        "- NEVER edit `README.md`, `articles/README.md`, `reviews/README.md`, or `articles/CHANGELOG.md`. "
-        "`reconcile_indexes.py` handles all singleton index/badge/changelog mutations in Stage 4.\n"
+        "- NEVER edit `README.md`, `articles/README.md`, `reviews/README.md`, `articles/CHANGELOG.md`, "
+        "`ideas/backlog.json`, or `ideas/README.md`. "
+        "`reconcile_indexes.py` and `manage_ideas.py` handle all singleton index/backlog mutations in Stage 4.\n"
         "- Strictly enforce `.agent/rules/AGENTS.md` Invariants 1-3:\n"
         "  * Invariant 1: Pure OSI-approved open-source systems only; include the exact `Scope & Licensing Note` callout when covering tools/systems.\n"
         "  * Invariant 2: Lowercase `kebab-case.md` layout inside existing `articles/<category>/` directories.\n"
@@ -163,6 +239,22 @@ def _build_scoped_prompt(
         extra_lines.append(f"- Source URL to summarize/cite: `{source_url}`")
     if instructions:
         extra_lines.append(f"- Task Instructions: {instructions}")
+    idea_brief = item.get("idea_brief")
+    if idea_brief and mode == "create":
+        extra_lines.append(f"- IDEA CURATION BRIEF (`{idea_brief['idea_id']}`):")
+        extra_lines.append(f"  * Thesis: {idea_brief['thesis']}")
+        if idea_brief.get("angle"):
+            extra_lines.append(f"  * Garden Angle: {idea_brief['angle']}")
+        if idea_brief.get("effort"):
+            extra_lines.append(f"  * Effort Tier: `{idea_brief['effort']}`")
+        extra_lines.append(f"  * Requires Pure-OSS Mandate: {idea_brief['requires_oss_mandate']}")
+        extra_lines.append(f"  * Outline Points: {json.dumps(idea_brief['outline_points'])}")
+        extra_lines.append(
+            f"  * Seed Related Articles (convert repo-relative paths to relative links from `articles/{category}/`): "
+            f"{json.dumps(idea_brief['related_articles'])}"
+        )
+        if idea_brief.get("brief_path"):
+            extra_lines.append(f"  * Extended Brief Notes (read-only): `{idea_brief['brief_path']}`")
     extra_block = ("\n".join(extra_lines) + "\n") if extra_lines else ""
 
     if mode == "create":
@@ -223,7 +315,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         raise ValueError(f"Unsupported mode {mode!r}; expected one of {sorted(MODE_TO_ACTION)}.")
     action = MODE_TO_ACTION[mode]
 
-    items = _normalize_items(wf_args)
+    items = _normalize_items(wf_args, repo_root=repo_root, mode=mode)
     default_workspace = "share" if len(items) > 1 else "inherit"
     workspace = str(wf_args.get("workspace") or default_workspace)
     if workspace not in {"inherit", "share", "branch"}:
@@ -248,6 +340,16 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         if mode == "create":
             if abs_path.exists():
                 raise FileExistsError(f"Target article already exists for mode='create': {abs_path}")
+            if item.get("idea_id") and item.get("_idea_status") == "ready" and not dry_run:
+                pick_cmd = build_python_cmd(
+                    str(MANAGE_IDEAS_SCRIPT),
+                    "--repo-root",
+                    str(repo_root),
+                    "--pick",
+                    str(item["idea_id"]),
+                )
+                subprocess.run(pick_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
+                item["_idea_status"] = "in_progress"
             baselines[rel_path] = {
                 "before_text": None,
                 "original_date": None,
@@ -393,6 +495,22 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     if proc.stderr.strip():
         log_fn(f"reconcile_indexes stderr: {proc.stderr.strip()}")
 
+    idea_published_ids: list[str] = []
+    if mode == "create" and not dry_run:
+        for item in items:
+            if item.get("idea_id"):
+                pub_cmd = build_python_cmd(
+                    str(MANAGE_IDEAS_SCRIPT),
+                    "--repo-root",
+                    str(repo_root),
+                    "--mark-published",
+                    str(item["idea_id"]),
+                    "--article-path",
+                    item["article_path"],
+                )
+                subprocess.run(pub_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
+                idea_published_ids.append(str(item["idea_id"]))
+
     review_results: Any = None
     if chain_review:
         log_fn(f"Chaining into run_review_workflow.py for {len(items)} article(s)...")
@@ -413,6 +531,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         "processed_count": len(verified_articles),
         "articles": verified_articles,
         "handoffs": handoffs,
+        "idea_published_ids": idea_published_ids,
         "review_results": review_results,
     }
     print(json.dumps(summary, indent=2))
@@ -569,9 +688,83 @@ def _run_self_test() -> None:
         except SchemaValidationError:
             pass
 
+        # Closed-loop Phase 7C test: capture -> enrich -> pick -> create (idea_id handoff) -> mark-published -> verify
+        (tmp_root / "reviews").mkdir(parents=True, exist_ok=True)
+        (tmp_root / "archive").mkdir(parents=True, exist_ok=True)
+        (tmp_root / ".agent" / "skills" / "curate_ideas").mkdir(parents=True, exist_ok=True)
+        (tmp_root / "README.md").write_text("# ThoughtsInWords\n", encoding="utf-8")
+        (tmp_root / "articles" / "README.md").write_text("# Articles\n", encoding="utf-8")
+        (tmp_root / "reviews" / "README.md").write_text("# Reviews\n", encoding="utf-8")
+        (tmp_root / "archive" / "README.md").write_text("# Archive\n", encoding="utf-8")
+        (tmp_root / ".agent" / "skills" / "curate_ideas" / "SKILL.md").write_text("# Curate Ideas\n", encoding="utf-8")
+
+        from manage_ideas import capture_idea, pick_idea, update_idea, verify_backlog_integrity
+
+        cap = capture_idea(
+            tmp_root,
+            {
+                "title": "Closed Loop Hybrid Idea",
+                "proposed_slug": "closed-loop-hybrid-idea",
+                "proposed_category": "devops",
+                "thesis": "End-to-end idea handoff connects backlog curation directly to scoped article creation.",
+                "angle": "Validates Phase 7C closed-loop workflow.",
+                "origin": "manual",
+                "outline_points": ["Capture and enrich", "Pick handoff into create_article"],
+                "related_articles": ["articles/devops/sibling-guide.md"],
+                "requires_oss_mandate": True,
+                "oss_compliance_status": "verified",
+                "garden_pillars": ["gaps-and-craft", "digital-sovereignty-oss"],
+            },
+            today_iso="2026-12-05",
+        )
+        iid = cap["captured"]["id"]
+        update_idea(
+            tmp_root,
+            iid,
+            {
+                "status": "ready",
+                "scores": {
+                    "garden_pillar_alignment": 8.5,
+                    "novelty_non_overlap": 9.0,
+                    "invariant1_oss_readiness": 10.0,
+                    "cross_link_trail_leverage": 8.5,
+                    "evergreen_durability": 8.5,
+                    "scope_source_readiness": 8.5,
+                },
+            },
+            today_iso="2026-12-05",
+        )
+        pick_idea(tmp_root, iid, today_iso="2026-12-05")
+
+        # Launch run_pipeline with ONLY idea_id (article_path auto-resolved from ideas/backlog.json)
+        idea_create_env, _ = _make_mock_env({"mode": "create", "idea_id": iid, "dry_run": True})
+        res_idea_create = asyncio.run(run_pipeline(idea_create_env))
+        created_rel = res_idea_create["articles"][0]["article_path"]
+        assert created_rel == "articles/devops/closed-loop-hybrid-idea.md"
+
+        # Verify CLI --mark-published & --verify pass on tmp_root
+        subprocess.run(
+            build_python_cmd(
+                str(MANAGE_IDEAS_SCRIPT),
+                "--repo-root",
+                str(tmp_root),
+                "--today",
+                "2026-12-05",
+                "--mark-published",
+                iid,
+                "--article-path",
+                created_rel,
+            ),
+            env=get_uv_env(),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert verify_backlog_integrity(tmp_root) == []
+
         print(
             "✅ run_content_workflow.py self-test passed "
-            "(create, update, batch parallel simplify, link-drop rejection & dry-run reconciler verified)."
+            "(create, update, batch parallel simplify, link-drop rejection, closed-loop idea handoff & dry-run reconciler verified)."
         )
 
 

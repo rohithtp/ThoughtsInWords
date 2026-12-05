@@ -68,9 +68,9 @@ Run the [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) workflo
 All four gates must pass with exit code `0` after any Phase 6A–6C execution:
 
 1. `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py --self-test` — synthetic drift detection and aligned-state verification pass cleanly.
-2. `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py` — confirms live counts (`122` active articles, `13` reviews, `1` archived article, `4` plans) and **0 structural drift warnings**.
+2. `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py` — confirms live counts (`122` active articles, `14` reviews, `1` archived article, `5` plans) and **0 structural drift warnings**.
 3. `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/organize_readme/scripts/reconcile_indexes.py --dry-run` — confirms zero unintended diffs to badge cohorts or counts.
-4. `bash verify_links.sh` — Checks 1–9 pass (`🎉 All checks passed!`), including all 6 self-tested Python engines in Check 8.
+4. `bash verify_links.sh` — Checks 1–10 pass (`🎉 All checks passed!`), including all 8 self-tested Python engines in Check 8.
 
 ---
 

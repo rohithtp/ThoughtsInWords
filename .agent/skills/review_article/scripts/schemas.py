@@ -423,6 +423,248 @@ CONTENT_MUTATION_RESULT_SCHEMA: dict[str, Any] = {
     },
 }
 
+IDEA_CATEGORIES: tuple[str, ...] = (
+    "ai",
+    "cloud-native",
+    "design",
+    "devops",
+    "distributed-systems",
+    "environment",
+    "frontend",
+    "licensing",
+    "philosophy",
+    "testing",
+    "tools",
+    "travel",
+)
+
+IDEA_PILLARS: tuple[str, ...] = (
+    "inner-architecture",
+    "gaps-and-craft",
+    "digital-sovereignty-oss",
+    "pragmatic-resilience",
+    "engineers-philosophy-critique",
+)
+
+IDEA_STATUSES: tuple[str, ...] = (
+    "inbox",
+    "incubating",
+    "ready",
+    "in_progress",
+    "published",
+    "parked",
+    "merged",
+    "rejected",
+)
+
+IDEA_ORIGINS: tuple[str, ...] = (
+    "manual",
+    "url",
+    "garden_gap",
+    "review_followup",
+    "web_scout",
+)
+
+IDEA_EFFORTS: tuple[str, ...] = (
+    "quick-seedling",
+    "standard-essay",
+    "deep-architecture",
+)
+
+IDEA_OSS_STATUSES: tuple[str, ...] = (
+    "verified",
+    "needs_check",
+    "not_applicable",
+    "blocked_proprietary",
+)
+
+IDEA_SCORE_WEIGHTS: dict[str, float] = {
+    "garden_pillar_alignment": 0.20,
+    "novelty_non_overlap": 0.20,
+    "invariant1_oss_readiness": 0.15,
+    "cross_link_trail_leverage": 0.15,
+    "evergreen_durability": 0.15,
+    "scope_source_readiness": 0.15,
+}
+
+_IDEA_SCORE_PROPERTIES: dict[str, Any] = {
+    key: {"type": "number", "minimum": 0.0, "maximum": 10.0}
+    for key in IDEA_SCORE_WEIGHTS
+}
+
+IDEA_ITEM_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": [
+        "id",
+        "title",
+        "proposed_slug",
+        "proposed_category",
+        "thesis",
+        "angle",
+        "origin",
+        "source_urls",
+        "outline_points",
+        "related_articles",
+        "requires_oss_mandate",
+        "oss_compliance_status",
+        "garden_pillars",
+        "scores",
+        "priority_score",
+        "effort",
+        "status",
+        "created_date",
+        "last_updated",
+    ],
+    "properties": {
+        "id": {"type": "string", "pattern": "^IDEA-[0-9]{3,}$"},
+        "title": {"type": "string", "minLength": 3},
+        "proposed_slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "proposed_category": {"type": "string", "enum": list(IDEA_CATEGORIES)},
+        "thesis": {"type": "string"},
+        "angle": {"type": "string"},
+        "origin": {"type": "string", "enum": list(IDEA_ORIGINS)},
+        "source_urls": {"type": "array", "items": {"type": "string"}},
+        "outline_points": {"type": "array", "items": {"type": "string"}},
+        "related_articles": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+            },
+        },
+        "requires_oss_mandate": {"type": "boolean"},
+        "oss_compliance_status": {"type": "string", "enum": list(IDEA_OSS_STATUSES)},
+        "garden_pillars": {
+            "type": "array",
+            "items": {"type": "string", "enum": list(IDEA_PILLARS)},
+        },
+        "scores": {
+            "type": "object",
+            "properties": _IDEA_SCORE_PROPERTIES,
+        },
+        "priority_score": {"type": ["number", "null"], "minimum": 0.0, "maximum": 10.0},
+        "effort": {"type": "string", "enum": list(IDEA_EFFORTS)},
+        "status": {"type": "string", "enum": list(IDEA_STATUSES)},
+        "created_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "published_article_path": {
+            "type": ["string", "null"],
+            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "disposition_reason": {"type": ["string", "null"]},
+        "brief_path": {
+            "type": ["string", "null"],
+            "pattern": "^ideas/briefs/[a-z0-9]+(-[a-z0-9]+)*\\.md$",
+        },
+    },
+}
+
+IDEA_BACKLOG_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": ["schema_version", "updated_date", "ready_queue_cap", "ideas"],
+    "properties": {
+        "schema_version": {"type": "integer", "minimum": 1},
+        "updated_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "ready_queue_cap": {"type": "integer", "minimum": 1, "maximum": 50},
+        "ideas": {"type": "array", "items": IDEA_ITEM_SCHEMA},
+    },
+}
+
+IDEA_CANDIDATE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": [
+        "title",
+        "proposed_slug",
+        "proposed_category",
+        "thesis",
+        "angle",
+        "origin",
+        "source_urls",
+        "outline_points",
+        "related_articles",
+        "requires_oss_mandate",
+        "oss_compliance_status",
+        "garden_pillars",
+        "effort",
+    ],
+    "properties": {
+        "title": {"type": "string", "minLength": 3},
+        "proposed_slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "proposed_category": {"type": "string", "enum": list(IDEA_CATEGORIES)},
+        "thesis": {"type": "string", "minLength": 10},
+        "angle": {"type": "string", "minLength": 5},
+        "origin": {"type": "string", "enum": list(IDEA_ORIGINS)},
+        "source_urls": {"type": "array", "items": {"type": "string"}},
+        "outline_points": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+        "related_articles": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+            },
+        },
+        "requires_oss_mandate": {"type": "boolean"},
+        "oss_compliance_status": {"type": "string", "enum": list(IDEA_OSS_STATUSES)},
+        "garden_pillars": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "enum": list(IDEA_PILLARS)},
+        },
+        "effort": {"type": "string", "enum": list(IDEA_EFFORTS)},
+        "scores": {"type": "object", "properties": _IDEA_SCORE_PROPERTIES},
+        "evidence_paths": {"type": "array", "items": {"type": "string"}},
+        "notes": {"type": "string"},
+    },
+}
+
+IDEA_SCOUT_RESULT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": ["scout", "candidates", "notes"],
+    "properties": {
+        "scout": {"type": "string", "minLength": 2},
+        "candidates": {"type": "array", "items": IDEA_CANDIDATE_SCHEMA},
+        "notes": {"type": "array", "items": {"type": "string"}},
+    },
+}
+
+IDEA_PICK_HANDOFF_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": [
+        "idea_id",
+        "title",
+        "proposed_slug",
+        "proposed_category",
+        "thesis",
+        "outline_points",
+        "related_articles",
+        "requires_oss_mandate",
+        "source_urls",
+    ],
+    "properties": {
+        "idea_id": {"type": "string", "pattern": "^IDEA-[0-9]{3,}$"},
+        "title": {"type": "string", "minLength": 3},
+        "proposed_slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "proposed_category": {"type": "string", "enum": list(IDEA_CATEGORIES)},
+        "thesis": {"type": "string", "minLength": 10},
+        "angle": {"type": "string"},
+        "effort": {"type": "string", "enum": list(IDEA_EFFORTS)},
+        "outline_points": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "related_articles": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+            },
+        },
+        "requires_oss_mandate": {"type": "boolean"},
+        "source_urls": {"type": "array", "items": {"type": "string"}},
+        "brief_path": {
+            "type": ["string", "null"],
+            "pattern": "^ideas/briefs/[a-z0-9]+(-[a-z0-9]+)*\\.md$",
+        },
+    },
+}
+
 
 class SchemaValidationError(ValueError):
     """Raised when a payload violates its JSON Schema contract."""
@@ -683,6 +925,28 @@ def verify_retirement_mutation(
     }
 
 
+def _resolve_union_type(value: Any, allowed_types: list[str], path: str) -> str:
+    """Select the matching Draft-07 type from a union list like ['string', 'null']."""
+    if value is None:
+        if "null" in allowed_types:
+            return "null"
+        raise SchemaValidationError(f"{path}: expected {allowed_types}, got NoneType")
+    for candidate in allowed_types:
+        if candidate == "object" and isinstance(value, dict):
+            return candidate
+        if candidate == "array" and isinstance(value, list):
+            return candidate
+        if candidate == "string" and isinstance(value, str):
+            return candidate
+        if candidate == "integer" and not isinstance(value, bool) and isinstance(value, int):
+            return candidate
+        if candidate == "number" and not isinstance(value, bool) and isinstance(value, (int, float)):
+            return candidate
+        if candidate == "boolean" and isinstance(value, bool):
+            return candidate
+    raise SchemaValidationError(f"{path}: value of type {type(value).__name__} does not match {allowed_types}")
+
+
 def validate_against_schema(
     value: Any,
     schema: dict[str, Any],
@@ -690,6 +954,15 @@ def validate_against_schema(
 ) -> None:
     """Validate a Python object against a Draft-07 JSON Schema subset."""
     expected_type = schema.get("type")
+    if isinstance(expected_type, list):
+        expected_type = _resolve_union_type(value, expected_type, path)
+        if expected_type == "null":
+            return
+    elif expected_type == "null":
+        if value is not None:
+            raise SchemaValidationError(f"{path}: expected null, got {type(value).__name__}")
+        return
+
     if expected_type == "object":
         if not isinstance(value, dict):
             raise SchemaValidationError(f"{path}: expected object, got {type(value).__name__}")
@@ -716,6 +989,9 @@ def validate_against_schema(
     elif expected_type == "string":
         if not isinstance(value, str):
             raise SchemaValidationError(f"{path}: expected string, got {type(value).__name__}")
+        min_length = schema.get("minLength")
+        if min_length is not None and len(value) < min_length:
+            raise SchemaValidationError(f"{path}: string length {len(value)} < minLength {min_length}")
         if "enum" in schema and value not in schema["enum"]:
             raise SchemaValidationError(f"{path}: value {value!r} not in {schema['enum']}")
         pattern = schema.get("pattern")
@@ -738,6 +1014,88 @@ def validate_against_schema(
     elif expected_type == "boolean":
         if not isinstance(value, bool):
             raise SchemaValidationError(f"{path}: expected boolean, got {type(value).__name__}")
+
+
+def compute_idea_score(scores: dict[str, Any]) -> float:
+    """Deterministically compute the weighted 0-10 priority score for an idea record."""
+    if not isinstance(scores, dict):
+        raise SchemaValidationError(f"scores: expected object, got {type(scores).__name__}")
+    missing = [key for key in IDEA_SCORE_WEIGHTS if key not in scores]
+    if missing:
+        raise SchemaValidationError(f"scores: missing required rubric key(s): {missing}")
+    extra = [key for key in scores if key not in IDEA_SCORE_WEIGHTS]
+    if extra:
+        raise SchemaValidationError(f"scores: unexpected rubric key(s): {extra}")
+
+    total = 0.0
+    for key, weight in IDEA_SCORE_WEIGHTS.items():
+        val = scores[key]
+        if isinstance(val, bool) or not isinstance(val, (int, float)):
+            raise SchemaValidationError(f"scores.{key}: expected numeric score, got {type(val).__name__}")
+        fval = float(val)
+        if fval < 0.0 or fval > 10.0:
+            raise SchemaValidationError(f"scores.{key}: score {fval} out of bounds [0.0, 10.0]")
+        total += fval * weight
+    return round(total, 1)
+
+
+def validate_idea_item_invariants(item: dict[str, Any], path: str = "$.idea") -> None:
+    """Validate an idea item against IDEA_ITEM_SCHEMA plus lifecycle & Invariant 1 rules."""
+    validate_against_schema(item, IDEA_ITEM_SCHEMA, path)
+
+    try:
+        created_dt = datetime.strptime(item["created_date"], "%Y-%m-%d").date()
+        updated_dt = datetime.strptime(item["last_updated"], "%Y-%m-%d").date()
+    except ValueError as exc:
+        raise SchemaValidationError(f"{path}: invalid ISO date: {exc}") from exc
+    if updated_dt < created_dt:
+        raise SchemaValidationError(
+            f"{path}: last_updated ({item['last_updated']}) is earlier than created_date ({item['created_date']})"
+        )
+
+    scores = item["scores"]
+    if scores:
+        expected_score = compute_idea_score(scores)
+        if item["priority_score"] is None:
+            raise SchemaValidationError(f"{path}: priority_score must be populated when scores are present")
+        if abs(round(float(item["priority_score"]), 1) - expected_score) > 1e-9:
+            raise SchemaValidationError(
+                f"{path}: priority_score {item['priority_score']} != deterministic compute_idea_score() {expected_score}"
+            )
+
+    status = item["status"]
+    oss_status = item["oss_compliance_status"]
+    requires_oss = item["requires_oss_mandate"]
+
+    if status in {"ready", "in_progress"}:
+        if oss_status == "blocked_proprietary":
+            raise SchemaValidationError(
+                f"{path}: status {status!r} cannot have oss_compliance_status='blocked_proprietary' (Invariant 1)"
+            )
+        if not scores or item["priority_score"] is None:
+            raise SchemaValidationError(f"{path}: status {status!r} requires complete rubric scores and priority_score")
+        if float(item["priority_score"]) < 7.5:
+            raise SchemaValidationError(
+                f"{path}: status {status!r} requires priority_score >= 7.5, got {item['priority_score']}"
+            )
+        if not item["thesis"].strip() or not item["outline_points"]:
+            raise SchemaValidationError(f"{path}: status {status!r} requires non-empty thesis and outline_points")
+        if requires_oss and oss_status != "verified":
+            raise SchemaValidationError(
+                f"{path}: requires_oss_mandate=True requires oss_compliance_status='verified' before entering {status!r}"
+            )
+        if not requires_oss and oss_status not in {"not_applicable", "verified"}:
+            raise SchemaValidationError(
+                f"{path}: oss_compliance_status must be 'not_applicable' or 'verified' for {status!r}, got {oss_status!r}"
+            )
+
+    if status == "published" and not item.get("published_article_path"):
+        raise SchemaValidationError(f"{path}: status 'published' requires published_article_path")
+
+    if status in {"parked", "merged", "rejected"}:
+        reason = item.get("disposition_reason")
+        if not reason or not str(reason).strip():
+            raise SchemaValidationError(f"{path}: status {status!r} requires non-empty disposition_reason")
 
 
 def format_delta(before: float, after: float) -> str:
@@ -1365,9 +1723,126 @@ def _run_self_test() -> None:
     ver_proc = subprocess.run(ver_cmd, env=get_uv_env(), capture_output=True, text=True, check=True)
     assert "Python" in (ver_proc.stdout or ver_proc.stderr)
 
+    # Verify Phase 7 Idea Curation schemas, compute_idea_score(), and invariant gates
+    sample_scores = {
+        "garden_pillar_alignment": 9.0,
+        "novelty_non_overlap": 8.5,
+        "invariant1_oss_readiness": 10.0,
+        "cross_link_trail_leverage": 8.0,
+        "evergreen_durability": 9.0,
+        "scope_source_readiness": 8.5,
+    }
+    computed_idea_score = compute_idea_score(sample_scores)
+    # 9.0*0.2 + 8.5*0.2 + 10.0*0.15 + 8.0*0.15 + 9.0*0.15 + 8.5*0.15 = 1.8 + 1.7 + 1.5 + 1.2 + 1.35 + 1.275 = 8.825 -> 8.8
+    assert computed_idea_score == 8.8, f"Expected 8.8, got {computed_idea_score}"
+
+    idea_sample = {
+        "id": "IDEA-001",
+        "title": "Property-Based & Contract Testing for OpenAPI Specs",
+        "proposed_slug": "property-based-contract-testing-openapi",
+        "proposed_category": "testing",
+        "thesis": "Combining OpenAPI schemas with pure OSS property-based fuzzing catches edge-case drift before integration suites run.",
+        "angle": "Bridges the thin testing category with OpenAPI design-first architecture.",
+        "origin": "garden_gap",
+        "source_urls": ["https://schemathesis.io/"],
+        "outline_points": [
+            "Why static schema linting misses stateful contract violations",
+            "Running Schemathesis & Hypothesis in air-gapped CI",
+        ],
+        "related_articles": ["articles/testing/balancing-reuse-vs-functional-steps.md"],
+        "requires_oss_mandate": True,
+        "oss_compliance_status": "verified",
+        "garden_pillars": ["gaps-and-craft", "digital-sovereignty-oss"],
+        "scores": sample_scores,
+        "priority_score": computed_idea_score,
+        "effort": "standard-essay",
+        "status": "ready",
+        "created_date": "2026-12-05",
+        "last_updated": "2026-12-05",
+        "published_article_path": None,
+        "disposition_reason": None,
+        "brief_path": None,
+    }
+    validate_idea_item_invariants(idea_sample)
+    validate_against_schema(
+        {
+            "schema_version": 1,
+            "updated_date": "2026-12-05",
+            "ready_queue_cap": 15,
+            "ideas": [idea_sample],
+        },
+        IDEA_BACKLOG_SCHEMA,
+        "idea_backlog",
+    )
+    validate_against_schema(
+        {
+            "scout": "Garden Gap Analyst",
+            "candidates": [
+                {
+                    "title": idea_sample["title"],
+                    "proposed_slug": idea_sample["proposed_slug"],
+                    "proposed_category": idea_sample["proposed_category"],
+                    "thesis": idea_sample["thesis"],
+                    "angle": idea_sample["angle"],
+                    "origin": "garden_gap",
+                    "source_urls": [],
+                    "outline_points": idea_sample["outline_points"],
+                    "related_articles": idea_sample["related_articles"],
+                    "requires_oss_mandate": True,
+                    "oss_compliance_status": "verified",
+                    "garden_pillars": ["gaps-and-craft"],
+                    "effort": "standard-essay",
+                }
+            ],
+            "notes": ["Thin testing category candidate"],
+        },
+        IDEA_SCOUT_RESULT_SCHEMA,
+        "idea_scout_result",
+    )
+    validate_against_schema(
+        {
+            "idea_id": "IDEA-001",
+            "title": idea_sample["title"],
+            "proposed_slug": idea_sample["proposed_slug"],
+            "proposed_category": "testing",
+            "thesis": idea_sample["thesis"],
+            "outline_points": idea_sample["outline_points"],
+            "related_articles": idea_sample["related_articles"],
+            "requires_oss_mandate": True,
+            "source_urls": [],
+            "brief_path": None,
+        },
+        IDEA_PICK_HANDOFF_SCHEMA,
+        "idea_pick_handoff",
+    )
+
+    # Negative check 3: proprietary/blocked idea cannot enter ready status (Invariant 1)
+    bad_oss_idea = dict(idea_sample, oss_compliance_status="blocked_proprietary")
+    try:
+        validate_idea_item_invariants(bad_oss_idea)
+        raise AssertionError("Expected SchemaValidationError when blocked_proprietary idea enters ready")
+    except SchemaValidationError:
+        pass
+
+    # Negative check 4: mismatched priority_score must fail deterministic scoring check
+    bad_score_idea = dict(idea_sample, priority_score=9.9)
+    try:
+        validate_idea_item_invariants(bad_score_idea)
+        raise AssertionError("Expected SchemaValidationError on priority_score mismatch")
+    except SchemaValidationError:
+        pass
+
+    # Negative check 5: published status without published_article_path must fail
+    bad_pub_idea = dict(idea_sample, status="published", published_article_path=None)
+    try:
+        validate_idea_item_invariants(bad_pub_idea)
+        raise AssertionError("Expected SchemaValidationError when published idea lacks published_article_path")
+    except SchemaValidationError:
+        pass
+
     print(
-        "✅ schemas.py self-test passed (7 schemas, Invariant 3 & Invariant 5 mutation gates, "
-        "uv/pip helpers, anti-inflation clamp, math & Check 7 renderer verified)."
+        "✅ schemas.py self-test passed (12 schemas, Invariant 3 & Invariant 5 mutation gates, "
+        "Phase 7 idea scoring & invariants, uv/pip helpers, anti-inflation clamp, math & Check 7 renderer verified)."
     )
 
 

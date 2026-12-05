@@ -495,6 +495,8 @@ for test_script in (
     ".agent/skills/retire_article/scripts/run_retire_workflow.py",
     ".agent/skills/organize_readme/scripts/reconcile_indexes.py",
     ".agent/skills/revaluate_garden/scripts/scan_garden_drift.py",
+    ".agent/skills/curate_ideas/scripts/manage_ideas.py",
+    ".agent/skills/curate_ideas/scripts/run_curation_workflow.py",
 ):
     if not os.path.isfile(test_script):
         errors.append(f"[Check 8] Missing required skill self-test script: {test_script}")
@@ -661,11 +663,40 @@ if os.path.isdir("archive"):
 else:
     print("✅ Check 9 passed: No archived articles present (archive/ not yet initialized).")
 
+# Check 10: Idea Backlog Integrity (ideas/backlog.json, ideas/README.md, ideas/briefs/)
+total_ideas = 0
+if os.path.isdir("ideas"):
+    import json
+    from pathlib import Path
+
+    curate_scripts = os.path.abspath(".agent/skills/curate_ideas/scripts")
+    if curate_scripts not in sys.path:
+        sys.path.insert(0, curate_scripts)
+    from manage_ideas import verify_backlog_integrity
+
+    check10_errors = verify_backlog_integrity(Path("."))
+    if check10_errors:
+        errors.extend(check10_errors)
+    else:
+        with open("ideas/backlog.json", encoding="utf-8") as fh:
+            backlog_data = json.load(fh)
+        ideas_list = backlog_data.get("ideas", [])
+        total_ideas = len(ideas_list)
+        ready_ideas = sum(1 for item in ideas_list if item.get("status") == "ready")
+        published_ideas = sum(1 for item in ideas_list if item.get("status") == "published")
+        print(
+            f"✅ Check 10 passed: ideas/backlog.json schema-valid, ideas/README.md deterministically synced "
+            f"({total_ideas} ideas: {ready_ideas} ready, {published_ideas} published), 0 slug collisions & 0 broken links."
+        )
+else:
+    print("✅ Check 10 passed: No idea backlog present (ideas/ not yet initialized).")
+
 print("\n--- Summary ---")
 print(f"Total articles: {len(all_articles)}")
 print(f"Articles with internal links: {linked_articles} ({internal_link_count} total links)")
 print(f"Review reports verified: {len(all_reviews)}")
 print(f"Archived articles verified: {len(all_archived_articles)}")
+print(f"Ideas verified: {total_ideas}")
 
 if errors:
     print("\n❌ Verification failed:")

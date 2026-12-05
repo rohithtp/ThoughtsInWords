@@ -15,6 +15,7 @@
 | **Phase 4** | `9.7 / 10` | Grow to Pure Hybrid Control Plane | `verify_article_mutation()` + [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) + `reciprocal_articles_touched` expansion in `reconcile_indexes.py` + batch/least-privilege `run_review_workflow.py` + Check 8 4-engine gates *(Implemented — Option H3)* | **Low** |
 | **Phase 5** | `9.0 / 10` | Governed Article Retirement & Archival | Invariant 5 in [`AGENTS.md`](../.agent/rules/AGENTS.md) + retirement schemas & `verify_retirement_mutation()` in `schemas.py` + [`retire_article`](../.agent/skills/retire_article/SKILL.md) / [`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py) + `archive/` support in `reconcile_indexes.py` + Check 9 & 5th Check 8 engine *(Implemented)* | **Low** |
 | **Phase 6** | `7.3 / 10` | Periodic Garden Identity Revaluation & Drift Detection | [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) + [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) + [`revaluation-checklist.md`](../.agent/skills/revaluate_garden/references/revaluation-checklist.md) + `README.md` / `articles/README.md` / `rubric-and-repo-alignment.md` sync + Check 8 6th engine + [Plan 04](./04-garden-identity-evolution-and-revaluation-plan.md) *(Implemented Phases 6A–6B; 6C Ongoing)* | **Low** |
+| **Phase 7** | `9.5 / 10` | Upstream Idea Curation & Closed-Loop `pick` Handoff | Idea schemas & `compute_idea_score()` in [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py) + [`curate_ideas`](../.agent/skills/curate_ideas/SKILL.md) + [`manage_ideas.py`](../.agent/skills/curate_ideas/scripts/manage_ideas.py) + [`run_curation_workflow.py`](../.agent/skills/curate_ideas/scripts/run_curation_workflow.py) + [`ideas/`](../ideas/README.md) + `run_content_workflow.py` `pick` handoff + Check 8 (7th/8th engines) & Check 10 + [Plan 05](./05-idea-curation-agent-and-skill-plan.md) *(Implemented Phases 7A–7C; 7D Deferred)* | **Low** |
 
 ---
 
@@ -148,4 +149,29 @@
 * `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py` reports `0` structural drift warnings.
 * `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/organize_readme/scripts/reconcile_indexes.py --dry-run` and `bash verify_links.sh` (Checks 1–9 across all 6 engines) exit `0`.
 
-**Next Document:** [04 — Garden Identity Evolution, Archival History & Revaluation Plan](./04-garden-identity-evolution-and-revaluation-plan.md)
+---
+
+## Phase 7: Upstream Idea Curation & Closed-Loop `pick` Handoff *(Implemented Phases 7A–7C; 7D Deferred — Plan 05)*
+
+**Target Outcome:** Give raw sparks, user URLs, and internal repository gap signals a canonical File-Over-App backlog ([`ideas/`](../ideas/README.md)) with deduplication, Invariant 1 pre-screening, deterministic `0–10` readiness scoring, Check 10 verification, and a strict human-triggered `pick` handoff into [`create_article`](../.agent/skills/create_article/SKILL.md).
+
+### Step-by-Step Tasks
+
+1. **Extend [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py) & Deploy [`manage_ideas.py`](../.agent/skills/curate_ideas/scripts/manage_ideas.py) *(Implemented — Phase 7A)*:**
+   * Extended `validate_against_schema()` for nullable Draft-07 unions and `minLength`, added `IDEA_ITEM_SCHEMA`, `IDEA_BACKLOG_SCHEMA`, `IDEA_CANDIDATE_SCHEMA`, `IDEA_SCOUT_RESULT_SCHEMA`, `IDEA_PICK_HANDOFF_SCHEMA` (12 schemas total), `compute_idea_score()`, and `validate_idea_item_invariants()`.
+   * Built deterministic single-writer [`manage_ideas.py`](../.agent/skills/curate_ideas/scripts/manage_ideas.py), seeded [`ideas/backlog.json`](../ideas/backlog.json) + zero-clock [`ideas/README.md`](../ideas/README.md), wired `.agent/skills/curate_ideas/scripts` into [`pyproject.toml`](../pyproject.toml) / [`pyrightconfig.json`](../pyrightconfig.json), and added **Check 10 (Idea Backlog Integrity)** + Check 8 `--self-test` hooks in [`verify_links.sh`](../verify_links.sh).
+2. **Deploy [`curate_ideas`](../.agent/skills/curate_ideas/SKILL.md) & Internal-Only [`run_curation_workflow.py`](../.agent/skills/curate_ideas/scripts/run_curation_workflow.py) *(Implemented — Phase 7B)*:**
+   * Authored [`SKILL.md`](../.agent/skills/curate_ideas/SKILL.md) and [`curation-rubric.md`](../.agent/skills/curate_ideas/references/curation-rubric.md), plus internal-only read-only parallel scouts (`Garden Gap Analyst` + `Audit & Archive Miner`) and enrichers (`--self-test` verified, rejecting `include_web_scout=True` while Phase 7D is deferred).
+3. **Wire Closed-Loop `pick` → `create_article` & Control-Plane Parity *(Implemented — Phase 7C)*:**
+   * Extended [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) and [`create_article/SKILL.md`](../.agent/skills/create_article/SKILL.md) to accept `idea_id` / `idea_brief` handoffs (`ready` → `in_progress` in Stage 1; `published` via `manage_ideas.py --mark-published` after `reconcile_indexes.py` exits `0`).
+   * Linked [`ideas/README.md`](../ideas/README.md) from [`README.md`](../README.md) (`Explore the Digital Garden`, `Deviations & Revisions`, `Repository Evolution Timeline`, and CC BY 4.0 `ideas/` license scope), and synced [`.agent/rules/AGENTS.md`](../.agent/rules/AGENTS.md), [`.agent/skills/README.md`](../.agent/skills/README.md), and [`plan/`](./README.md).
+4. **External Web Scouting & Scheduled Digests *(Deferred — Phase 7D)*:**
+   * Opt-in external pure-OSS `OSS Research Scout` (`web_scout` origin) and optional periodic `/schedule` curation digests remain deferred while preserving the human-only `pick` gate.
+
+### Phase 7 Acceptance Criteria
+* `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/curate_ideas/scripts/manage_ideas.py --self-test` and `--verify` exit `0`.
+* `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/curate_ideas/scripts/run_curation_workflow.py --self-test` exits `0`.
+* `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/create_article/scripts/run_content_workflow.py --self-test` exits `0`.
+* `bash verify_links.sh` passes Checks 1–10 across all 8 compiled/self-tested Python engines (`exit 0`).
+
+**Next Documents:** [04 — Garden Identity Evolution, Archival History & Revaluation Plan](./04-garden-identity-evolution-and-revaluation-plan.md) | [05 — Idea Curation Agent & Skill Management Plan](./05-idea-curation-agent-and-skill-plan.md)

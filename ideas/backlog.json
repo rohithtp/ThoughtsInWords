@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "updated_date": "2026-12-05",
+  "ready_queue_cap": 15,
+  "ideas": [
+    {
+      "id": "IDEA-001",
+      "title": "Property-Based and Contract Testing for OpenAPI Specifications",
+      "proposed_slug": "property-based-contract-testing-openapi",
+      "proposed_category": "testing",
+      "thesis": "Combining OpenAPI specifications with pure open-source property-based fuzzing catches schema drift and edge-case contract violations before integration suites run.",
+      "angle": "Strengthens the thin testing category (2 essays) and connects design-first OpenAPI architecture to deterministic verification.",
+      "origin": "garden_gap",
+      "source_urls": [
+        "https://schemathesis.io/",
+        "https://spec.openapis.org/oas/latest.html"
+      ],
+      "outline_points": [
+        "Why static schema linting and hand-written happy-path tests miss stateful API drift",
+        "Generating property-based fuzz cases directly from OpenAPI schemas with Schemathesis and Hypothesis",
+        "Integrating air-gapped contract gates into CI without proprietary SaaS brokers"
+      ],
+      "related_articles": [
+        "articles/testing/balancing-reuse-vs-functional-steps.md",
+        "articles/devops/design-first-partner-api-openapi-architecture.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "gaps-and-craft",
+        "digital-sovereignty-oss"
+      ],
+      "scores": {
+        "garden_pillar_alignment": 8.5,
+        "novelty_non_overlap": 9.5,
+        "invariant1_oss_readiness": 10.0,
+        "cross_link_trail_leverage": 9.5,
+        "evergreen_durability": 9.0,
+        "scope_source_readiness": 8.5
+      },
+      "priority_score": 9.2,
+      "effort": "standard-essay",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-002",
+      "title": "Idempotency Keys and the Transactional Outbox Pattern",
+      "proposed_slug": "idempotency-keys-transactional-outbox-pattern",
+      "proposed_category": "distributed-systems",
+      "thesis": "Pairing atomic database outbox tables with bounded idempotency keys eliminates dual-write anomalies without fragile distributed two-phase commits.",
+      "angle": "Bridges Saga orchestration, distributed locks, and eventual consistency across the distributed-systems category.",
+      "origin": "garden_gap",
+      "source_urls": [
+        "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html"
+      ],
+      "outline_points": [
+        "The dual-write failure mode between relational commits and message brokers",
+        "Transactional outbox relay mechanics with PostgreSQL, Debezium, and Apache Kafka",
+        "Idempotency key lifecycle, retention windows, and consumer deduplication trade-offs"
+      ],
+      "related_articles": [
+        "articles/distributed-systems/saga-pattern-distributed-transactions.md",
+        "articles/distributed-systems/anatomy-of-distributed-lock.md",
+        "articles/distributed-systems/quick-commerce-eventual-consistency-architecture-gap.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "gaps-and-craft",
+        "digital-sovereignty-oss"
+      ],
+      "scores": {
+        "garden_pillar_alignment": 8.5,
+        "novelty_non_overlap": 9.0,
+        "invariant1_oss_readiness": 10.0,
+        "cross_link_trail_leverage": 9.0,
+        "evergreen_durability": 9.5,
+        "scope_source_readiness": 8.5
+      },
+      "priority_score": 9.0,
+      "effort": "deep-architecture",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-003",
+      "title": "Deterministic Control Planes for Local-First Knowledge Gardens",
+      "proposed_slug": "deterministic-control-planes-knowledge-gardens",
+      "proposed_category": "ai",
+      "thesis": "Separating read-only LLM reasoning from schema-validated single-writer Python engines prevents silent metadata drift and badge corruption in local-first knowledge repositories.",
+      "angle": "Distills lived architectural lessons from evolving ThoughtsInWords into a portable File-Over-App pattern.",
+      "origin": "manual",
+      "source_urls": [
+        "https://json-schema.org/specification",
+        "https://jj-vcs.github.io/jj/latest/"
+      ],
+      "outline_points": [
+        "Why prompt-only Markdown automation suffers from write contention and arithmetic drift",
+        "Partitioning read-only synthesis from deterministic single-writer Python state machines",
+        "Enforcing invariants via JSON Schema contracts, link-retention diffs, and append-only changelogs"
+      ],
+      "related_articles": [
+        "articles/philosophy/file-over-app-manifesto.md",
+        "articles/design/local-first-zero-backend-utility-design.md",
+        "articles/ai/human-in-the-loop.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "digital-sovereignty-oss",
+        "gaps-and-craft",
+        "engineers-philosophy-critique"
+      ],
+      "scores": {
+        "garden_pillar_alignment": 9.5,
+        "novelty_non_overlap": 9.0,
+        "invariant1_oss_readiness": 10.0,
+        "cross_link_trail_leverage": 9.0,
+        "evergreen_durability": 9.0,
+        "scope_source_readiness": 9.0
+      },
+      "priority_score": 9.2,
+      "effort": "standard-essay",
+      "status": "ready",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    },
+    {
+      "id": "IDEA-004",
+      "title": "Rootless Containers and Linux User Namespace Boundaries",
+      "proposed_slug": "rootless-containers-user-namespace-boundaries",
+      "proposed_category": "cloud-native",
+      "thesis": "Unprivileged user namespaces reduce host privilege escalation blast radius, yet carry subtle UID mapping, networking, and kernel attack-surface trade-offs compared to microVMs.",
+      "angle": "Extends the Air-Gapped & Isolated Compute Reading Trail between container sandboxes and microVM boundaries.",
+      "origin": "garden_gap",
+      "source_urls": [
+        "https://podman.io/docs"
+      ],
+      "outline_points": [
+        "How UID/GID namespace remapping isolates container root from host root",
+        "Comparing Podman rootless boundaries against Firecracker microVMs for untrusted workloads",
+        "Operational trade-offs: slirp4netns/pasta networking, cgroup v2 delegation, and air-gapped image stores"
+      ],
+      "related_articles": [
+        "articles/cloud-native/open-source-ephemeral-compute-sandboxes.md",
+        "articles/cloud-native/air-gapped-environment-development-deployment.md",
+        "articles/cloud-native/data-isolation-multi-tenant-multi-stage.md"
+      ],
+      "requires_oss_mandate": true,
+      "oss_compliance_status": "verified",
+      "garden_pillars": [
+        "digital-sovereignty-oss",
+        "gaps-and-craft"
+      ],
+      "scores": {},
+      "priority_score": null,
+      "effort": "standard-essay",
+      "status": "incubating",
+      "created_date": "2026-12-05",
+      "last_updated": "2026-12-05",
+      "published_article_path": null,
+      "disposition_reason": null,
+      "brief_path": null
+    }
+  ]
+}
