@@ -16,6 +16,7 @@
 | **Phase 5** | `9.0 / 10` | Governed Article Retirement & Archival | Invariant 5 in [`AGENTS.md`](../.agent/rules/AGENTS.md) + retirement schemas & `verify_retirement_mutation()` in `schemas.py` + [`retire_article`](../.agent/skills/retire_article/SKILL.md) / [`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py) + `archive/` support in `reconcile_indexes.py` + Check 9 & 5th Check 8 engine *(Implemented)* | **Low** |
 | **Phase 6** | `7.3 / 10` | Periodic Garden Identity Revaluation & Drift Detection | [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) + [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) + [`revaluation-checklist.md`](../.agent/skills/revaluate_garden/references/revaluation-checklist.md) + `README.md` / `articles/README.md` / `rubric-and-repo-alignment.md` sync + Check 8 6th engine + [Plan 04](./04-garden-identity-evolution-and-revaluation-plan.md) *(Implemented Phases 6A–6B; 6C Ongoing)* | **Low** |
 | **Phase 7** | `9.5 / 10` | Upstream Idea Curation & Closed-Loop `pick` Handoff | Idea schemas & `compute_idea_score()` in [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py) + [`curate_ideas`](../.agent/skills/curate_ideas/SKILL.md) + [`manage_ideas.py`](../.agent/skills/curate_ideas/scripts/manage_ideas.py) + [`run_curation_workflow.py`](../.agent/skills/curate_ideas/scripts/run_curation_workflow.py) + [`ideas/`](../ideas/README.md) + `run_content_workflow.py` `pick` handoff + Check 8 (7th/8th engines) & Check 10 + [Plan 05](./05-idea-curation-agent-and-skill-plan.md) *(Implemented Phases 7A–7C; 7D Deferred)* | **Low** |
+| **Phase 8** | `9.5 / 10` | Existing-Article Lifecycle Triage & Supersession Queue | `TRIAGE_*` schemas & `compute_triage_score()` in `schemas.py` + `scan_garden_drift.py` date-sorting fix + planned Skill #10 `triage_articles` (`manage_triage.py`, `run_triage_workflow.py`) + public `triage/queue.json` & `triage/README.md` + closed-loop `triage_id` hooks + Check 8 (9th/10th engines) & **Check 11** + [Plan 06](./06-article-lifecycle-triage-and-supersession-plan.md) *(Planned — Phase 8A–8C)* | **Low** |
 
 ---
 
@@ -174,4 +175,27 @@
 * `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/create_article/scripts/run_content_workflow.py --self-test` exits `0`.
 * `bash verify_links.sh` passes Checks 1–10 across all 8 compiled/self-tested Python engines (`exit 0`).
 
-**Next Documents:** [04 — Garden Identity Evolution, Archival History & Revaluation Plan](./04-garden-identity-evolution-and-revaluation-plan.md) | [05 — Idea Curation Agent & Skill Management Plan](./05-idea-curation-agent-and-skill-plan.md)
+---
+
+## Phase 8: Existing-Article Lifecycle Triage, Public `triage/` Ledger & Closed-Loop Maintenance Handoff *(Planned — Plan 06)*
+
+**Target Outcome:** Give existing `articles/` maintenance a dedicated Pure-Hybrid triage layer (`triage_articles`, planned Skill #10) backed by a public File-Over-App ledger (`triage/queue.json` + `triage/README.md`), deterministic pre-scanning, scoped read-only semantic analysts, persistent `content_sha256` exemption memory, **Check 11** verification, and strict human-triggered `pick` handoffs into [`retire_article`](../.agent/skills/retire_article/SKILL.md), [`review_article`](../.agent/skills/review_article/SKILL.md), [`update_article`](../.agent/skills/update_article/SKILL.md), and [`simplify_article`](../.agent/skills/simplify_article/SKILL.md).
+
+### Step-by-Step Tasks
+
+1. **Extend [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py), Fix [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) & Deploy `manage_triage.py` *(Planned — Phase 8A)*:**
+   * Add `TRIAGE_ITEM_SCHEMA`, `TRIAGE_QUEUE_SCHEMA`, `TRIAGE_VERDICT_SCHEMA`, `TRIAGE_ANALYSIS_RESULT_SCHEMA`, `TRIAGE_PICK_HANDOFF_SCHEMA`, `compute_triage_score()`, and `validate_triage_item_invariants()` to `schemas.py`.
+   * Fix `scan_garden_drift.py` line 117 (`pub_date or date.max`) so undated and non-standard-dated articles sort first rather than last.
+   * Build deterministic single-writer `manage_triage.py` (`--scan`, `--list`, `--pick`, `--exempt`, `--defer`, `--resolve`, `--verify`, `--self-test`), scaffold `triage/queue.json` + zero-clock `triage/README.md`, wire `.agent/skills/triage_articles/scripts` into [`pyproject.toml`](../pyproject.toml) / [`pyrightconfig.json`](../pyrightconfig.json), and add **Check 11 (Triage Queue Integrity)** + 9th Check 8 engine in [`verify_links.sh`](../verify_links.sh).
+2. **Deploy `triage_articles` Skill & Parallel Read-Only Semantic Analysts *(Planned — Phase 8B)*:**
+   * Author `.agent/skills/triage_articles/SKILL.md`, `references/triage-rubric.md`, and `scripts/run_triage_workflow.py` (`Sovereignty & Invariant Auditor` + `Overlap, Depth & Rewrite Analyst`, offline `--self-test` registered as 10th Check 8 engine), and run the live baseline scan + semantic analysis over all 122 articles.
+3. **Wire Closed-Loop `triage_id` Handoffs & Execute Wave 1 Remediation *(Planned — Phase 8C)*:**
+   * Extend [`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py), [`run_review_workflow.py`](../.agent/skills/review_article/scripts/run_review_workflow.py), and [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) to auto-mark `triage_id` entries `resolved` after [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py) + `verify_links.sh` exit `0`.
+   * Link `triage/README.md` from [`README.md`](../README.md), update [`.agent/skills/README.md`](../.agent/skills/README.md) (Skill #10) & [`plan/README.md`](./README.md), and execute human-picked Wave 1 supersessions, archivals, consolidations, and rewrites.
+
+### Phase 8 Acceptance Criteria
+* `manage_triage.py --self-test`, `manage_triage.py --verify`, and `run_triage_workflow.py --self-test` exit `0`.
+* `scan_garden_drift.py --self-test` and `scan_garden_drift.py` confirm the undated-first sorting fix and `0` structural drift warnings.
+* `bash verify_links.sh` passes Checks 1–11 across all 10 compiled/self-tested Python engines (`exit 0`).
+
+**Next Documents:** [04 — Garden Identity Evolution, Archival History & Revaluation Plan](./04-garden-identity-evolution-and-revaluation-plan.md) | [05 — Idea Curation Agent & Skill Management Plan](./05-idea-curation-agent-and-skill-plan.md) | [06 — Article Lifecycle Triage, Rewrite & Supersession Plan](./06-article-lifecycle-triage-and-supersession-plan.md)

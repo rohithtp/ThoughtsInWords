@@ -221,3 +221,7 @@ During Technical Architect pre-implementation verification against [`schemas.py`
 3. **Repo-Relative POSIX Paths in JSON vs. `ideas/`-Relative Markdown Links:** Standardized `related_articles[]`, `brief_path`, and `published_article_path` in JSON payloads as repo-relative paths (`articles/<category>/<slug>.md`), rendered as `../articles/...` and `briefs/...` inside [`ideas/README.md`](../ideas/README.md).
 4. **Atomic `in_progress` Ordering for Closed-Loop `pick` → `create_article`:** [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) ensures picked `ready` ideas transition to `in_progress` in Stage 1 prior to `reconcile_indexes.py` + Check 10 execution, and invokes `manage_ideas.py --mark-published` only after `reconcile_indexes.py` exits `0`.
 5. **Dual-Asset Licensing & Governance Parity:** Added `ideas/` to the CC BY 4.0 written-content scope in [`README.md`](../README.md) and aligned Checks 1–10 references across [`.agent/rules/AGENTS.md`](../.agent/rules/AGENTS.md), [`.agent/skills/README.md`](../.agent/skills/README.md), and [`plan/README.md`](./README.md).
+
+---
+
+**Next Document:** [06 — Article Lifecycle Triage, Rewrite & Supersession Plan](./06-article-lifecycle-triage-and-supersession-plan.md)

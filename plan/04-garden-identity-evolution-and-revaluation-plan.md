@@ -57,7 +57,7 @@ Run the [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) workflo
 
 #### Phase 6C Evolution Backlog
 
-1. **Retro-Audit Older Seedlings (Jan–Jun 2026):** Use `scan_garden_drift.py --top-candidates 15` to prioritize older unreviewed essays (including pieces missing `**Date:**`, `## Related Articles`, or `Scope & Licensing Note`) for [`review_article`](../.agent/skills/review_article/SKILL.md) or [`retire_article`](../.agent/skills/retire_article/SKILL.md).
+1. **Retro-Audit Older Seedlings (Jan–Jun 2026) & Hand Off Article Triage:** Use `scan_garden_drift.py --top-candidates 15` to surface older unreviewed essays (including pieces missing `**Date:**`, `## Related Articles`, or `Scope & Licensing Note`). *(Note: Phase 8A fixes `scan_garden_drift.py` line 117 `pub_date or date.max` so undated/ISO-dated stubs no longer sort to the bottom, and hands off article-level supersession, archival, consolidation, and rewrite picking to the planned `triage_articles` skill in [06 — Article Lifecycle Triage, Rewrite & Supersession Plan](./06-article-lifecycle-triage-and-supersession-plan.md).)*
 2. **Append-Only Baseline Snapshots:** Whenever `README.md`'s core philosophy pillars are materially refactored in a future revaluation, preserve the outgoing version inside a dated `<details>` block in `## History & Archival Record` rather than overwriting history silently.
 3. **Reading Trail Expansion:** Evaluate adding domain trails in [`articles/README.md`](../articles/README.md) as underrepresented categories (`ai/`, `distributed-systems/`, `tools/`) accumulate deeper cross-links.
 
