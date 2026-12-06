@@ -15,6 +15,11 @@ This log permanently records additions, substantive updates, simplifications, an
 
 
 
+
+### December 6, 2026
+* **Reviewed & Updated:** [Open-Source Markdown Authoring and Portable Document Publishing Workflows](tools/markdown-editors-for-scribd-upload.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied Invariant 1 pure-OSS remediation, evergreen decoupling from single-platform lock-in, and deterministic compilation pipeline expansion ([Review Report](../reviews/tools/markdown-editors-for-scribd-upload-review.md)).
+* **Reviewed & Updated:** [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](travel/irctc-prediction-apps-2026.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/travel/irctc-prediction-apps-2026-review.md)).
+* **Reviewed & Updated:** [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026-review.md)).
 ### December 5, 2026
 * **Reviewed & Updated:** [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md) — Completed multi-persona review (Reader, SME, Technical Architect); expanded circadian Two-Process Model mechanics, pharmacological hygiene, quantitative light/temperature thresholds, hard-commitment boundary fallback protocol, structural constraints & exclusions, Mermaid cue loop, comparison table, checklist, 3 related articles, and 7 primary references ([Review Report](../reviews/philosophy/wake-up-naturally-review.md)).
 ### December 3, 2026

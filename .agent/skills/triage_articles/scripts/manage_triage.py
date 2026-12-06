@@ -453,6 +453,7 @@ def scan_articles(
 
         if rel_path in existing_by_path:
             item = existing_by_path[rel_path]
+            item["title"] = meta["title"]
             item["word_count"] = meta["word_count"]
             item["inbound_links"] = meta["inbound_links"]
             if item.get("scores"):
@@ -460,7 +461,11 @@ def scan_articles(
 
             st = item["status"]
             if st == "resolved":
+                item["content_sha256"] = cur_sha
                 continue
+
+            if meta["inbound_links"] > 0 and "orphan_inbound_links" in item.get("static_signals", []):
+                item["static_signals"] = [s for s in item["static_signals"] if s != "orphan_inbound_links"]
 
             if st in {"exempt", "deferred"}:
                 if cur_sha == item["content_sha256"] and not force_rescan:
@@ -578,6 +583,7 @@ def scan_articles(
             )
         elif rel_path in prev_related:
             prev = dict(prev_related[rel_path])
+            prev["title"] = meta["title"]
             if prev["status"] == "pending":
                 prev["status"] = "resolved"
                 prev["last_updated"] = today

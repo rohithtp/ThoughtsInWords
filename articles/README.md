@@ -123,9 +123,9 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Air-Gapped Environment Development and Deployment: Data Isolation Behind the Wall](cloud-native/air-gapped-environment-development-deployment.md)
 - [Cloud-Native Applications: Architecture, Resilience, and Migration](cloud-native/cloud-native-applications.md)
-- [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](cloud-native/data-isolation-multi-tenant-multi-stage.md) [UPDATED]
+- [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](cloud-native/data-isolation-multi-tenant-multi-stage.md)
 - [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](cloud-native/open-source-ephemeral-compute-sandboxes.md) [NEW]
-- [Sandbox and Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md) [UPDATED]
+- [Sandbox and Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md)
 
 ### Design
 
@@ -225,7 +225,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Job Sidequests vs. Hobbies: The Art of XP Management](philosophy/job-sidequests-vs-hobbies.md)
 - [Mid-Career Pivot: From Old Hand to New Bee](philosophy/mid-career-pivot.md)
-- [Navigating Layoff: A Strategic Guide](philosophy/navigating-layoff-strategic-guide.md) [UPDATED]
+- [Navigating Layoff: A Strategic Guide](philosophy/navigating-layoff-strategic-guide.md)
 - [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) [NEW]
 
 #### Critical Thinking & Emotions
@@ -273,14 +273,14 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Go 1.26: Key Changes and Features](tools/go-1-26-changes.md)
 - [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md)
 - [Mac OS Shells: A Dive into Open Source Power](tools/mac-os-shells-open-source.md)
+- [Open-Source Markdown Authoring and Portable Document Publishing Workflows](tools/markdown-editors-for-scribd-upload.md) [UPDATED]
 - [PodPDF: Free & Open Source Markdown-to-PDF Generator (Bun & Puppeteer)](tools/podpdf-usage-guide.md)
 - [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](tools/google-password-manager-sync-strategy.md)
-- [Top Online Markdown Editors for Uploading to Scribd](tools/markdown-editors-for-scribd-upload.md)
 - [Why I Chose WezTerm over Alacritty and Kitty](tools/wezterm-choice.md)
 - [Why Neovim Is the Future of Text Editing](tools/neovim-guide.md)
 
 ### Travel
 
 - [Glowmads & Wellness Retreats: The New Era of Travel](travel/glowmads-and-wellness-retreats.md)
-- [Singapore Tourist & Business Visa Guide for Indian Citizens (2026)](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md)
-- [Top IRCTC Prediction Apps in 2026: Your Guide to a Confirmed Seat](travel/irctc-prediction-apps-2026.md)
+- [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) [UPDATED]
+- [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](travel/irctc-prediction-apps-2026.md) [UPDATED]

@@ -3,9 +3,9 @@
   "updated_date": "2026-12-06",
   "corpus_snapshot": {
     "active_articles": 122,
-    "reviewed_articles": 14,
+    "reviewed_articles": 17,
     "archived_articles": 1,
-    "missing_related_articles": 69
+    "missing_related_articles": 66
   },
   "items": [
     {
@@ -159,11 +159,11 @@
     {
       "id": "TRIAGE-005",
       "article_path": "articles/tools/markdown-editors-for-scribd-upload.md",
-      "title": "Markdown Editors For Scribd Upload",
+      "title": "Open-Source Markdown Authoring and Portable Document Publishing Workflows",
       "category": "tools",
-      "word_count": 373,
+      "word_count": 2449,
       "inbound_links": 0,
-      "disposition": "archive",
+      "disposition": "rewrite",
       "static_signals": [
         "broken_or_missing_h1",
         "llm_chat_leak",
@@ -185,25 +185,25 @@
         "blast_radius_visibility": 3.0
       },
       "urgency_score": 6.8,
-      "recommended_action": "Archive outright via retire_article mode='archive' (raw LLM chat preamble, no H1, no **Date:**, promotes proprietary Typora & SaaS Scribd).",
+      "recommended_action": "Deep evergreen rewrite via review_article preserving original Jan 11, 2026 date and slug.",
       "recommended_replacement_slug": null,
-      "target_skill": "retire_article",
-      "status": "queued",
-      "content_sha256": "10dd1aec3579a4bc4aa910831953df63261c695f03928e5d691b214662edb825",
+      "target_skill": "review_article",
+      "status": "resolved",
+      "content_sha256": "68271d6f82233992581a07e18721078f37c602b07bc260dbb4717050b880d033",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
-      "disposition_reason": "Line 1 starts with 'Here\u2019s a suggested title...', missing H1 and **Date:**, recommends proprietary Typora and closed SaaS Scribd upload workflow."
+      "last_updated": "2026-12-06",
+      "resolved_date": "2026-12-06",
+      "resolution_ref": "reviews/tools/markdown-editors-for-scribd-upload-review.md",
+      "disposition_reason": "Editorial override: keep slug and remediate raw LLM paste + proprietary Typora/Scribd workflow into an evergreen pure open-source Markdown authoring & document publishing guide."
     },
     {
       "id": "TRIAGE-006",
       "article_path": "articles/travel/irctc-prediction-apps-2026.md",
-      "title": "Top IRCTC Prediction Apps in 2026: Your Guide to a Confirmed Seat",
+      "title": "Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies",
       "category": "travel",
-      "word_count": 518,
-      "inbound_links": 0,
-      "disposition": "archive",
+      "word_count": 3032,
+      "inbound_links": 1,
+      "disposition": "rewrite",
       "static_signals": [
         "ephemeral_listicle",
         "missing_changelog",
@@ -223,25 +223,25 @@
         "blast_radius_visibility": 2.5
       },
       "urgency_score": 5.9,
-      "recommended_action": "Archive outright via retire_article mode='archive' (ephemeral 2026 commercial app listicle with zero digital-garden longevity).",
+      "recommended_action": "Deep evergreen rewrite via review_article removing all commercial app recommendations and 2026 year-stamps while preserving Jan 26, 2026 date and slug.",
       "recommended_replacement_slug": null,
-      "target_skill": "retire_article",
-      "status": "queued",
-      "content_sha256": "159ce4e2636b7bd2dee418c5d142294c77c56e8ea54ede4e4c636517a47ec2ae",
+      "target_skill": "review_article",
+      "status": "resolved",
+      "content_sha256": "903f85f54d4eff5e5e7c6c94bebdb1703638e44e6010969ff2a4220c87f2d215",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
-      "disposition_reason": "Year-stamped (2026) commercial app directory (ConfirmTkt, ixigo, Trainman, RailYatri, RailRestro) missing **Date:** and ## Related Articles."
+      "last_updated": "2026-12-06",
+      "resolved_date": "2026-12-06",
+      "resolution_ref": "reviews/travel/irctc-prediction-apps-2026-review.md",
+      "disposition_reason": "Editorial override: keep slug and transform year-stamped 2026 commercial IRCTC app listicle into an evergreen Indian Railways waitlist quota mechanics and official booking strategies guide."
     },
     {
       "id": "TRIAGE-007",
       "article_path": "articles/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md",
-      "title": "Singapore Tourist Business Visa Guide For Indian Citizens 2026",
+      "title": "Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements",
       "category": "travel",
-      "word_count": 264,
-      "inbound_links": 0,
-      "disposition": "archive",
+      "word_count": 3387,
+      "inbound_links": 1,
+      "disposition": "rewrite",
       "static_signals": [
         "broken_or_missing_h1",
         "ephemeral_guide",
@@ -265,16 +265,16 @@
         "blast_radius_visibility": 2.0
       },
       "urgency_score": 4.5,
-      "recommended_action": "Archive outright via retire_article mode='archive' (raw 264w LLM chat paste with no H1, no H2, no **Date:**, and ephemeral 2026 visa fees/rules).",
+      "recommended_action": "Deep evergreen rewrite via review_article separating durable ICA process rules from volatile fees/schedules while preserving Apr 8, 2026 date and slug.",
       "recommended_replacement_slug": null,
-      "target_skill": "retire_article",
-      "status": "queued",
-      "content_sha256": "96b3e88c38850cc2d251a467e1f395ca066df0405f65e896c91007e20c0a0bd1",
+      "target_skill": "review_article",
+      "status": "resolved",
+      "content_sha256": "f559bda0866556f537ac0d7b8ab8d67a365d73917f09071e83113147f884ccd8",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
-      "disposition_reason": "Starts with ' Here's a step-by-step guide...', lacks H1/H2/**Date:**/references, and captures time-sensitive 2026 consular fees rather than evergreen garden prose."
+      "last_updated": "2026-12-06",
+      "resolved_date": "2026-12-06",
+      "resolution_ref": "reviews/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026-review.md",
+      "disposition_reason": "Editorial override: keep slug and transform raw 264w 2026 chat paste into an evergreen Singapore tourist & business visa architecture guide separating durable ICA process rules from volatile fee/policy parameters."
     },
     {
       "id": "TRIAGE-008",
@@ -799,7 +799,7 @@
       "title": "PodPDF: Free & Open Source PDF Generator",
       "category": "tools",
       "word_count": 548,
-      "inbound_links": 0,
+      "inbound_links": 1,
       "disposition": "metadata_hygiene",
       "static_signals": [
         "broken_or_missing_h1",
@@ -807,7 +807,6 @@
         "missing_date",
         "missing_related_articles",
         "missing_scope_note",
-        "orphan_inbound_links",
         "yaml_frontmatter",
         "zero_external_refs"
       ],
@@ -946,7 +945,7 @@
       "title": "Why Neovim is the Future of Text Editing",
       "category": "tools",
       "word_count": 397,
-      "inbound_links": 1,
+      "inbound_links": 2,
       "disposition": "metadata_hygiene",
       "static_signals": [
         "missing_changelog",
@@ -962,19 +961,19 @@
         "structural_metadata_severity": 6.0,
         "overlap_redundancy": 1.0,
         "depth_durability_gap": 6.5,
-        "blast_radius_visibility": 3.5
+        "blast_radius_visibility": 4.0
       },
-      "urgency_score": 2.9,
+      "urgency_score": 3.0,
       "recommended_action": "Recover **Date:** from git history, add Scope & Licensing Note (Apache-2.0/Vim), concrete Lua/LSP workflow details, and ## Related Articles.",
       "recommended_replacement_slug": null,
       "target_skill": "update_article",
-      "status": "queued",
+      "status": "triaged",
       "content_sha256": "7ddb78a34d0c110d25ce8bf0e03169a79546d45f6a5ad69aabb5e09488ff8eba",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
+      "last_updated": "2026-12-06",
       "resolved_date": null,
       "resolution_ref": null,
-      "disposition_reason": "397w guide missing **Date:**, external citations, and ## Related Articles (1 inbound link)."
+      "disposition_reason": "397w guide missing **Date:**, external citations, and ## Related Articles (2 inbound links)."
     },
     {
       "id": "TRIAGE-027",
@@ -1266,7 +1265,7 @@
       "title": "File Over App: A Manifesto for Digital Longevity",
       "category": "philosophy",
       "word_count": 595,
-      "inbound_links": 8,
+      "inbound_links": 9,
       "disposition": "exempt",
       "static_signals": [
         "false_positive_proprietary_critique",
@@ -1783,13 +1782,12 @@
       "title": "Glowmads & Wellness Retreats: The New Era of Travel",
       "category": "travel",
       "word_count": 286,
-      "inbound_links": 0,
+      "inbound_links": 2,
       "disposition": "rewrite",
       "static_signals": [
         "missing_changelog",
         "missing_related_articles",
         "missing_scope_note",
-        "orphan_inbound_links",
         "thin_stub"
       ],
       "overlap_targets": [],
@@ -1798,10 +1796,10 @@
         "structural_metadata_severity": 5.5,
         "overlap_redundancy": 0.5,
         "depth_durability_gap": 7.0,
-        "blast_radius_visibility": 2.0
+        "blast_radius_visibility": 3.5
       },
-      "urgency_score": 2.5,
-      "recommended_action": "Evaluate via review_article to deepen into an evergreen slow-travel and restorative-travel essay (replacing the google.com/search source, adding critical trade-offs, ## Related Articles, and ## Changelog), or retire via retire_article mode='archive' if the buzzword framing lacks durable garden value.",
+      "urgency_score": 2.8,
+      "recommended_action": "Deepen via review_article into an evergreen slow-travel and restorative-travel essay (replacing the google.com/search source, adding critical trade-offs, ## Related Articles, and ## Changelog) to match the other 2 evergreen travel/ guides.",
       "recommended_replacement_slug": null,
       "target_skill": "review_article",
       "status": "queued",
@@ -1810,7 +1808,7 @@
       "last_updated": "2026-12-06",
       "resolved_date": null,
       "resolution_ref": null,
-      "disposition_reason": "286w marketing-trend blurb citing a generic google.com/search?q=Glowmads URL, with 0 inbound links and missing ## Related Articles and ## Changelog inside the 3-article travel/ category where the other 2 articles are queued for archive."
+      "disposition_reason": "286w marketing-trend blurb citing a generic google.com/search?q=Glowmads URL, now linked by 2 evergreen travel/ guides yet missing ## Related Articles and ## Changelog."
     }
   ],
   "related_articles_backlog": [
@@ -2304,11 +2302,12 @@
     },
     {
       "article_path": "articles/tools/markdown-editors-for-scribd-upload.md",
-      "title": "Markdown Editors For Scribd Upload",
+      "title": "Open-Source Markdown Authoring and Portable Document Publishing Workflows",
       "category": "tools",
       "linked_triage_id": "TRIAGE-005",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "resolved",
+      "last_updated": "2026-12-06",
+      "resolution_ref": "reviews/tools/markdown-editors-for-scribd-upload-review.md"
     },
     {
       "article_path": "articles/tools/neovim-guide.md",
@@ -2352,19 +2351,21 @@
     },
     {
       "article_path": "articles/travel/irctc-prediction-apps-2026.md",
-      "title": "Top IRCTC Prediction Apps in 2026: Your Guide to a Confirmed Seat",
+      "title": "Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies",
       "category": "travel",
       "linked_triage_id": "TRIAGE-006",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "resolved",
+      "last_updated": "2026-12-06",
+      "resolution_ref": "reviews/travel/irctc-prediction-apps-2026-review.md"
     },
     {
       "article_path": "articles/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md",
-      "title": "Singapore Tourist Business Visa Guide For Indian Citizens 2026",
+      "title": "Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements",
       "category": "travel",
       "linked_triage_id": "TRIAGE-007",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "resolved",
+      "last_updated": "2026-12-06",
+      "resolution_ref": "reviews/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026-review.md"
     }
   ]
 }

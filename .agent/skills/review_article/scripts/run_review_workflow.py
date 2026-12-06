@@ -147,6 +147,27 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     reviewer_model = wf_args.get("reviewer_model")
     remediator_model = wf_args.get("remediator_model")
 
+    raw_original_dates = wf_args.get("original_dates")
+    original_dates: dict[str, str] = {}
+    if isinstance(raw_original_dates, dict):
+        original_dates = {
+            str(k).strip().lstrip("./"): str(v).strip()
+            for k, v in raw_original_dates.items()
+            if str(v).strip()
+        }
+
+    raw_editorial_guidance = wf_args.get("editorial_guidance")
+    editorial_guidance_map: dict[str, str] = {}
+    editorial_guidance_str = ""
+    if isinstance(raw_editorial_guidance, dict):
+        editorial_guidance_map = {
+            str(k).strip().lstrip("./"): str(v).strip()
+            for k, v in raw_editorial_guidance.items()
+            if str(v).strip()
+        }
+    elif isinstance(raw_editorial_guidance, str):
+        editorial_guidance_str = raw_editorial_guidance.strip()
+
     today_dt = datetime.now()
     today_long = _format_long_date(today_dt)
 
@@ -168,6 +189,20 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         )
 
         mapped_tid = triage_by_path.get(article_rel_path)
+        orig_date_hint = original_dates.get(article_rel_path, "")
+        article_guidance = editorial_guidance_map.get(article_rel_path, editorial_guidance_str)
+        guidance_block = (
+            f"\n\nEditorial Scope & Evergreen Direction:\n{article_guidance}"
+            if article_guidance
+            else ""
+        )
+        orig_date_block = (
+            f"\nOriginal Publication Date (recovered from git history — MUST be written verbatim as "
+            f"'**Date:** {orig_date_hint}' and seeded in '## Changelog' as Initial publication; "
+            "NEVER substitute today's date for '**Date:**')."
+            if orig_date_hint
+            else ""
+        )
         if mapped_tid and not dry_run and (repo_root / "triage" / "queue.json").is_file():
             tq_data = json.loads((repo_root / "triage" / "queue.json").read_text(encoding="utf-8"))
             t_item = next((it for it in tq_data.get("items", []) if it.get("id") == mapped_tid), None)
@@ -252,17 +287,17 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             (
                 r_reader,
                 f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Reader Mode'` (param_ids 1, 2, 3, 4). "
-                "Read the target article and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.",
+                f"Read the target article and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
             ),
             (
                 r_sme,
                 f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Subject Expert'` (param_ids 5, 6, 7, 8). "
-                "Read the target article, `.agent/rules/AGENTS.md`, and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.",
+                f"Read the target article, `.agent/rules/AGENTS.md`, and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
             ),
             (
                 r_arch,
                 f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Technical Architect'` (param_ids 9, 10, 11, 12). "
-                "Read the target article, `.agent/rules/AGENTS.md`, `README.md`, `articles/README.md`, and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.",
+                f"Read the target article, `.agent/rules/AGENTS.md`, `README.md`, `articles/README.md`, and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
             ),
         ]
 
@@ -292,7 +327,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             f"You are the scoped Article Remediator for ThoughtsInWords.\n"
             f"Target Article: `{article_rel_path}`\n"
             f"Today's Date: `{today_long}`\n"
-            f"Target Review Report Link: `../../{report_rel_path}`\n\n"
+            f"Target Review Report Link: `../../{report_rel_path}`{orig_date_block}\n\n"
             "STRICT WRITE SCOPE (Option A4 Single-Writer Partitioning):\n"
             f"- You MUST edit ONLY `{article_rel_path}`.\n"
             "- Do NOT edit `README.md`, `articles/README.md`, `articles/CHANGELOG.md`, `reviews/README.md`, or the review report file. Those are handled by Python and `reconcile_indexes.py` in Stages 4–5.\n\n"
@@ -304,7 +339,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             f"   - Add or update `**Review:** [Expert & Architecture Review Report](../../{report_rel_path})` directly beneath `**Last Updated:**`.\n"
             "   - Preserve ALL existing valid citations, `## References`, and inline links.\n"
             "   - Order bottom sections strictly as: `## Related Articles` (2–4 valid relative `.md` links verified against `articles/README.md`) -> `## References` (if present) -> `## Changelog` (at very bottom, prepending `- **Mon DD, YYYY:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../"
-            f"{report_rel_path})).`).\n\n"
+            f"{report_rel_path})).`).{guidance_block}\n\n"
             "Prioritized Stage 1 Recommendations to Apply:\n"
             f"```json\n{json.dumps(merged_recs, indent=2)}\n```\n\n"
             "Ensure all technical additions maintain clean Reader Mode pacing (tables, Mermaid diagrams, concise bullets). "
@@ -345,7 +380,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 "2. Verify every Stage 1 recommendation you raised and mark its status accurately as `'Applied'` or `'Deferred'`.\n"
                 "3. Re-score ONLY your 4 parameters (0.0–10.0, 0.5/1.0 increments) strictly against the actual text on disk. "
                 "Do NOT inflate scores if recommendations remain `'Deferred'` or unresolved.\n"
-                "4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`."
+                f"4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`.{guidance_block}"
             )
 
         after_tasks = [

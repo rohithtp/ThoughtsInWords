@@ -29,6 +29,9 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Open-Source Markdown Authoring and Portable Document Publishing Workflows](../articles/tools/markdown-editors-for-scribd-upload.md) | `tools` | [Review Report](tools/markdown-editors-for-scribd-upload-review.md) | `1.5` | `9.4` | `+7.9` | Dec 6, 2026 |
+| [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](../articles/travel/irctc-prediction-apps-2026.md) | `travel` | [Review Report](travel/irctc-prediction-apps-2026-review.md) | `2.0` | `9.4` | `+7.4` | Dec 6, 2026 |
+| [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](../articles/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) | `travel` | [Review Report](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026-review.md) | `1.8` | `9.4` | `+7.6` | Dec 6, 2026 |
 | [Wake Up Naturally Without Alarms](../articles/philosophy/wake-up-naturally.md) | `philosophy` | [Review Report](philosophy/wake-up-naturally-review.md) | `3.9` | `9.0` | `+5.1` | Dec 5, 2026 |
 | [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](../articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) | `licensing` | [Review Report](licensing/dual-asset-licensing-digital-gardens-cc-by-mit-review.md) | `8.5` | `9.5` | `+1.0` | Dec 3, 2026 |
 | [The Unlicense vs. Creative Commons Zero (CC0 1.0): Choosing a Public-Domain Dedication for Code, Data, and Creative Works](../articles/licensing/unlicense-vs-cc0-comparison.md) | `licensing` | [Review Report](licensing/unlicense-vs-cc0-comparison-review.md) | `2.7` | `9.2` | `+6.5` | Dec 3, 2026 |

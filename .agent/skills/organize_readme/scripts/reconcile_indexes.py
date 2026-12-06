@@ -472,7 +472,8 @@ def reconcile_articles_readme(
                 badge = " [NEW]"
             elif norm_full in updated_set:
                 badge = " [UPDATED]"
-            updated_index_lines.append(f"{prefix}{title}{mid}{target_rel}{close_paren}{badge}")
+            display_title = handoff_titles.get(norm_full, title)
+            updated_index_lines.append(f"{prefix}{display_title}{mid}{target_rel}{close_paren}{badge}")
             continue
 
         updated_index_lines.append(raw_line)
@@ -657,6 +658,8 @@ def reconcile_root_readme(
             or articles[rp]["latest_cl_note"]
             or "updated content and cross-links"
         )
+        summary = re.sub(r"\s*\(\[[^\]]+\]\((?!https?://|mailto:)[^)]+\.md(?:#[^)]*)?\)\)", "", summary)
+        summary = re.sub(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]+\.md(?:#[^)]*)?\)", r"\1", summary)
         summary = summary.rstrip(".")
         updated_bullets.append(f"  * [{title}](./{rp}) *(Updated {short_dt} — {summary})* `[UPDATED]`")
 
