@@ -47,8 +47,10 @@ RECONCILER_SCRIPT = (
 REVIEW_WORKFLOW_SCRIPT = REVIEW_SCRIPTS_DIR / "run_review_workflow.py"
 CURATE_SCRIPTS_DIR = DEFAULT_REPO_ROOT / ".agent" / "skills" / "curate_ideas" / "scripts"
 MANAGE_IDEAS_SCRIPT = CURATE_SCRIPTS_DIR / "manage_ideas.py"
+TRIAGE_SCRIPTS_DIR = DEFAULT_REPO_ROOT / ".agent" / "skills" / "triage_articles" / "scripts"
+MANAGE_TRIAGE_SCRIPT = TRIAGE_SCRIPTS_DIR / "manage_triage.py"
 
-for _extra_dir in (REVIEW_SCRIPTS_DIR, CURATE_SCRIPTS_DIR):
+for _extra_dir in (REVIEW_SCRIPTS_DIR, CURATE_SCRIPTS_DIR, TRIAGE_SCRIPTS_DIR):
     if str(_extra_dir) not in sys.path:
         sys.path.insert(0, str(_extra_dir))
 
@@ -128,26 +130,38 @@ def _load_idea_brief_from_backlog(repo_root: Path, idea_id: str) -> tuple[dict[s
     return brief, str(match["status"])
 
 
+def _load_triage_article_from_queue(repo_root: Path, triage_id: str) -> tuple[str, str]:
+    """Load article_path and status for a triage_id from triage/queue.json."""
+    queue_path = repo_root / "triage" / "queue.json"
+    if not queue_path.is_file():
+        raise FileNotFoundError(f"Cannot resolve triage_id {triage_id!r}: missing {queue_path}")
+    queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    match = next((it for it in queue.get("items", []) if it.get("id") == triage_id), None)
+    if match is None:
+        raise KeyError(f"Triage ID {triage_id!r} not found in {queue_path}")
+    return str(match["article_path"]), str(match["status"])
+
+
 def _normalize_items(
     wf_args: dict[str, Any],
     repo_root: Path | None = None,
     mode: str = "",
 ) -> list[dict[str, Any]]:
-    """Normalize single (`article_path` or `idea_id`/`idea_brief`) or batch (`article_paths`/`items`) args."""
+    """Normalize single (`article_path`, `idea_id`/`idea_brief`, or `triage_id`) or batch (`article_paths`/`items`) args."""
     raw_items: list[dict[str, Any]] = []
     if wf_args.get("items"):
         for entry in wf_args["items"]:
             if not isinstance(entry, dict) or not (
-                entry.get("article_path") or entry.get("idea_brief") or entry.get("idea_id")
+                entry.get("article_path") or entry.get("idea_brief") or entry.get("idea_id") or entry.get("triage_id")
             ):
                 raise ValueError(
-                    "Each entry in 'items' must be an object containing 'article_path', 'idea_id', or 'idea_brief'."
+                    "Each entry in 'items' must be an object containing 'article_path', 'idea_id', 'idea_brief', or 'triage_id'."
                 )
             raw_items.append(dict(entry))
     elif wf_args.get("article_paths"):
         for path in wf_args["article_paths"]:
             raw_items.append({"article_path": path})
-    elif wf_args.get("article_path") or wf_args.get("idea_brief") or wf_args.get("idea_id"):
+    elif wf_args.get("article_path") or wf_args.get("idea_brief") or wf_args.get("idea_id") or wf_args.get("triage_id"):
         single: dict[str, Any] = {}
         if wf_args.get("article_path"):
             single["article_path"] = wf_args["article_path"]
@@ -155,16 +169,28 @@ def _normalize_items(
             single["idea_id"] = wf_args["idea_id"]
         if wf_args.get("idea_brief"):
             single["idea_brief"] = wf_args["idea_brief"]
+        if wf_args.get("triage_id"):
+            single["triage_id"] = wf_args["triage_id"]
         raw_items.append(single)
     else:
         raise ValueError(
-            "Missing target specification: provide 'article_path', 'article_paths', 'items', 'idea_id', or 'idea_brief'."
+            "Missing target specification: provide 'article_path', 'article_paths', 'items', 'idea_id', 'idea_brief', or 'triage_id'."
         )
 
     effective_root = repo_root or DEFAULT_REPO_ROOT
     seen: set[str] = set()
     normalized: list[dict[str, Any]] = []
     for item in raw_items:
+        triage_id = item.get("triage_id")
+        if triage_id:
+            if mode and mode not in {"update", "simplify"}:
+                raise ValueError("'triage_id' handoff in content workflow is supported for mode='update' or mode='simplify'.")
+            if (effective_root / "triage" / "queue.json").is_file():
+                t_path, t_status = _load_triage_article_from_queue(effective_root, str(triage_id))
+                item["_triage_status"] = t_status
+                if not item.get("article_path"):
+                    item["article_path"] = t_path
+
         brief = item.get("idea_brief")
         idea_id = item.get("idea_id")
         if brief is not None:
@@ -359,6 +385,16 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         else:
             if not abs_path.is_file():
                 raise FileNotFoundError(f"Target article does not exist on disk for mode={mode!r}: {abs_path}")
+            if item.get("triage_id") and item.get("_triage_status") in {"queued", "triaged"} and not dry_run:
+                pick_cmd = build_python_cmd(
+                    str(MANAGE_TRIAGE_SCRIPT),
+                    "--repo-root",
+                    str(repo_root),
+                    "--pick",
+                    str(item["triage_id"]),
+                )
+                subprocess.run(pick_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
+                item["_triage_status"] = "in_progress"
             before_text = abs_path.read_text(encoding="utf-8")
             date_m = re.search(r"^\*\*Date:\*\*\s*(.+?)\s*$", before_text[:2000], flags=re.MULTILINE)
             links = extract_markdown_links(before_text)
@@ -511,6 +547,22 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 subprocess.run(pub_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
                 idea_published_ids.append(str(item["idea_id"]))
 
+    triage_resolved_ids: list[str] = []
+    if mode in {"update", "simplify"} and not dry_run:
+        for item in items:
+            if item.get("triage_id"):
+                res_cmd = build_python_cmd(
+                    str(MANAGE_TRIAGE_SCRIPT),
+                    "--repo-root",
+                    str(repo_root),
+                    "--resolve",
+                    str(item["triage_id"]),
+                    "--resolution-ref",
+                    item["article_path"],
+                )
+                subprocess.run(res_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
+                triage_resolved_ids.append(str(item["triage_id"]))
+
     review_results: Any = None
     if chain_review:
         log_fn(f"Chaining into run_review_workflow.py for {len(items)} article(s)...")
@@ -532,6 +584,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         "articles": verified_articles,
         "handoffs": handoffs,
         "idea_published_ids": idea_published_ids,
+        "triage_resolved_ids": triage_resolved_ids,
         "review_results": review_results,
     }
     print(json.dumps(summary, indent=2))
@@ -762,9 +815,64 @@ def _run_self_test() -> None:
         )
         assert verify_backlog_integrity(tmp_root) == []
 
+        # Closed-loop Phase 8C triage test: scan -> verdict -> pick -> update (triage_id) -> resolve -> verify_triage_integrity
+        from manage_triage import (  # noqa: E402
+            apply_verdicts,
+            pick_triage_item,
+            resolve_triage_item,
+            scan_articles,
+            verify_triage_integrity,
+        )
+
+        (tmp_root / "plan").mkdir(parents=True, exist_ok=True)
+        (tmp_root / ".agent" / "skills" / "triage_articles").mkdir(parents=True, exist_ok=True)
+        (tmp_root / "ideas" / "README.md").write_text("# Ideas\n", encoding="utf-8")
+        (tmp_root / "plan" / "06-article-lifecycle-triage-and-supersession-plan.md").write_text("# Plan 06\n", encoding="utf-8")
+        (tmp_root / ".agent" / "skills" / "triage_articles" / "SKILL.md").write_text("# Triage\n", encoding="utf-8")
+
+        scan_articles(tmp_root, today_iso="2026-12-06")
+        hygiene_rel = "articles/tools/needs-hygiene.md"
+        (tmp_root / hygiene_rel).write_text("# Needs Hygiene\n\nShort hygiene body.\n", encoding="utf-8")
+        t_scan = scan_articles(tmp_root, today_iso="2026-12-06")
+        tid = t_scan["new_detected_ids"][0]
+        apply_verdicts(
+            tmp_root,
+            [
+                {
+                    "triage_id": tid,
+                    "article_path": hygiene_rel,
+                    "disposition": "metadata_hygiene",
+                    "scores": {
+                        "invariant1_oss_severity": 0.0,
+                        "structural_metadata_severity": 6.0,
+                        "overlap_redundancy": 0.0,
+                        "depth_durability_gap": 4.0,
+                        "blast_radius_visibility": 3.0,
+                    },
+                    "recommended_action": "Backfill Date and Related Articles via update_article.",
+                    "disposition_reason": "Missing Date and Related Articles.",
+                }
+            ],
+            today_iso="2026-12-06",
+        )
+        t_handoff = pick_triage_item(tmp_root, tid, today_iso="2026-12-06")
+        assert t_handoff["execution_args"]["triage_id"] == tid
+        # Seed Date/Changelog so mock update agent produces valid Invariant 3 article
+        (tmp_root / hygiene_rel).write_text(
+            "# Needs Hygiene\n\n**Date:** November 20, 2026\n\nShort hygiene body.\n\n"
+            "## Related Articles\n\n- [Sibling](../devops/sibling-guide.md) — link.\n\n"
+            "## Changelog\n\n- **Nov 20, 2026:** Initial publication.\n",
+            encoding="utf-8",
+        )
+        t_upd_env, _ = _make_mock_env({"mode": "update", "triage_id": tid, "dry_run": True})
+        res_t_upd = asyncio.run(run_pipeline(t_upd_env))
+        assert res_t_upd["articles"][0]["article_path"] == hygiene_rel
+        resolve_triage_item(tmp_root, tid, hygiene_rel, today_iso="2026-12-06")
+        assert verify_triage_integrity(tmp_root) == []
+
         print(
             "✅ run_content_workflow.py self-test passed "
-            "(create, update, batch parallel simplify, link-drop rejection, closed-loop idea handoff & dry-run reconciler verified)."
+            "(create, update, batch parallel simplify, link-drop rejection, closed-loop idea & triage handoffs & dry-run reconciler verified)."
         )
 
 

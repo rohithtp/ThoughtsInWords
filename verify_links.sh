@@ -497,6 +497,8 @@ for test_script in (
     ".agent/skills/revaluate_garden/scripts/scan_garden_drift.py",
     ".agent/skills/curate_ideas/scripts/manage_ideas.py",
     ".agent/skills/curate_ideas/scripts/run_curation_workflow.py",
+    ".agent/skills/triage_articles/scripts/manage_triage.py",
+    ".agent/skills/triage_articles/scripts/run_triage_workflow.py",
 ):
     if not os.path.isfile(test_script):
         errors.append(f"[Check 8] Missing required skill self-test script: {test_script}")
@@ -691,12 +693,44 @@ if os.path.isdir("ideas"):
 else:
     print("✅ Check 10 passed: No idea backlog present (ideas/ not yet initialized).")
 
+# Check 11: Article Lifecycle Triage Queue Integrity (triage/queue.json, triage/README.md)
+total_triage = 0
+if os.path.isdir("triage"):
+    import json as _triage_json
+    from pathlib import Path as _TriagePath
+
+    triage_scripts = os.path.abspath(".agent/skills/triage_articles/scripts")
+    if triage_scripts not in sys.path:
+        sys.path.insert(0, triage_scripts)
+    from manage_triage import verify_triage_integrity
+
+    check11_errors = verify_triage_integrity(_TriagePath("."))
+    if check11_errors:
+        errors.extend(check11_errors)
+    else:
+        with open("triage/queue.json", encoding="utf-8") as fh:
+            triage_data = _triage_json.load(fh)
+        triage_items = triage_data.get("items", [])
+        total_triage = len(triage_items)
+        queued_triage = sum(1 for it in triage_items if it.get("status") == "queued")
+        in_prog_triage = sum(1 for it in triage_items if it.get("status") == "in_progress")
+        resolved_triage = sum(1 for it in triage_items if it.get("status") == "resolved")
+        exempt_triage = sum(1 for it in triage_items if it.get("status") == "exempt")
+        print(
+            f"✅ Check 11 passed: triage/queue.json schema-valid, triage/README.md deterministically synced "
+            f"({total_triage} items: {queued_triage} queued, {in_prog_triage} in_progress, "
+            f"{resolved_triage} resolved, {exempt_triage} exempt) & 0 broken links."
+        )
+else:
+    print("✅ Check 11 passed: No triage ledger present (triage/ not yet initialized).")
+
 print("\n--- Summary ---")
 print(f"Total articles: {len(all_articles)}")
 print(f"Articles with internal links: {linked_articles} ({internal_link_count} total links)")
 print(f"Review reports verified: {len(all_reviews)}")
 print(f"Archived articles verified: {len(all_archived_articles)}")
 print(f"Ideas verified: {total_ideas}")
+print(f"Triage items verified: {total_triage}")
 
 if errors:
     print("\n❌ Verification failed:")

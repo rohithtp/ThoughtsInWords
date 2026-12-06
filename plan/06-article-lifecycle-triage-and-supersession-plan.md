@@ -1,9 +1,9 @@
 # 06 — Article Lifecycle Triage, Rewrite & Supersession Plan
 
 **Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [05 — Idea Curation Agent & Skill Management Plan](./05-idea-curation-agent-and-skill-plan.md)  
-**Status:** Planned (Phase 8A–8C; Design Decisions Locked & Seeded [`triage/`](../triage/README.md) Ledger Active — December 5, 2026)  
+**Status:** Implemented (Phase 8A–8C Done; Wave 1 Ready for Human Pick — December 6, 2026)  
 **Created:** December 5, 2026  
-**Last Updated:** December 5, 2026  
+**Last Updated:** December 6, 2026  
 
 ---
 

@@ -52,9 +52,12 @@ RECONCILER_SCRIPT = (
     DEFAULT_REPO_ROOT / ".agent" / "skills" / "organize_readme" / "scripts" / "reconcile_indexes.py"
 )
 REVIEW_WORKFLOW_SCRIPT = REVIEW_SCRIPTS_DIR / "run_review_workflow.py"
+TRIAGE_SCRIPTS_DIR = DEFAULT_REPO_ROOT / ".agent" / "skills" / "triage_articles" / "scripts"
+MANAGE_TRIAGE_SCRIPT = TRIAGE_SCRIPTS_DIR / "manage_triage.py"
 
-if str(REVIEW_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(REVIEW_SCRIPTS_DIR))
+for _extra_dir in (REVIEW_SCRIPTS_DIR, TRIAGE_SCRIPTS_DIR):
+    if str(_extra_dir) not in sys.path:
+        sys.path.insert(0, str(_extra_dir))
 
 from schemas import (  # noqa: E402
     CONTENT_MUTATION_RESULT_SCHEMA,
@@ -203,6 +206,12 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     chain_review = bool(wf_args.get("chain_review", False))
     auditor_type = str(wf_args.get("auditor_type") or "self")
     worker_model = wf_args.get("worker_model")
+    raw_triage_ids = wf_args.get("triage_ids")
+    triage_ids: list[str] = (
+        [str(t) for t in raw_triage_ids]
+        if isinstance(raw_triage_ids, list)
+        else ([str(wf_args["triage_id"])] if wf_args.get("triage_id") else [])
+    )
 
     today_dt = datetime.now()
     today_long = _format_long_date(today_dt)
@@ -309,6 +318,20 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     # Stage 3: Scoped Archival & Inbound Link Remediation + Gate
     # ------------------------------------------------------------------
     phase_fn(f"Stage 3: Scoped Archival & Inbound Link Remediation ({slug})")
+
+    if triage_ids and not dry_run and (repo_root / "triage" / "queue.json").is_file():
+        tq_data = json.loads((repo_root / "triage" / "queue.json").read_text(encoding="utf-8"))
+        status_by_tid = {it["id"]: it["status"] for it in tq_data.get("items", [])}
+        for tid in triage_ids:
+            if status_by_tid.get(tid) in {"queued", "triaged"}:
+                pick_cmd = build_python_cmd(
+                    str(MANAGE_TRIAGE_SCRIPT),
+                    "--repo-root",
+                    str(repo_root),
+                    "--pick",
+                    tid,
+                )
+                subprocess.run(pick_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
 
     inbound_union = sorted(set(discovered["inbound_article_links"]) | set(audit.get("inbound_article_links") or []))
     expected_status = "Retired (Superseded)" if mode == "supersede" else "Retired (Archived)"
@@ -433,6 +456,21 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     if proc.stderr.strip():
         log_fn(f"reconcile_indexes stderr: {proc.stderr.strip()}")
 
+    triage_resolved_ids: list[str] = []
+    if triage_ids and not dry_run:
+        for tid in triage_ids:
+            res_cmd = build_python_cmd(
+                str(MANAGE_TRIAGE_SCRIPT),
+                "--repo-root",
+                str(repo_root),
+                "--resolve",
+                tid,
+                "--resolution-ref",
+                archive_rel_path,
+            )
+            subprocess.run(res_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
+            triage_resolved_ids.append(tid)
+
     chained_review_result: dict[str, Any] | None = None
     if chain_review and mode == "supersede" and replacement_rel_path:
         phase_fn(f"Stage 5: Chained Multi-Persona Review ({replacement_slug})")
@@ -452,6 +490,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         "replacement_created": replacement_created,
         "reciprocal_articles_touched": recip_list,
         "verified_status": verified_retire["status"],
+        "triage_resolved_ids": triage_resolved_ids,
         "chained_review": chained_review_result,
     }
     print(json.dumps(final_result, indent=2))
@@ -594,9 +633,63 @@ def _run_self_test() -> None:
         assert not legacy_path.exists()
         assert (tmp_root / "archive" / "cloud-native" / "legacy-sandbox.md").is_file()
         assert len(phases_seen) == 4
+
+        # Closed-loop Phase 8C triage test: scan -> pick -> archive -> resolve -> verify_triage_integrity
+        from manage_triage import (  # noqa: E402
+            apply_verdicts,
+            pick_triage_item,
+            resolve_triage_item,
+            scan_articles,
+            verify_triage_integrity,
+        )
+
+        for rel_dir in ("ideas", "reviews", "plan", ".agent/skills/triage_articles"):
+            (tmp_root / rel_dir).mkdir(parents=True, exist_ok=True)
+        (tmp_root / "README.md").write_text("# ThoughtsInWords\n", encoding="utf-8")
+        (tmp_root / "ideas" / "README.md").write_text("# Ideas\n", encoding="utf-8")
+        (tmp_root / "reviews" / "README.md").write_text("# Reviews\n", encoding="utf-8")
+        (tmp_root / "archive" / "README.md").write_text("# Archive\n", encoding="utf-8")
+        (tmp_root / "plan" / "06-article-lifecycle-triage-and-supersession-plan.md").write_text("# Plan 06\n", encoding="utf-8")
+        (tmp_root / ".agent" / "skills" / "triage_articles" / "SKILL.md").write_text("# Triage\n", encoding="utf-8")
+
+        scan_articles(tmp_root, today_iso="2026-12-06")
+        stale_stub = tmp_root / "articles" / "cloud-native" / "raw-vendor-stub.md"
+        stale_stub.write_text("# Raw Vendor Stub\n\nGoogle Stitch draft.\n", encoding="utf-8")
+        t_scan = scan_articles(tmp_root, today_iso="2026-12-06")
+        tid = t_scan["new_detected_ids"][0]
+        apply_verdicts(
+            tmp_root,
+            [
+                {
+                    "triage_id": tid,
+                    "article_path": "articles/cloud-native/raw-vendor-stub.md",
+                    "disposition": "archive",
+                    "scores": {
+                        "invariant1_oss_severity": 9.0,
+                        "structural_metadata_severity": 8.0,
+                        "overlap_redundancy": 1.0,
+                        "depth_durability_gap": 8.0,
+                        "blast_radius_visibility": 3.0,
+                    },
+                    "recommended_action": "Archive outright via retire_article.",
+                    "disposition_reason": "Proprietary stub.",
+                }
+            ],
+            today_iso="2026-12-06",
+        )
+        t_handoff = pick_triage_item(tmp_root, tid, today_iso="2026-12-06")
+        assert t_handoff["execution_args"]["triage_id"] == tid
+        (tmp_root / "archive" / "cloud-native" / "raw-vendor-stub.md").write_text(
+            "# Raw Vendor Stub\n\n**Date:** December 6, 2026\n**Status:** Retired (Archived)\n",
+            encoding="utf-8",
+        )
+        stale_stub.unlink()
+        resolve_triage_item(tmp_root, tid, "archive/cloud-native/raw-vendor-stub.md", today_iso="2026-12-06")
+        assert verify_triage_integrity(tmp_root) == []
+
         print(
             "✅ run_retire_workflow.py self-test passed "
-            "(4-stage supersede/archive pipeline, inbound discovery, Invariant 5 gate & reciprocal sibling check verified)."
+            "(4-stage supersede/archive pipeline, inbound discovery, Invariant 5 gate, reciprocal sibling & triage resolve verified)."
         )
 
 

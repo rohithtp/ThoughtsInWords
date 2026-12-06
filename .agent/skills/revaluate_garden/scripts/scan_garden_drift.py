@@ -88,7 +88,7 @@ def scan_repository(repo_root: Path, top_candidates: int = 10) -> dict[str, Any]
     in_article_changelog_count = 0
     missing_date_articles: list[str] = []
     missing_related_articles: list[str] = []
-    unreviewed_candidates: list[tuple[date, str, str]] = []
+    unreviewed_candidates: list[tuple[int, date, str, str]] = []
 
     for abs_path in article_files:
         rel_path = abs_path.relative_to(repo_root).as_posix()
@@ -114,7 +114,7 @@ def scan_repository(repo_root: Path, top_candidates: int = 10) -> dict[str, Any]
         if has_review:
             reviewed_header_count += 1
         else:
-            unreviewed_candidates.append((pub_date or date.max, rel_path, title))
+            unreviewed_candidates.append((0 if pub_date is None else 1, pub_date or date.min, rel_path, title))
 
         if "Scope & Licensing Note:" in content:
             scope_note_count += 1
@@ -248,15 +248,35 @@ def scan_repository(repo_root: Path, top_candidates: int = 10) -> dict[str, Any]
     else:
         drift_warnings.append("Missing .agent/skills/review_article/references/rubric-and-repo-alignment.md.")
 
-    unreviewed_candidates.sort(key=lambda item: (item[0], item[1]))
+    unreviewed_candidates.sort(key=lambda item: (item[0], item[1], item[2]))
     top_unreviewed = [
         {
             "path": path,
             "title": title,
-            "date": dt.isoformat() if dt != date.max else None,
+            "date": dt.isoformat() if has_date == 1 else None,
         }
-        for dt, path, title in unreviewed_candidates[: max(0, top_candidates)]
+        for has_date, dt, path, title in unreviewed_candidates[: max(0, top_candidates)]
     ]
+
+    triage_counts = {
+        "total": 0,
+        "queued": 0,
+        "in_progress": 0,
+        "resolved": 0,
+        "exempt": 0,
+    }
+    triage_queue_path = repo_root / "triage" / "queue.json"
+    if triage_queue_path.is_file():
+        try:
+            tq_data = json.loads(triage_queue_path.read_text(encoding="utf-8"))
+            tq_items = tq_data.get("items", [])
+            triage_counts["total"] = len(tq_items)
+            for item in tq_items:
+                st = item.get("status")
+                if st in triage_counts:
+                    triage_counts[st] += 1
+        except (OSError, json.JSONDecodeError):
+            pass
 
     return {
         "counts": {
@@ -270,6 +290,11 @@ def scan_repository(repo_root: Path, top_candidates: int = 10) -> dict[str, Any]
             "in_article_changelog_articles": in_article_changelog_count,
             "archived_articles": len(archived_files),
             "plan_documents": len(plan_files),
+            "triage_items_total": triage_counts["total"],
+            "triage_items_queued": triage_counts["queued"],
+            "triage_items_in_progress": triage_counts["in_progress"],
+            "triage_items_resolved": triage_counts["resolved"],
+            "triage_items_exempt": triage_counts["exempt"],
         },
         "checks": {
             "root_readme": root_checks,
@@ -303,6 +328,11 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         f"- **In-Article `## Changelog` Coverage:** {c['in_article_changelog_articles']}",
         f"- **Archived Articles (`archive/`):** {c['archived_articles']}",
         f"- **Plan Documents (`plan/`):** {c['plan_documents']}",
+        (
+            f"- **Triage Queue (`triage/`):** {c['triage_items_total']} total "
+            f"({c['triage_items_queued']} queued, {c['triage_items_in_progress']} in_progress, "
+            f"{c['triage_items_resolved']} resolved, {c['triage_items_exempt']} exempt)"
+        ),
         "",
         "### Category Breakdown",
     ]
@@ -339,10 +369,27 @@ def _run_self_test() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
 
-        # Synthetic active articles (1 reviewed, 1 older unreviewed)
+        # Synthetic active articles (1 reviewed, 1 older unreviewed, 1 undated stub)
         _write_file(
             root / "articles" / "philosophy" / "alpha-thought.md",
             "# Alpha Thought\n\n**Date:** January 15, 2026\n\nBody.\n",
+        )
+        _write_file(
+            root / "articles" / "tools" / "undated-stub.md",
+            "# Undated Stub\n\nNeeds date backfill.\n",
+        )
+        _write_file(
+            root / "triage" / "queue.json",
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "updated_date": "2026-12-05",
+                    "items": [
+                        {"id": "TRIAGE-001", "status": "queued"},
+                        {"id": "TRIAGE-002", "status": "exempt"},
+                    ],
+                }
+            ),
         )
         _write_file(
             root / "articles" / "design" / "beta-design.md",
@@ -375,10 +422,15 @@ def _run_self_test() -> None:
         )
 
         drifting = scan_repository(root, top_candidates=5)
-        assert drifting["counts"]["active_articles"] == 2
+        assert drifting["counts"]["active_articles"] == 3
         assert drifting["counts"]["reviewed_articles_on_disk"] == 1
         assert drifting["counts"]["archived_articles"] == 1
         assert drifting["counts"]["plan_documents"] == 1
+        assert drifting["counts"]["triage_items_total"] == 2
+        assert drifting["counts"]["triage_items_queued"] == 1
+        assert drifting["counts"]["triage_items_exempt"] == 1
+        assert drifting["backlog"]["unreviewed_oldest_candidates"][0]["path"] == "articles/tools/undated-stub.md"
+        assert drifting["backlog"]["unreviewed_oldest_candidates"][0]["date"] is None
         assert len(drifting["checks"]["root_readme"]["false_badge_collisions"]) == 1
         assert len(drifting["drift_warnings"]) >= 6, f"Expected >=6 drift warnings, got {drifting['drift_warnings']}"
 
@@ -387,7 +439,7 @@ def _run_self_test() -> None:
             root / "README.md",
             "# ThoughtsInWords\n\n"
             "## Deviations & Revisions\n- Shift.\n\n"
-            "* **[Browse Full Article Index (2 Articles)](./articles/README.md)**\n"
+            "* **[Browse Full Article Index (3 Articles)](./articles/README.md)**\n"
             "* **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**\n"
             "* **[Browse Expert & Architecture Review Reports](./reviews/README.md)**\n"
             "* **[Browse Retired & Archived Articles](./archive/README.md)**\n"

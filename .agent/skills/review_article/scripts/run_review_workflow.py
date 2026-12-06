@@ -38,9 +38,12 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 RECONCILER_SCRIPT = (
     DEFAULT_REPO_ROOT / ".agent" / "skills" / "organize_readme" / "scripts" / "reconcile_indexes.py"
 )
+TRIAGE_SCRIPTS_DIR = DEFAULT_REPO_ROOT / ".agent" / "skills" / "triage_articles" / "scripts"
+MANAGE_TRIAGE_SCRIPT = TRIAGE_SCRIPTS_DIR / "manage_triage.py"
 
-if str(SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS_DIR))
+for _extra_dir in (SCRIPTS_DIR, TRIAGE_SCRIPTS_DIR):
+    if str(_extra_dir) not in sys.path:
+        sys.path.insert(0, str(_extra_dir))
 
 from schemas import (  # noqa: E402
     AFTER_SCORECARD_SCHEMA,
@@ -110,14 +113,32 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
 
     raw_batch_paths = wf_args.get("article_paths")
     raw_single_path = wf_args.get("article_path", "")
+    raw_triage_id = wf_args.get("triage_id")
+    raw_triage_map = wf_args.get("triage_ids")
+    triage_by_path: dict[str, str] = {}
+    if isinstance(raw_triage_map, dict):
+        triage_by_path = {str(k).strip().lstrip("./"): str(v) for k, v in raw_triage_map.items()}
+
+    if raw_triage_id and not raw_single_path and not raw_batch_paths:
+        tq_file = repo_root / "triage" / "queue.json"
+        if not tq_file.is_file():
+            raise FileNotFoundError(f"Cannot resolve triage_id {raw_triage_id!r}: missing {tq_file}")
+        tq_data = json.loads(tq_file.read_text(encoding="utf-8"))
+        t_match = next((it for it in tq_data.get("items", []) if it.get("id") == raw_triage_id), None)
+        if t_match is None:
+            raise KeyError(f"Triage ID {raw_triage_id!r} not found in {tq_file}")
+        raw_single_path = t_match["article_path"]
+
     is_batch_arg = bool(raw_batch_paths)
     if raw_batch_paths:
         target_paths = [str(p) for p in raw_batch_paths]
     elif raw_single_path:
         target_paths = [str(raw_single_path)]
+        if raw_triage_id:
+            triage_by_path[str(raw_single_path).strip().lstrip("./")] = str(raw_triage_id)
     else:
         raise ValueError(
-            "Missing required workflow arg 'article_path' or 'article_paths' "
+            "Missing required workflow arg 'article_path', 'article_paths', or 'triage_id' "
             "(e.g. 'articles/devops/example.md')."
         )
 
@@ -145,6 +166,20 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             f"Starting Option B4+H3 review pipeline for {article_rel_path} "
             f"('{initial_title}', reviewer_type='{reviewer_type}')"
         )
+
+        mapped_tid = triage_by_path.get(article_rel_path)
+        if mapped_tid and not dry_run and (repo_root / "triage" / "queue.json").is_file():
+            tq_data = json.loads((repo_root / "triage" / "queue.json").read_text(encoding="utf-8"))
+            t_item = next((it for it in tq_data.get("items", []) if it.get("id") == mapped_tid), None)
+            if t_item and t_item.get("status") in {"queued", "triaged"}:
+                pick_cmd = build_python_cmd(
+                    str(MANAGE_TRIAGE_SCRIPT),
+                    "--repo-root",
+                    str(repo_root),
+                    "--pick",
+                    mapped_tid,
+                )
+                subprocess.run(pick_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
 
         # ------------------------------------------------------------------
         # Stage 1: Persistent Read-Only Reviewer Definitions & Parallel Audit
@@ -416,14 +451,34 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     if proc.stderr.strip():
         log_fn(f"reconcile_indexes stderr: {proc.stderr.strip()}")
 
+    triage_resolved_ids: list[str] = []
+    if triage_by_path and not dry_run:
+        for art_summary in summaries:
+            tid = triage_by_path.get(art_summary["article_path"])
+            if tid:
+                res_cmd = build_python_cmd(
+                    str(MANAGE_TRIAGE_SCRIPT),
+                    "--repo-root",
+                    str(repo_root),
+                    "--resolve",
+                    tid,
+                    "--resolution-ref",
+                    art_summary["report_path"],
+                )
+                subprocess.run(res_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
+                triage_resolved_ids.append(tid)
+
     final_result: dict[str, Any]
     if is_batch_arg:
         final_result = {
             "processed_count": len(summaries),
             "results": summaries,
+            "triage_resolved_ids": triage_resolved_ids,
         }
     else:
-        final_result = summaries[0]
+        final_result = dict(summaries[0])
+        if triage_resolved_ids:
+            final_result["triage_resolved_ids"] = triage_resolved_ids
 
     print(json.dumps(final_result, indent=2))
     return final_result
@@ -672,9 +727,68 @@ def _run_self_test() -> None:
         assert batch_res["processed_count"] == 2
         assert (tmp_root / "reviews" / "devops" / "second-article-review.md").is_file()
 
+        # Closed-loop Phase 8C triage test: scan -> pick -> review -> resolve -> verify_triage_integrity
+        from manage_triage import (  # noqa: E402
+            apply_verdicts,
+            pick_triage_item,
+            resolve_triage_item,
+            scan_articles,
+            verify_triage_integrity,
+        )
+
+        for rel_dir in ("ideas", "archive", "plan", ".agent/skills/triage_articles"):
+            (tmp_root / rel_dir).mkdir(parents=True, exist_ok=True)
+        (tmp_root / "README.md").write_text("# ThoughtsInWords\n", encoding="utf-8")
+        (tmp_root / "articles" / "README.md").write_text("# Articles\n", encoding="utf-8")
+        (tmp_root / "ideas" / "README.md").write_text("# Ideas\n", encoding="utf-8")
+        (tmp_root / "reviews" / "README.md").write_text("# Reviews\n", encoding="utf-8")
+        (tmp_root / "archive" / "README.md").write_text("# Archive\n", encoding="utf-8")
+        (tmp_root / "plan" / "06-article-lifecycle-triage-and-supersession-plan.md").write_text("# Plan 06\n", encoding="utf-8")
+        (tmp_root / ".agent" / "skills" / "triage_articles" / "SKILL.md").write_text("# Triage\n", encoding="utf-8")
+
+        scan_articles(tmp_root, today_iso="2026-12-06")
+        stub_rel = "articles/devops/needs-rewrite-stub.md"
+        (tmp_root / stub_rel).write_text("# Needs Rewrite\n\nShort paid tier stub.\n", encoding="utf-8")
+        t_scan = scan_articles(tmp_root, today_iso="2026-12-06")
+        tid = t_scan["new_detected_ids"][0]
+        apply_verdicts(
+            tmp_root,
+            [
+                {
+                    "triage_id": tid,
+                    "article_path": stub_rel,
+                    "disposition": "rewrite",
+                    "scores": {
+                        "invariant1_oss_severity": 7.0,
+                        "structural_metadata_severity": 6.0,
+                        "overlap_redundancy": 1.0,
+                        "depth_durability_gap": 7.0,
+                        "blast_radius_visibility": 4.0,
+                    },
+                    "recommended_action": "Rewrite via review_article.",
+                    "disposition_reason": "Thin stub missing Date.",
+                }
+            ],
+            today_iso="2026-12-06",
+        )
+        t_handoff = pick_triage_item(tmp_root, tid, today_iso="2026-12-06")
+        assert t_handoff["execution_args"]["triage_id"] == tid
+        handle_turns.clear()
+        triage_review_env: dict[str, Any] = {
+            "WORKSPACES": (str(tmp_root),),
+            "args": {"triage_id": tid, "dry_run": True},
+            "log": logs_seen.append,
+            "phase": phases_seen.append,
+            "agent": _mock_agent,
+            "parallel": _mock_parallel,
+        }
+        t_rev = asyncio.run(run_pipeline(triage_review_env))
+        resolve_triage_item(tmp_root, tid, t_rev["report_path"], today_iso="2026-12-06")
+        assert verify_triage_integrity(tmp_root) == []
+
         print(
             "✅ run_review_workflow.py self-test passed "
-            "(all 5 stages, Stage 3 mutation gate, batch article_paths, multi-turn handles, schemas & Check 7 report verified)."
+            "(all 5 stages, Stage 3 mutation gate, batch article_paths, multi-turn handles, schemas, Check 7 report & triage resolve verified)."
         )
 
 
