@@ -16,6 +16,9 @@ This log permanently records additions, substantive updates, simplifications, an
 
 
 
+
+### December 7, 2026
+* **Reviewed & Updated:** [Open-Source Markdown Authoring and Portable Document Publishing Workflows](tools/markdown-editors-for-scribd-upload.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements. Note: per strict single-writer partitioning, repo-level indexes (README.md, articles/README.md, articles/CHANGELOG.md, reviews/README.md, and the review report) were left untouched for Stages 4-5 ([Review Report](../reviews/tools/markdown-editors-for-scribd-upload-review.md)).
 ### December 6, 2026
 * **Reviewed & Updated:** [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/ai/open-source-agentic-design-to-code-workflows-review.md)). *(Retains active `[NEW]` badge.)*
 * **Retired:** [How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide](../archive/ai/how-to-connect-google-stitch.md) — Retired and archived under Invariant 1 (Pure Open-Source Systems Mandate); superseded by open-source-agentic-design-to-code-workflows.md (Superseded by [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md)).
