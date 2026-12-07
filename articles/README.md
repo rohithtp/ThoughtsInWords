@@ -18,7 +18,7 @@ Articles are organized by **topic** (domain folders) rather than chronologically
 articles/
 ├── README.md              # This index
 ├── CHANGELOG.md           # Chronological garden activity & revision log
-├── ai/                    # Artificial Intelligence & ML (17)
+├── ai/                    # Artificial Intelligence & ML (16)
 │   ├── Agents & Tooling
 │   └── Strategy & Impact
 ├── cloud-native/          # Cloud-native architecture & isolation (5)
@@ -62,11 +62,11 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (122 Articles)
+## Category Directory (121 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
-| [AI](#ai) | 17 | Agents & Tooling (8), Strategy & Impact (9) |
+| [AI](#ai) | 16 | Agents & Tooling (7), Strategy & Impact (9) |
 | [Cloud Native](#cloud-native) | 5 | — |
 | [Design](#design) | 10 | — |
 | [DevOps & Infrastructure](#devops--infrastructure) | 24 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (5) |
@@ -98,12 +98,11 @@ Topics that span multiple folders can be explored through these curated paths:
 
 #### Agents & Tooling
 
-- [Antigravity with Stitch: The AI-Powered Development Workflow](ai/antigravity-with-stitch.md)
-- [Generative UI for Agents](ai/generative-ui-for-agents.md)
-- [How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide](ai/how-to-connect-google-stitch.md)
+- [Generative UI for Agents](ai/generative-ui-for-agents.md) [UPDATED]
 - [Human in the Loop (HITL) AI](ai/human-in-the-loop.md)
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
-- [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md)
+- [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md) [UPDATED]
+- [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md) [NEW]
 - [Tools in AI: The Rise of MCP and the Future of Agentic Systems](ai/tools-in-ai-mcp-and-future.md)
 - [Vercel AI SDK 6 Overview](ai/vercel-ai-sdk-6.md)
 
@@ -130,7 +129,7 @@ Topics that span multiple folders can be explored through these curated paths:
 ### Design
 
 - [Augmented Reality and Applications: From Healthcare to Entertainment](design/augmented-reality-and-applications.md)
-- [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](design/calm-technology-ambient-progress-indicators.md) [NEW]
+- [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](design/calm-technology-ambient-progress-indicators.md)
 - [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](design/local-first-zero-backend-utility-design.md) [NEW]
 - [National-Scale SSO Requirements: A Checklist for a Billion Users](design/national-sso-requirements.md)
 - [Role-Based Access Control (RBAC) vs. Modular Role-Focused Applications](design/rbac-vs-modular-role-focused-applications.md)
@@ -216,7 +215,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 ### Licensing
 
-- [Comparison of The Unlicense and Creative Commons Zero (CC0) License](licensing/unlicense-vs-cc0-comparison.md) [UPDATED]
+- [Comparison of The Unlicense and Creative Commons Zero (CC0) License](licensing/unlicense-vs-cc0-comparison.md)
 - [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) [NEW]
 
 ### Philosophy
@@ -251,7 +250,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Random Acts of Kindness](philosophy/random-acts-of-kindness.md)
 - [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md)
 - [The Hero's Journey in Tech: A Framework for Understanding Product Transformation](philosophy/heros-journey-tech-quest.md)
-- [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md) [UPDATED]
+- [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md)
 
 #### Programming Philosophy
 
@@ -282,5 +281,5 @@ Topics that span multiple folders can be explored through these curated paths:
 ### Travel
 
 - [Glowmads & Wellness Retreats: The New Era of Travel](travel/glowmads-and-wellness-retreats.md)
-- [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) [UPDATED]
+- [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md)
 - [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](travel/irctc-prediction-apps-2026.md) [UPDATED]

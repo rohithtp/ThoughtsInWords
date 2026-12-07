@@ -14,9 +14,9 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | :--- | :---: | :--- |
 | **Detected (`detected`)** | 0 | Flagged by static pre-scanner, awaiting read-only semantic analysis |
 | **Triaged (`triaged`)** | 5 | Scored below critical auto-queue threshold or awaiting review |
-| **Queued (`queued`)** | 39 | Verified findings awaiting explicit human `pick` into an execution skill |
+| **Queued (`queued`)** | 37 | Verified findings awaiting explicit human `pick` into an execution skill |
 | **In Progress (`in_progress`)** | 0 | Explicitly picked and currently executing (`retire` / `review` / `update`) |
-| **Resolved (`resolved`)** | 3 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
+| **Resolved (`resolved`)** | 5 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
 | **Exempt (`exempt`)** | 3 | Valid false-positive / intentional format locked via `content_sha256` |
 | **Deferred (`deferred`)** | 0 | Intentionally parked for a later maintenance wave |
 
@@ -24,7 +24,7 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 
 | Bucket | Total | Resolved | Open | Exempt | Target Execution Skill |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| [1. Supersede (Pure-OSS Replacement)](#1-supersede-pure-oss-replacement) | 4 | 0 | 4 | 0 | `retire_article` (`mode="supersede"`) |
+| [1. Supersede (Pure-OSS Replacement)](#1-supersede-pure-oss-replacement) | 4 | 2 | 2 | 0 | `retire_article` (`mode="supersede"`) |
 | [2. Archive Outright (Retire Without Replacement)](#2-archive-outright-retire-without-replacement) | 0 | 0 | 0 | 0 | `retire_article` (`mode="archive"`) |
 | [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 3 | 0 | 3 | 0 | `update_article` + `retire_article` |
 | [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 3 | 20 | 0 | `review_article` |
@@ -40,8 +40,8 @@ Core premise depends on proprietary, SaaS, or closed-source systems; replace wit
 
 | ID | Article | Category | Words | Urgency | Status | Target Skill | Verified Evidence & Recommended Action |
 | :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| `TRIAGE-001` | [Antigravity with Stitch: The AI-Powered Development Workflow](../articles/ai/antigravity-with-stitch.md) | `ai` | 329 | `7.5` | `queued` | `retire_article` | Centered on proprietary Google Stitch and Antigravity IDE (Invariant 1 violation, mirroring archived vercel-sandbox.md); 329w same-day pair with 3 inbound links. **Next:** Supersede proprietary Google Stitch + Antigravity IDE pair with a single pure open-source agentic design-to-code architecture guide (retire_article mode='supersede'). |
-| `TRIAGE-002` | [How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide](../articles/ai/how-to-connect-google-stitch.md) | `ai` | 745 | `6.9` | `queued` | `retire_article` | Step-by-step guide strictly bound to proprietary Google Stitch, Google Cloud/AI Studio, Figma, and Antigravity IDE (Invariant 1 violation); same-day pair with TRIAGE-001. **Next:** Supersede proprietary Google Stitch + Figma + Antigravity integration tutorial alongside TRIAGE-001 into pure open-source replacement (retire_article mode='supersede'). |
+| `TRIAGE-001` | [Antigravity with Stitch: The AI-Powered Development Workflow](../archive/ai/antigravity-with-stitch.md) | `ai` | 329 | `7.5` | `resolved` | `retire_article` | Centered on proprietary Google Stitch and Antigravity IDE (Invariant 1 violation, mirroring archived vercel-sandbox.md); 329w same-day pair with 3 inbound links. **Resolved:** [antigravity-with-stitch.md](../archive/ai/antigravity-with-stitch.md) |
+| `TRIAGE-002` | [How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide](../archive/ai/how-to-connect-google-stitch.md) | `ai` | 745 | `6.9` | `resolved` | `retire_article` | Step-by-step guide strictly bound to proprietary Google Stitch, Google Cloud/AI Studio, Figma, and Antigravity IDE (Invariant 1 violation); same-day pair with TRIAGE-001. **Resolved:** [how-to-connect-google-stitch.md](../archive/ai/how-to-connect-google-stitch.md) |
 | `TRIAGE-004` | [Replacing the On-Call Engineer: A Guide to Clopus-Watcher](../articles/devops/replacing-on-call-with-clopus-watcher.md) | `devops` | 319 | `6.6` | `queued` | `retire_article` | Centered on proprietary Claude AI / Claude Code (Invariant 1 violation), missing **Date:** and ## Related Articles, 319w, and contains literal LLM chat leaks at lines 3 & 50. **Next:** Supersede Claude-bound Clopus-Watcher summary with a pure open-source autonomous Kubernetes incident-triage architecture (retire_article mode='supersede'). |
 | `TRIAGE-003` | [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](../articles/tools/google-password-manager-sync-strategy.md) | `tools` | 836 | `5.7` | `queued` | `retire_article` | Core thesis depends on proprietary Google Password Manager, Chrome Sync, and Safari/iCloud Keychain (Invariant 1 violation); also uses non-standard '## Related' heading. **Next:** Supersede proprietary Google Password Manager + Safari/Chrome workflow with a pure-OSS cross-device credential sync architecture (e.g., KeePassXC + Syncthing / Vaultwarden). |
 

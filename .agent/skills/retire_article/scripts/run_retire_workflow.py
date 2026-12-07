@@ -203,6 +203,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     archive_rel_path = f"archive/{category}/{slug}.md"
     abs_archive_path = repo_root / archive_rel_path
     dry_run = bool(wf_args.get("dry_run", False))
+    skip_verify = bool(wf_args.get("skip_verify", False))
     chain_review = bool(wf_args.get("chain_review", False))
     auditor_type = str(wf_args.get("auditor_type") or "self")
     worker_model = wf_args.get("worker_model")
@@ -441,7 +442,10 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         )
     else:
         handoff_payload: Any = handoffs[0] if len(handoffs) == 1 else handoffs
-        cmd = build_python_cmd(str(RECONCILER_SCRIPT), "--handoff", json.dumps(handoff_payload))
+        reconcile_args: list[str] = ["--handoff", json.dumps(handoff_payload)]
+        if triage_ids or skip_verify:
+            reconcile_args.append("--skip-verify")
+        cmd = build_python_cmd(str(RECONCILER_SCRIPT), *reconcile_args)
         proc = subprocess.run(
             cmd,
             cwd=str(repo_root),
@@ -470,6 +474,19 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             )
             subprocess.run(res_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
             triage_resolved_ids.append(tid)
+        if not skip_verify:
+            verify_proc = subprocess.run(
+                ["bash", "verify_links.sh"],
+                cwd=str(repo_root),
+                env=get_uv_env(),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            if verify_proc.stdout.strip():
+                log_fn(verify_proc.stdout.strip())
+            if verify_proc.stderr.strip():
+                log_fn(f"verify_links stderr: {verify_proc.stderr.strip()}")
 
     chained_review_result: dict[str, Any] | None = None
     if chain_review and mode == "supersede" and replacement_rel_path:

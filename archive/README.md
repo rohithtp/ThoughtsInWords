@@ -6,8 +6,10 @@ Articles listed here have been retired from the active digital garden under [Inv
 
 ---
 
-## Archive Index (1 Archived)
+## Archive Index (3 Archived)
 
 | Archived Article | Category | Original Date | Retired Date | Status | Superseded By |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [Antigravity with Stitch: The AI-Powered Development Workflow](ai/antigravity-with-stitch.md) | `ai` | Jul 24, 2026 | Dec 6, 2026 | `Retired (Superseded)` | [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../articles/ai/open-source-agentic-design-to-code-workflows.md) |
+| [How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide](ai/how-to-connect-google-stitch.md) | `ai` | Jul 24, 2026 | Dec 6, 2026 | `Retired (Superseded)` | [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../articles/ai/open-source-agentic-design-to-code-workflows.md) |
 | [Vercel Sandbox: An Ephemeral Compute Primitive](cloud-native/vercel-sandbox.md) | `cloud-native` | Jul 20, 2026 | Dec 3, 2026 | `Retired (Superseded)` | [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](../articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) |

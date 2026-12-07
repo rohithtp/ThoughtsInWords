@@ -38,12 +38,12 @@
       "recommended_action": "Supersede proprietary Google Stitch + Antigravity IDE pair with a single pure open-source agentic design-to-code architecture guide (retire_article mode='supersede').",
       "recommended_replacement_slug": "open-source-agentic-design-to-code-workflows",
       "target_skill": "retire_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "b976eed19ecb93b3456b95ba7dc51fd8843d6cca8472c09017a8d860ace0856f",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-06",
+      "resolved_date": "2026-12-06",
+      "resolution_ref": "archive/ai/antigravity-with-stitch.md",
       "disposition_reason": "Centered on proprietary Google Stitch and Antigravity IDE (Invariant 1 violation, mirroring archived vercel-sandbox.md); 329w same-day pair with 3 inbound links."
     },
     {
@@ -60,9 +60,7 @@
         "oss_core_violation",
         "same_day_pair"
       ],
-      "overlap_targets": [
-        "articles/ai/antigravity-with-stitch.md"
-      ],
+      "overlap_targets": [],
       "scores": {
         "invariant1_oss_severity": 9.5,
         "structural_metadata_severity": 3.5,
@@ -74,12 +72,12 @@
       "recommended_action": "Supersede proprietary Google Stitch + Figma + Antigravity integration tutorial alongside TRIAGE-001 into pure open-source replacement (retire_article mode='supersede').",
       "recommended_replacement_slug": "open-source-agentic-design-to-code-workflows",
       "target_skill": "retire_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "967e924cad5a01662d6c47b6b85313e07b38141c8fb8b3928993d8fcf7c08e0b",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-06",
+      "resolved_date": "2026-12-06",
+      "resolution_ref": "archive/ai/how-to-connect-google-stitch.md",
       "disposition_reason": "Step-by-step guide strictly bound to proprietary Google Stitch, Google Cloud/AI Studio, Figma, and Antigravity IDE (Invariant 1 violation); same-day pair with TRIAGE-001."
     },
     {

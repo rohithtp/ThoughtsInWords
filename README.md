@@ -62,30 +62,29 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 
 ## Explore the Digital Garden
 
-* **[Browse Full Article Index (122 Articles)](./articles/README.md)**
+* **[Browse Full Article Index (121 Articles)](./articles/README.md)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
 * **[Browse Retired & Archived Articles](./archive/README.md)**
 * **[Browse Idea Backlog & Curation Queue](./ideas/README.md)**
 * **[Browse Article Lifecycle Triage & Supersession Queue](./triage/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](./articles/ai/open-source-agentic-design-to-code-workflows.md) *(Dec 6, 2026)* `[NEW]`
   * [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](./articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) *(Dec 3, 2026)* `[NEW]`
   * [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](./articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) *(Dec 3, 2026)* `[NEW]`
   * [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](./articles/philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) *(Dec 2, 2026)* `[NEW]`
   * [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](./articles/design/local-first-zero-backend-utility-design.md) *(Nov 29, 2026)* `[NEW]`
-  * [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](./articles/design/calm-technology-ambient-progress-indicators.md) *(Nov 29, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [MCP: The Future of the Model Context Protocol and Its Alternatives](./articles/ai/mcp-future-and-alternatives.md) *(Updated Dec 6, 2026 — Removed retired Google Stitch workflow link in favor of Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents)* `[UPDATED]`
+  * [Generative UI for Agents](./articles/ai/generative-ui-for-agents.md) *(Updated Dec 6, 2026 — Rewired related article link from retired Antigravity with Stitch article to Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents)* `[UPDATED]`
   * [Open-Source Markdown Authoring and Portable Document Publishing Workflows](./articles/tools/markdown-editors-for-scribd-upload.md) *(Updated Dec 6, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied Invariant 1 pure-OSS remediation, evergreen decoupling from single-platform lock-in, and deterministic compilation pipeline expansion)* `[UPDATED]`
   * [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](./articles/travel/irctc-prediction-apps-2026.md) *(Updated Dec 6, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
-  * [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](./articles/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) *(Updated Dec 6, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
-  * [Wake Up Naturally Without Alarms](./articles/philosophy/wake-up-naturally.md) *(Updated Dec 5, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); expanded circadian Two-Process Model mechanics, pharmacological hygiene, quantitative light/temperature thresholds, hard-commitment boundary fallback protocol, structural constraints & exclusions, Mermaid cue loop, comparison table, checklist, 3 related articles, and 7 primary references)* `[UPDATED]`
-  * [Comparison of The Unlicense and Creative Commons Zero (CC0) License](./articles/licensing/unlicense-vs-cc0-comparison.md) *(Updated Dec 3, 2026 — Added reciprocal cross-link to the dual-asset licensing migration and rating guide (CC BY 4.0 + MIT))* `[UPDATED]`
 
 ### Browse by Topic
 
 | Category | Count | Focus Areas |
 | :--- | :---: | :--- |
-| [AI](./articles/README.md#ai) | 17 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
+| [AI](./articles/README.md#ai) | 16 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
 | [Cloud Native](./articles/README.md#cloud-native) | 5 | Air-gapped workflows, multi-tenant isolation, ephemeral sandboxes |
 | [Design](./articles/README.md#design) | 10 | UI/UX evolution, national SSO, disposable cores, utility architecture |
 | [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 24 | API specs, OAuth/OIDC/ABAC, Git/JJ, observability, Kubernetes & scaling |

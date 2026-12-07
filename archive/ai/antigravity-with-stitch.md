@@ -1,6 +1,11 @@
 # Antigravity with Stitch: The AI-Powered Development Workflow
 
 **Date:** July 24, 2026
+**Status:** Retired (Superseded)
+**Retired:** December 6, 2026
+**Superseded By:** [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../../articles/ai/open-source-agentic-design-to-code-workflows.md)
+
+> **Archived:** This article was retired on December 6, 2026 under Invariant 1 (Pure Open-Source Systems Mandate) because it focused on the proprietary Google Stitch + Antigravity IDE pair. It has been superseded by [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../../articles/ai/open-source-agentic-design-to-code-workflows.md).
 
 The intersection of generative design and autonomous coding has given rise to powerful new workflows in software development. Among the most notable in 2026 is the **Antigravity with Stitch** workflow, which leverages the Model Context Protocol (MCP) to seamlessly bridge the gap between UI/UX design and production-ready code.
 
@@ -25,6 +30,11 @@ This combination is frequently discussed as a game-changing approach to building
 
 ## Related Articles
 
-- [How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide](how-to-connect-google-stitch.md) — step-by-step setup for connecting Stitch via Figma or MCP.
-- [MCP: The Future of the Model Context Protocol and Its Alternatives](mcp-future-and-alternatives.md) — the protocol connecting Stitch design context to Antigravity agents.
-- [Generative UI for Agents](generative-ui-for-agents.md) — how AI models synthesize dynamic user interfaces on demand.
+- [How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide](how-to-connect-google-stitch.md) — archived companion step-by-step setup for connecting Stitch via Figma or MCP.
+- [MCP: The Future of the Model Context Protocol and Its Alternatives](../../articles/ai/mcp-future-and-alternatives.md) — the protocol connecting Stitch design context to Antigravity agents.
+- [Generative UI for Agents](../../articles/ai/generative-ui-for-agents.md) — how AI models synthesize dynamic user interfaces on demand.
+
+## Changelog
+
+- **Dec 6, 2026:** Retired and archived under Invariant 1 (Pure Open-Source Systems Mandate); superseded by [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../../articles/ai/open-source-agentic-design-to-code-workflows.md).
+- **Jul 24, 2026:** Initial publication.

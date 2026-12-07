@@ -1,6 +1,7 @@
 # Generative UI for Agents
 
 **Date:** February 02, 2026
+**Last Updated:** December 6, 2026
 
 ## Summary
 
@@ -47,4 +48,9 @@ Generative UI is the missing link for truly agentic workflows. By decoupling the
 - [Vercel AI SDK 6 Overview](vercel-ai-sdk-6.md) — streaming structured data and generative UI primitives in TypeScript.
 - [Tools in AI: The Rise of MCP and the Future of Agentic Systems](tools-in-ai-mcp-and-future.md) — how tool ecosystems supply the structured capabilities behind generated interfaces.
 - [Human in the Loop (HITL) AI](human-in-the-loop.md) — interactive clarification and approval patterns in agent UIs.
-- [Antigravity with Stitch: The AI-Powered Development Workflow](antigravity-with-stitch.md) — bridging AI-generated UI designs directly into code.
+- [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](open-source-agentic-design-to-code-workflows.md) — bridging open-source Penpot design tokens and MCP context directly into frontend code.
+
+## Changelog
+
+- **Dec 6, 2026:** Rewired related article link from retired Antigravity with Stitch article to [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](open-source-agentic-design-to-code-workflows.md).
+- **Feb 2, 2026:** Initial publication.

@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../articles/ai/open-source-agentic-design-to-code-workflows.md) | `ai` | [Review Report](ai/open-source-agentic-design-to-code-workflows-review.md) | `8.1` | `9.5` | `+1.4` | Dec 6, 2026 |
 | [Open-Source Markdown Authoring and Portable Document Publishing Workflows](../articles/tools/markdown-editors-for-scribd-upload.md) | `tools` | [Review Report](tools/markdown-editors-for-scribd-upload-review.md) | `1.5` | `9.4` | `+7.9` | Dec 6, 2026 |
 | [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](../articles/travel/irctc-prediction-apps-2026.md) | `travel` | [Review Report](travel/irctc-prediction-apps-2026-review.md) | `2.0` | `9.4` | `+7.4` | Dec 6, 2026 |
 | [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](../articles/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) | `travel` | [Review Report](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026-review.md) | `1.8` | `9.4` | `+7.6` | Dec 6, 2026 |

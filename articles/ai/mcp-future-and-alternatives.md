@@ -1,6 +1,7 @@
 # MCP: The Future of the Model Context Protocol and Its Alternatives
 
 **Date:** March 14, 2026
+**Last Updated:** December 6, 2026
 
 ## Summary
 
@@ -163,8 +164,7 @@ The teams that benefit most are those building tool servers *once* and deploying
 ## Related Articles
 
 - [Tools in AI: The Rise of MCP and the Future of Agentic Systems](tools-in-ai-mcp-and-future.md) — evolution from simple function calling to composable agentic protocols.
-- [Antigravity with Stitch: The AI-Powered Development Workflow](antigravity-with-stitch.md) — MCP-driven design-to-code handoff in practice.
-- [How to Connect Google Stitch to Your Workflow](how-to-connect-google-stitch.md) — configuring Stitch's MCP server inside an agentic IDE.
+- [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](open-source-agentic-design-to-code-workflows.md) — MCP-driven design-to-code handoff using Penpot and local coding agents.
 - [Generative UI for Agents](generative-ui-for-agents.md) — dynamic UI surfaces powered by agentic tool calls.
 
 ---
@@ -179,3 +179,8 @@ The teams that benefit most are those building tool servers *once* and deploying
 - [Microsoft AutoGen](https://github.com/microsoft/autogen)
 - [Microsoft Semantic Kernel](https://github.com/microsoft/semantic-kernel)
 - [Smithery MCP Registry](https://smithery.ai)
+
+## Changelog
+
+- **Dec 6, 2026:** Rewired related article links from the retired Antigravity and Google Stitch pair to [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](open-source-agentic-design-to-code-workflows.md).
+- **Mar 14, 2026:** Initial publication.

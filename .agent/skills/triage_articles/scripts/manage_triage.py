@@ -1176,6 +1176,13 @@ def resolve_triage_item(
                     entry["resolution_ref"] = rel_ref
                     entry["last_updated"] = today
 
+    if rel_ref.startswith("archive/"):
+        archived_path = item["article_path"]
+        for other in queue["items"]:
+            if other["status"] != "resolved" and archived_path in other.get("overlap_targets", []):
+                other["overlap_targets"] = [p for p in other["overlap_targets"] if p != archived_path]
+                other["last_updated"] = today
+
     queue["updated_date"] = today
     save_queue_and_render(repo_root, queue, dry_run=dry_run)
     return item

@@ -1,6 +1,11 @@
 # How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide
 
 **Date:** July 24, 2026
+**Status:** Retired (Superseded)
+**Retired:** December 6, 2026
+**Superseded By:** [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../../articles/ai/open-source-agentic-design-to-code-workflows.md)
+
+> **Archived:** This article was retired on December 6, 2026 under Invariant 1 (Pure Open-Source Systems Mandate) because it focused on the proprietary Google Stitch, Figma, and Antigravity IDE integration workflow. It has been superseded by [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../../articles/ai/open-source-agentic-design-to-code-workflows.md).
 
 Google Stitch has emerged as a powerful AI-driven UI/UX design tool, enabling developers and designers to generate responsive, high-fidelity layouts from simple text prompts. While Stitch is impressive on its own, its true power is unlocked when connected to your broader development workflow—whether that means exporting to Figma or integrating directly with an agentic IDE like Antigravity via the Model Context Protocol (MCP).
 
@@ -73,6 +78,12 @@ Connecting Google Stitch effectively bridges the gap between rapid ideation and 
 
 ## Related Articles
 
-- [Antigravity with Stitch: The AI-Powered Development Workflow](antigravity-with-stitch.md) — architectural overview of the Stitch + Antigravity pipeline.
-- [MCP: The Future of the Model Context Protocol and Its Alternatives](mcp-future-and-alternatives.md) — how MCP tool servers standardize IDE-to-design integrations.
-- [Tools in AI: The Rise of MCP and the Future of Agentic Systems](tools-in-ai-mcp-and-future.md) — broader landscape of agentic tool protocols.
+- [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../../articles/ai/open-source-agentic-design-to-code-workflows.md) — pure open-source design-to-code alternative using Penpot, W3C Design Tokens, and MCP.
+- [MCP: The Future of the Model Context Protocol and Its Alternatives](../../articles/ai/mcp-future-and-alternatives.md) — how MCP tool servers standardize IDE-to-design integrations.
+- [Tools in AI: The Rise of MCP and the Future of Agentic Systems](../../articles/ai/tools-in-ai-mcp-and-future.md) — broader landscape of agentic tool protocols.
+
+## Changelog
+
+- **Dec 6, 2026:** Retired and archived under Invariant 1 (Pure Open-Source Systems Mandate); superseded by [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../../articles/ai/open-source-agentic-design-to-code-workflows.md).
+- **Dec 6, 2026:** Rewired related article link from retired Antigravity with Stitch article to [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../../articles/ai/open-source-agentic-design-to-code-workflows.md).
+- **Jul 24, 2026:** Initial publication.
