@@ -9,7 +9,7 @@ This skill guides you through the process of cleaning up and simplifying a markd
 
 ## Primary Hybrid `run_workflow` Execution Path (Option H3)
 
-For isolated single or parallel batch simplification (`article_paths`, defaulting to `workspace: "share"` for multi-article batches) with deterministic **100% link-retention diffing**, execute [`run_content_workflow.py`](../create_article/scripts/run_content_workflow.py) via `run_workflow`:
+For isolated single or parallel batch simplification (`article_paths`, using `workspace: "inherit"` with disjoint target paths) with deterministic **100% link-retention diffing**, execute [`run_content_workflow.py`](../create_article/scripts/run_content_workflow.py) via `run_workflow`:
 
 ```python
 run_workflow(
@@ -21,6 +21,7 @@ run_workflow(
     Args={
         "mode": "simplify",
         "article_paths": ["articles/<category>/<slug>.md"],
+        "triage_id": "TRIAGE-001",  # optional: auto-resolves article_path & marks resolved on completion
     },
     Description="Run scoped hybrid article simplification with link-retention gate",
 )
@@ -68,5 +69,5 @@ When the user asks to "simplify article", "make readable", or "clean up format" 
         "changelog_summary": "Simplified structure and readability while preserving all references"
       }'
       ```
-    - [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py) syncs `[UPDATED]` exclusivity, records `* **Simplified:**` in `articles/CHANGELOG.md`, and executes `bash verify_links.sh` (Checks 1–8 == exit `0`).
-    - Confirm that ALL references/links appearing in the original text are present in the new text (use `workspace: "share"` when running batch simplification across multiple articles concurrently, merging into `--handoff '[...]'` at fan-in).
+    - [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py) syncs `[UPDATED]` exclusivity, records `* **Simplified:**` in `articles/CHANGELOG.md`, and executes `bash verify_links.sh` (Checks 1–11 == exit `0`).
+    - Confirm that ALL references/links appearing in the original text are present in the new text (parallel batches run in `workspace: "inherit"` with disjoint target files, merging into `--handoff '[...]'` at fan-in).

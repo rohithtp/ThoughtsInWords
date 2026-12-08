@@ -17,6 +17,14 @@ This log permanently records additions, substantive updates, simplifications, an
 
 
 
+
+### December 8, 2026
+* **Added:** [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](tools/open-source-cross-device-credential-sync.md) — Initial publication (conceptually supersedes archived The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge).
+* **Retired:** [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](../archive/tools/google-password-manager-sync-strategy.md) — Retired and archived (superseded by Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding) due to proprietary tooling dependencies (Invariant 1) (Superseded by [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](tools/open-source-cross-device-credential-sync.md)).
+* **Rotated (`[NEW]`):** [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) rotated out of the 5-article `Recent Additions` cap.
+* **Added:** [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md) — Initial publication (conceptually supersedes archived Replacing the On-Call Engineer: A Guide to Clopus-Watcher).
+* **Retired:** [Replacing the On-Call Engineer: A Guide to Clopus-Watcher](../archive/devops/replacing-on-call-with-clopus-watcher.md) — Retired and archived under Invariant 1 (Pure Open-Source Systems Mandate); superseded by Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails (Superseded by [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md)).
+* **Rotated (`[NEW]`):** [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](design/local-first-zero-backend-utility-design.md) rotated out of the 5-article `Recent Additions` cap.
 ### December 7, 2026
 * **Reviewed & Updated:** [Open-Source Markdown Authoring and Portable Document Publishing Workflows](tools/markdown-editors-for-scribd-upload.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements. Note: per strict single-writer partitioning, repo-level indexes (README.md, articles/README.md, articles/CHANGELOG.md, reviews/README.md, and the review report) were left untouched for Stages 4-5 ([Review Report](../reviews/tools/markdown-editors-for-scribd-upload-review.md)).
 ### December 6, 2026

@@ -1,6 +1,11 @@
 # The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge
 
 **Date:** April 12, 2026
+**Status:** Retired (Superseded)
+**Retired:** December 8, 2026
+**Superseded By:** [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](../../articles/tools/open-source-cross-device-credential-sync.md)
+
+> **Archived:** This article was retired on December 8, 2026 because its core thesis depends on proprietary Google Password Manager, Chrome Sync, and Safari/iCloud Keychain (Invariant 1 violation). It is superseded by [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](../../articles/tools/open-source-cross-device-credential-sync.md).
 
 ---
 
@@ -96,7 +101,14 @@ When working on the **same machine**, copying from the GPM portal and pasting in
 
 ---
 
-## Related
+## Related Articles
 
-- [mac-os-shells-open-source.md](mac-os-shells-open-source.md) — Mac OS Shells: A Dive into Open Source Power
-- [notepad-progression-and-alternatives.md](notepad-progression-and-alternatives.md) — Alternatives and Progression of NotePad in Windows Environment
+- [mac-os-shells-open-source.md](../../articles/tools/mac-os-shells-open-source.md) — Mac OS Shells: A Dive into Open Source Power
+- [notepad-progression-and-alternatives.md](../../articles/tools/notepad-progression-and-alternatives.md) — Alternatives and Progression of NotePad in Windows Environment
+
+---
+
+## Changelog
+
+- **Dec 8, 2026:** Retired and archived (superseded by [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](../../articles/tools/open-source-cross-device-credential-sync.md)) due to proprietary tooling dependencies (Invariant 1).
+- **Apr 12, 2026:** Initial publication.

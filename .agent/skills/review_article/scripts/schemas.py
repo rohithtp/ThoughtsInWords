@@ -17,7 +17,9 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 
@@ -30,6 +32,33 @@ def get_uv_env() -> dict[str, str]:
     env.setdefault("UV_TOOL_DIR", "/tmp/uv-tools")
     env.setdefault("UV_PYTHON_PREFERENCE", "only-system")
     return env
+
+
+def atomic_write_text(path: Path | str, content: str, encoding: str = "utf-8") -> None:
+    """Atomically write text via a same-directory temp file and os.replace()."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w",
+            encoding=encoding,
+            dir=str(target.parent),
+            prefix=f".{target.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            fh.write(content)
+            fh.flush()
+            tmp_path = fh.name
+        os.replace(tmp_path, target)
+    except Exception:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        raise
 
 
 def ensure_dependencies(packages: list[str] | tuple[str, ...] = ()) -> None:
@@ -556,257 +585,6 @@ IDEA_ITEM_SCHEMA: dict[str, Any] = {
             "type": ["string", "null"],
             "pattern": "^ideas/briefs/[a-z0-9]+(-[a-z0-9]+)*\\.md$",
         },
-    },
-}
-
-TRIAGE_CATEGORIES: tuple[str, ...] = IDEA_CATEGORIES
-
-TRIAGE_DISPOSITIONS: tuple[str, ...] = (
-    "supersede",
-    "archive",
-    "consolidate",
-    "rewrite",
-    "metadata_hygiene",
-    "exempt",
-)
-
-TRIAGE_STATUSES: tuple[str, ...] = (
-    "detected",
-    "triaged",
-    "queued",
-    "in_progress",
-    "resolved",
-    "exempt",
-    "deferred",
-)
-
-TRIAGE_TARGET_SKILLS: tuple[str, ...] = (
-    "retire_article",
-    "review_article",
-    "update_article",
-    "simplify_article",
-    "update_article + retire_article",
-)
-
-TRIAGE_SCORE_WEIGHTS: dict[str, float] = {
-    "invariant1_oss_severity": 0.30,
-    "structural_metadata_severity": 0.20,
-    "overlap_redundancy": 0.20,
-    "depth_durability_gap": 0.15,
-    "blast_radius_visibility": 0.15,
-}
-
-_TRIAGE_SCORE_PROPERTIES: dict[str, Any] = {
-    key: {"type": "number", "minimum": 0.0, "maximum": 10.0}
-    for key in TRIAGE_SCORE_WEIGHTS
-}
-
-TRIAGE_ITEM_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "required": [
-        "id",
-        "article_path",
-        "title",
-        "category",
-        "word_count",
-        "inbound_links",
-        "disposition",
-        "static_signals",
-        "overlap_targets",
-        "scores",
-        "urgency_score",
-        "recommended_action",
-        "target_skill",
-        "status",
-        "content_sha256",
-        "detected_date",
-        "last_updated",
-    ],
-    "properties": {
-        "id": {"type": "string", "pattern": "^TRIAGE-[0-9]{3,}$"},
-        "article_path": {
-            "type": "string",
-            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-        },
-        "title": {"type": "string", "minLength": 1},
-        "category": {"type": "string", "enum": list(TRIAGE_CATEGORIES)},
-        "word_count": {"type": "integer", "minimum": 0},
-        "inbound_links": {"type": "integer", "minimum": 0},
-        "disposition": {"type": "string", "enum": list(TRIAGE_DISPOSITIONS)},
-        "static_signals": {
-            "type": "array",
-            "items": {"type": "string", "minLength": 1},
-        },
-        "overlap_targets": {
-            "type": "array",
-            "items": {
-                "type": "string",
-                "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-            },
-        },
-        "scores": {
-            "type": "object",
-            "properties": _TRIAGE_SCORE_PROPERTIES,
-        },
-        "urgency_score": {"type": ["number", "null"], "minimum": 0.0, "maximum": 10.0},
-        "recommended_action": {"type": "string"},
-        "recommended_replacement_slug": {
-            "type": ["string", "null"],
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-        },
-        "target_skill": {
-            "type": ["string", "null"],
-            "enum": [*TRIAGE_TARGET_SKILLS, None],
-        },
-        "status": {"type": "string", "enum": list(TRIAGE_STATUSES)},
-        "content_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "detected_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-        "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-        "resolved_date": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-        "resolution_ref": {
-            "type": ["string", "null"],
-            "pattern": "^(articles|archive|reviews)/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-        },
-        "disposition_reason": {"type": ["string", "null"]},
-    },
-}
-
-TRIAGE_QUEUE_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "required": ["schema_version", "updated_date", "items"],
-    "properties": {
-        "schema_version": {"type": "integer", "minimum": 1},
-        "updated_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-        "corpus_snapshot": {
-            "type": "object",
-            "properties": {
-                "active_articles": {"type": "integer", "minimum": 0},
-                "reviewed_articles": {"type": "integer", "minimum": 0},
-                "archived_articles": {"type": "integer", "minimum": 0},
-                "missing_related_articles": {"type": "integer", "minimum": 0},
-            },
-        },
-        "items": {"type": "array", "items": TRIAGE_ITEM_SCHEMA},
-        "related_articles_backlog": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "required": [
-                    "article_path",
-                    "title",
-                    "category",
-                    "linked_triage_id",
-                    "status",
-                    "last_updated",
-                ],
-                "properties": {
-                    "article_path": {
-                        "type": "string",
-                        "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-                    },
-                    "title": {"type": "string", "minLength": 1},
-                    "category": {"type": "string", "enum": list(TRIAGE_CATEGORIES)},
-                    "linked_triage_id": {
-                        "type": ["string", "null"],
-                        "pattern": "^TRIAGE-[0-9]{3,}$",
-                    },
-                    "status": {"type": "string", "enum": ["pending", "resolved", "archived"]},
-                    "last_updated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-                    "resolution_ref": {
-                        "type": ["string", "null"],
-                        "pattern": "^(articles|archive|reviews)/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-                    },
-                },
-            },
-        },
-    },
-}
-
-TRIAGE_VERDICT_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "required": [
-        "triage_id",
-        "article_path",
-        "disposition",
-        "scores",
-        "recommended_action",
-        "disposition_reason",
-    ],
-    "properties": {
-        "triage_id": {"type": "string", "pattern": "^TRIAGE-[0-9]{3,}$"},
-        "article_path": {
-            "type": "string",
-            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-        },
-        "disposition": {"type": "string", "enum": list(TRIAGE_DISPOSITIONS)},
-        "scores": {
-            "type": "object",
-            "required": list(TRIAGE_SCORE_WEIGHTS.keys()),
-            "properties": _TRIAGE_SCORE_PROPERTIES,
-        },
-        "recommended_action": {"type": "string", "minLength": 5},
-        "disposition_reason": {"type": "string", "minLength": 5},
-        "recommended_replacement_slug": {
-            "type": ["string", "null"],
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-        },
-        "overlap_targets": {
-            "type": "array",
-            "items": {
-                "type": "string",
-                "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-            },
-        },
-        "is_false_positive": {"type": "boolean"},
-    },
-}
-
-TRIAGE_ANALYSIS_RESULT_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "required": ["analyst", "verdicts", "notes"],
-    "properties": {
-        "analyst": {"type": "string", "minLength": 2},
-        "verdicts": {"type": "array", "items": TRIAGE_VERDICT_SCHEMA},
-        "notes": {"type": "array", "items": {"type": "string"}},
-    },
-}
-
-TRIAGE_PICK_HANDOFF_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "required": [
-        "triage_id",
-        "article_path",
-        "disposition",
-        "target_skill",
-        "execution_args",
-        "urgency_score",
-        "static_signals",
-    ],
-    "properties": {
-        "triage_id": {"type": "string", "pattern": "^TRIAGE-[0-9]{3,}$"},
-        "article_path": {
-            "type": "string",
-            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-        },
-        "disposition": {
-            "type": "string",
-            "enum": [d for d in TRIAGE_DISPOSITIONS if d != "exempt"],
-        },
-        "target_skill": {"type": "string", "enum": list(TRIAGE_TARGET_SKILLS)},
-        "execution_args": {"type": "object"},
-        "urgency_score": {"type": "number", "minimum": 0.0, "maximum": 10.0},
-        "static_signals": {
-            "type": "array",
-            "items": {"type": "string", "minLength": 1},
-        },
-        "overlap_targets": {
-            "type": "array",
-            "items": {
-                "type": "string",
-                "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
-            },
-        },
-        "recommended_action": {"type": "string"},
     },
 }
 
@@ -2545,6 +2323,15 @@ def _run_self_test() -> None:
         raise AssertionError("Expected SchemaValidationError when queued item has disposition='exempt'")
     except SchemaValidationError:
         pass
+
+    # Verify atomic_write_text writes/overwrites cleanly without leftover temp files
+    with tempfile.TemporaryDirectory() as atomic_tmp:
+        atomic_target = Path(atomic_tmp) / "nested" / "atomic-check.txt"
+        atomic_write_text(atomic_target, "first\n")
+        assert atomic_target.read_text(encoding="utf-8") == "first\n"
+        atomic_write_text(atomic_target, "second\n")
+        assert atomic_target.read_text(encoding="utf-8") == "second\n"
+        assert [p.name for p in atomic_target.parent.iterdir()] == ["atomic-check.txt"]
 
     print(
         "✅ schemas.py self-test passed (17 schemas, Invariant 3 & Invariant 5 mutation gates, "

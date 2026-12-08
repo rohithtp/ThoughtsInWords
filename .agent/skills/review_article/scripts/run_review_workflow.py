@@ -143,7 +143,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         )
 
     dry_run = bool(wf_args.get("dry_run", False))
-    reviewer_type = str(wf_args.get("reviewer_type") or "self")
+    reviewer_type = str(wf_args.get("reviewer_type") or "research")
     reviewer_model = wf_args.get("reviewer_model")
     remediator_model = wf_args.get("remediator_model")
 
@@ -203,18 +203,6 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             if orig_date_hint
             else ""
         )
-        if mapped_tid and not dry_run and (repo_root / "triage" / "queue.json").is_file():
-            tq_data = json.loads((repo_root / "triage" / "queue.json").read_text(encoding="utf-8"))
-            t_item = next((it for it in tq_data.get("items", []) if it.get("id") == mapped_tid), None)
-            if t_item and t_item.get("status") in {"queued", "triaged"}:
-                pick_cmd = build_python_cmd(
-                    str(MANAGE_TRIAGE_SCRIPT),
-                    "--repo-root",
-                    str(repo_root),
-                    "--pick",
-                    mapped_tid,
-                )
-                subprocess.run(pick_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
 
         # ------------------------------------------------------------------
         # Stage 1: Persistent Read-Only Reviewer Definitions & Parallel Audit
@@ -446,6 +434,26 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         }
         return article_summary, handoff_payload
 
+    # Pre-mark any mapped triage items sequentially before launching parallel reviews
+    if triage_by_path and not dry_run:
+        tq_file = repo_root / "triage" / "queue.json"
+        if tq_file.is_file():
+            tq_data = json.loads(tq_file.read_text(encoding="utf-8"))
+            status_by_tid = {it["id"]: it.get("status") for it in tq_data.get("items", [])}
+            for raw_tp in target_paths:
+                norm_tp = raw_tp.strip().lstrip("./")
+                mapped_tid = triage_by_path.get(norm_tp)
+                if mapped_tid and status_by_tid.get(mapped_tid) in {"queued", "triaged"}:
+                    pick_cmd = build_python_cmd(
+                        str(MANAGE_TRIAGE_SCRIPT),
+                        "--repo-root",
+                        str(repo_root),
+                        "--pick",
+                        mapped_tid,
+                    )
+                    subprocess.run(pick_cmd, cwd=str(repo_root), env=get_uv_env(), capture_output=True, text=True, check=True)
+                    status_by_tid[mapped_tid] = "in_progress"
+
     if len(target_paths) == 1:
         article_outputs = [await _review_single_article(target_paths[0])]
     else:
@@ -460,10 +468,11 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     phase_fn("Stage 5: Single-Writer Index Reconciliation & Verification Gate")
 
     if dry_run:
+        reconcile_cwd = repo_root if (repo_root / "articles" / "CHANGELOG.md").is_file() else DEFAULT_REPO_ROOT
         cmd = build_python_cmd(str(RECONCILER_SCRIPT), "--dry-run")
         proc = subprocess.run(
             cmd,
-            cwd=str(DEFAULT_REPO_ROOT),
+            cwd=str(reconcile_cwd),
             env=get_uv_env(),
             capture_output=True,
             text=True,
@@ -661,7 +670,8 @@ def _run_self_test() -> None:
 
         def _mock_agent(prompt: str | None = None, schema: dict[str, Any] | None = None, role: str = "", **kw: Any) -> Any:
             if schema is None:
-                if kw.get("type_name") == "research":
+                assert kw.get("type_name") == "research"
+                if kw.get("model") is not None:
                     assert kw.get("model") == "flash"
                 return _MockHandle(role)
 

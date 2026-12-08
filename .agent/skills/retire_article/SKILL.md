@@ -23,6 +23,8 @@ run_workflow(
         "article_path": "articles/<category>/<legacy-slug>.md",
         "replacement_path": "articles/<category>/<new-slug>.md",  # required when mode="supersede"
         "retirement_reason": "Superseded by pure open-source replacement (Invariant 1).",
+        "triage_id": "TRIAGE-001",  # optional: marks triage item resolved after Checks 1-11
+        "auditor_type": "research",  # default read-only sandbox (or "self")
         "chain_review": False,  # optional: chain run_review_workflow.py on replacement_path
     },
     Description="Run 4-stage governed article retirement and archival workflow",
@@ -40,7 +42,7 @@ run_workflow(
    * Enforces Invariant 5 metadata on the archived file: preserves immutable `**Date:**`, adds `**Status:** Retired (Superseded)` or `**Status:** Retired (Archived)`, `**Retired:** Month Day, Year`, optional `**Superseded By:**`, archival blockquote (`> **Archived:** ...`), rebased internal links from `archive/<category>/`, and a bottom `## Changelog` entry.
    * Python executes `verify_retirement_mutation()` immediately before Stage 4.
 4. **Stage 4 — Single-Writer Index Reconciliation & Verification Gate (`INDEX_HANDOFF_SCHEMA`):**
-   * Emits validated `"Added"` (if newly created in Stage 2) and `"Retired"` (with `reciprocal_articles_touched`) handoffs to [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py), removing the retired entry from `articles/README.md`/`README.md`, rewiring Reading Trails, updating `archive/README.md`, rewriting historical `articles/CHANGELOG.md` links, logging `* **Retired:**`, and confirming `bash verify_links.sh` (Checks 1–9 == exit `0`).
+   * Emits validated `"Added"` (if newly created in Stage 2) and `"Retired"` (with `reciprocal_articles_touched`) handoffs to [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py), removing the retired entry from `articles/README.md`/`README.md`, rewiring Reading Trails, updating `archive/README.md`, rewriting historical `articles/CHANGELOG.md` links, logging `* **Retired:**`, and confirming `bash verify_links.sh` (Checks 1–11 == exit `0`).
    * If `chain_review=True` and `mode="supersede"`, chains directly into [`run_review_workflow.py`](../review_article/scripts/run_review_workflow.py) for `replacement_path`.
 
 ## Validation Self-Test

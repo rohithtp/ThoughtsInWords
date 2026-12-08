@@ -1,5 +1,12 @@
 # Replacing the On-Call Engineer: A Guide to Clopus-Watcher
 
+**Date:** January 12, 2026
+**Status:** Retired (Superseded)
+**Retired:** December 8, 2026
+**Superseded By:** [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](../../articles/devops/open-source-autonomous-kubernetes-remediation.md)
+
+> **Archived:** This article was retired on December 8, 2026 under Invariant 1 (Pure Open-Source Systems Mandate) because it centered on proprietary Claude AI / Claude Code and suffered from structural defects (missing metadata, missing related links, and unedited LLM chat artifacts). It has been superseded by [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](../../articles/devops/open-source-autonomous-kubernetes-remediation.md).
+
 Here is a reorganized and streamlined overview of **Clopus-Watcher**, based on Denislav Gavrilov’s 2025 article.
 
 ---
@@ -51,3 +58,8 @@ This project is part of Gavrilov’s broader **Clopus series** (01 and 02), whic
 
 ### Reference 
 -[clopus-watcher-an-autonomous-monitoring](https://denislavgavrilov.com/p/clopus-watcher-an-autonomous-monitoring)
+
+## Changelog
+
+- **Dec 8, 2026:** Retired and archived under Invariant 1 (Pure Open-Source Systems Mandate); superseded by [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](../../articles/devops/open-source-autonomous-kubernetes-remediation.md).
+- **Jan 12, 2026:** Initial publication.

@@ -239,6 +239,7 @@ def _build_scoped_prompt(
     today_long: str,
     today_short: str,
     baseline: dict[str, Any],
+    is_batch: bool = False,
 ) -> str:
     rel_path = item["article_path"]
     category = rel_path.split("/", 2)[1]
@@ -246,9 +247,17 @@ def _build_scoped_prompt(
     source_url = item.get("source_url") or wf_args.get("source_url") or ""
     title_hint = item.get("title") or wf_args.get("title") or ""
 
+    batch_guard = (
+        "- BATCH ISOLATION: Do NOT edit sibling articles or shared files during parallel batch runs; "
+        "restrict mutations strictly to your assigned target article.\n"
+        if is_batch
+        else ""
+    )
+
     shared_guard = (
         "STRICT WRITE SCOPE (Option A4 + H3 Single-Writer Partitioning):\n"
         f"- Target article: `{rel_path}` (category: `{category}`).\n"
+        f"{batch_guard}"
         "- NEVER edit `README.md`, `articles/README.md`, `reviews/README.md`, `articles/CHANGELOG.md`, "
         "`ideas/backlog.json`, or `ideas/README.md`. "
         "`reconcile_indexes.py` and `manage_ideas.py` handle all singleton index/backlog mutations in Stage 4.\n"
@@ -342,10 +351,14 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     action = MODE_TO_ACTION[mode]
 
     items = _normalize_items(wf_args, repo_root=repo_root, mode=mode)
-    default_workspace = "share" if len(items) > 1 else "inherit"
-    workspace = str(wf_args.get("workspace") or default_workspace)
-    if workspace not in {"inherit", "share", "branch"}:
-        raise ValueError(f"Invalid workspace mode {workspace!r}; expected 'inherit', 'share', or 'branch'.")
+    workspace = str(wf_args.get("workspace") or "inherit")
+    if workspace in {"share", "branch"}:
+        raise ValueError(
+            "workspace='share'/'branch' is not supported in run_content_workflow.py because Stage 3 "
+            "verifies files directly in repo_root; use workspace='inherit' with disjoint article_paths."
+        )
+    if workspace != "inherit":
+        raise ValueError(f"Invalid workspace mode {workspace!r}; expected 'inherit'.")
 
     model = wf_args.get("model")
     chain_review = bool(wf_args.get("chain_review", False))
@@ -425,6 +438,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             today_long=today_long,
             today_short=today_short,
             baseline=baselines[rel_path],
+            is_batch=(len(items) > 1),
         )
         kwargs: dict[str, Any] = {
             "schema": CONTENT_MUTATION_RESULT_SCHEMA,
@@ -506,10 +520,11 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     phase_fn("Stage 4: Single-Writer Index Reconciliation & Optional Review Chain")
 
     if dry_run:
+        reconcile_cwd = repo_root if (repo_root / "articles" / "CHANGELOG.md").is_file() else DEFAULT_REPO_ROOT
         cmd = build_python_cmd(str(RECONCILER_SCRIPT), "--dry-run")
         proc = subprocess.run(
             cmd,
-            cwd=str(DEFAULT_REPO_ROOT),
+            cwd=str(reconcile_cwd),
             env=get_uv_env(),
             capture_output=True,
             text=True,
@@ -615,8 +630,10 @@ def _run_self_test() -> None:
         def _make_mock_env(wf_args: dict[str, Any], drop_link: bool = False) -> tuple[dict[str, Any], list[str]]:
             phases_seen: list[str] = []
 
-            async def _mock_agent(prompt: str, schema: dict[str, Any] | None = None, role: str = "", **_kw: Any) -> dict[str, Any]:
+            async def _mock_agent(prompt: str, schema: dict[str, Any] | None = None, role: str = "", **kw: Any) -> dict[str, Any]:
                 assert schema == CONTENT_MUTATION_RESULT_SCHEMA
+                if len(wf_args.get("article_paths") or []) > 1:
+                    assert kw.get("workspace") == "inherit"
                 mode = wf_args["mode"]
                 m_path = re.search(r"Target article:\s*`([^`]+)`", prompt)
                 assert m_path, f"Missing target path in prompt: {prompt}"
@@ -729,6 +746,16 @@ def _run_self_test() -> None:
         )
         res_batch = asyncio.run(run_pipeline(batch_env))
         assert res_batch["processed_count"] == 2
+
+        # Negative test: explicit workspace='share' must fail fast
+        share_env, _ = _make_mock_env(
+            {"mode": "simplify", "article_path": new_rel, "workspace": "share", "dry_run": True}
+        )
+        try:
+            asyncio.run(run_pipeline(share_env))
+            raise AssertionError("Expected ValueError when workspace='share' is passed")
+        except ValueError:
+            pass
 
         # Negative test: dropped link during simplify must fail Stage 3 gate
         drop_env, _ = _make_mock_env(

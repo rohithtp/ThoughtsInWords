@@ -6,7 +6,7 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 
 ---
 
-## Queue Summary (Synced `2026-12-06` | 50 Findings + 69 `## Related Articles` Backfill Targets)
+## Queue Summary (Synced `2026-12-08` | 50 Findings + 69 `## Related Articles` Backfill Targets)
 
 ### Status Breakdown
 
@@ -14,9 +14,9 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | :--- | :---: | :--- |
 | **Detected (`detected`)** | 0 | Flagged by static pre-scanner, awaiting read-only semantic analysis |
 | **Triaged (`triaged`)** | 5 | Scored below critical auto-queue threshold or awaiting review |
-| **Queued (`queued`)** | 37 | Verified findings awaiting explicit human `pick` into an execution skill |
+| **Queued (`queued`)** | 35 | Verified findings awaiting explicit human `pick` into an execution skill |
 | **In Progress (`in_progress`)** | 0 | Explicitly picked and currently executing (`retire` / `review` / `update`) |
-| **Resolved (`resolved`)** | 5 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
+| **Resolved (`resolved`)** | 7 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
 | **Exempt (`exempt`)** | 3 | Valid false-positive / intentional format locked via `content_sha256` |
 | **Deferred (`deferred`)** | 0 | Intentionally parked for a later maintenance wave |
 
@@ -24,13 +24,13 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 
 | Bucket | Total | Resolved | Open | Exempt | Target Execution Skill |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| [1. Supersede (Pure-OSS Replacement)](#1-supersede-pure-oss-replacement) | 4 | 2 | 2 | 0 | `retire_article` (`mode="supersede"`) |
+| [1. Supersede (Pure-OSS Replacement)](#1-supersede-pure-oss-replacement) | 4 | 4 | 0 | 0 | `retire_article` (`mode="supersede"`) |
 | [2. Archive Outright (Retire Without Replacement)](#2-archive-outright-retire-without-replacement) | 0 | 0 | 0 | 0 | `retire_article` (`mode="archive"`) |
 | [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 3 | 0 | 3 | 0 | `update_article` + `retire_article` |
 | [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 3 | 20 | 0 | `review_article` |
 | [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 0 | 17 | 0 | `update_article` / `simplify_article` |
 | [Exemption Registry](#exemption-registry) | 3 | 0 | 0 | 3 | — |
-| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-3--69-complete) | 69 | 3 | 66 | 0 | `update_article` |
+| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-5--69-complete) | 69 | 5 | 64 | 0 | `update_article` |
 
 ---
 
@@ -42,8 +42,8 @@ Core premise depends on proprietary, SaaS, or closed-source systems; replace wit
 | :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | `TRIAGE-001` | [Antigravity with Stitch: The AI-Powered Development Workflow](../archive/ai/antigravity-with-stitch.md) | `ai` | 329 | `7.5` | `resolved` | `retire_article` | Centered on proprietary Google Stitch and Antigravity IDE (Invariant 1 violation, mirroring archived vercel-sandbox.md); 329w same-day pair with 3 inbound links. **Resolved:** [antigravity-with-stitch.md](../archive/ai/antigravity-with-stitch.md) |
 | `TRIAGE-002` | [How to Connect Google Stitch to Your Workflow: A Step-by-Step Guide](../archive/ai/how-to-connect-google-stitch.md) | `ai` | 745 | `6.9` | `resolved` | `retire_article` | Step-by-step guide strictly bound to proprietary Google Stitch, Google Cloud/AI Studio, Figma, and Antigravity IDE (Invariant 1 violation); same-day pair with TRIAGE-001. **Resolved:** [how-to-connect-google-stitch.md](../archive/ai/how-to-connect-google-stitch.md) |
-| `TRIAGE-004` | [Replacing the On-Call Engineer: A Guide to Clopus-Watcher](../articles/devops/replacing-on-call-with-clopus-watcher.md) | `devops` | 319 | `6.6` | `queued` | `retire_article` | Centered on proprietary Claude AI / Claude Code (Invariant 1 violation), missing **Date:** and ## Related Articles, 319w, and contains literal LLM chat leaks at lines 3 & 50. **Next:** Supersede Claude-bound Clopus-Watcher summary with a pure open-source autonomous Kubernetes incident-triage architecture (retire_article mode='supersede'). |
-| `TRIAGE-003` | [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](../articles/tools/google-password-manager-sync-strategy.md) | `tools` | 836 | `5.7` | `queued` | `retire_article` | Core thesis depends on proprietary Google Password Manager, Chrome Sync, and Safari/iCloud Keychain (Invariant 1 violation); also uses non-standard '## Related' heading. **Next:** Supersede proprietary Google Password Manager + Safari/Chrome workflow with a pure-OSS cross-device credential sync architecture (e.g., KeePassXC + Syncthing / Vaultwarden). |
+| `TRIAGE-004` | [Replacing the On-Call Engineer: A Guide to Clopus-Watcher](../archive/devops/replacing-on-call-with-clopus-watcher.md) | `devops` | 319 | `6.6` | `resolved` | `retire_article` | Centered on proprietary Claude AI / Claude Code (Invariant 1 violation), missing **Date:** and ## Related Articles, 319w, and contains literal LLM chat leaks at lines 3 & 50. **Resolved:** [replacing-on-call-with-clopus-watcher.md](../archive/devops/replacing-on-call-with-clopus-watcher.md) |
+| `TRIAGE-003` | [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](../archive/tools/google-password-manager-sync-strategy.md) | `tools` | 836 | `5.7` | `resolved` | `retire_article` | Core thesis depends on proprietary Google Password Manager, Chrome Sync, and Safari/iCloud Keychain (Invariant 1 violation); also uses non-standard '## Related' heading. **Resolved:** [google-password-manager-sync-strategy.md](../archive/tools/google-password-manager-sync-strategy.md) |
 
 ---
 
@@ -137,12 +137,12 @@ Articles verified as intentional prose or valid lock-in critiques are locked by 
 
 ---
 
-## Batch `## Related Articles` Backfill Tracker (3 / 69 Complete)
+## Batch `## Related Articles` Backfill Tracker (5 / 69 Complete)
 
-All **69** active articles tracked for `## Related Articles` backfill are listed below (`66` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
+All **69** active articles tracked for `## Related Articles` backfill are listed below (`64` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
 
 <details>
-<summary>View all 69 articles tracked for ## Related Articles (3 / 69 complete)</summary>
+<summary>View all 69 articles tracked for ## Related Articles (5 / 69 complete)</summary>
 
 | # | Article | Category | Primary Triage ID | Status |
 | :-: | :--- | :--- | :--- | :--- |
@@ -170,7 +170,7 @@ All **69** active articles tracked for `## Related Articles` backfill are listed
 | 22 | [JJ Usage and Git Comparison](../articles/devops/jj-usage-and-git-comparison.md) | `devops` | `TRIAGE-024` | `pending` |
 | 23 | [Monorepo vs Polyrepo: Heterogeneous Projects and the Single Developer Journey](../articles/devops/monorepo-polyrepo-single-developer.md) | `devops` | — | `pending` |
 | 24 | [OpenFeature API Specification: A Vendor-Agnostic Standard for Feature Flags](../articles/devops/openfeature-api-spec.md) | `devops` | `TRIAGE-039` | `pending` |
-| 25 | [Replacing the On-Call Engineer: A Guide to Clopus-Watcher](../articles/devops/replacing-on-call-with-clopus-watcher.md) | `devops` | `TRIAGE-004` | `pending` |
+| 25 | [Replacing the On-Call Engineer: A Guide to Clopus-Watcher](../archive/devops/replacing-on-call-with-clopus-watcher.md) | `devops` | `TRIAGE-004` | `archived` |
 | 26 | [Scaling From 0 to a Million Users: A Comprehensive Guide](../articles/devops/scaling-from-0-to-million.md) | `devops` | `TRIAGE-030` | `pending` |
 | 27 | [Telemetry: Capturing the Usage](../articles/devops/telemetry-capturing-the-usage.md) | `devops` | — | `pending` |
 | 28 | [Understanding Third‑, Second‑, and First‑Party Providers: A Single‑Page Summary](../articles/devops/third-party-providers.md) | `devops` | `TRIAGE-031` | `pending` |
@@ -205,7 +205,7 @@ All **69** active articles tracked for `## Related Articles` backfill are listed
 | 57 | [Implementing Self-Healing Test Scripts with Mocha and Chai](../articles/testing/self-healing-test-scripts-mocha-chai.md) | `testing` | `TRIAGE-027` | `pending` |
 | 58 | [Burp Proxy Alternatives: Open Source and Free Libraries](../articles/tools/burp-proxy-alternatives.md) | `tools` | `TRIAGE-012` | `pending` |
 | 59 | [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](../articles/tools/decoupling-modern-code-editor.md) | `tools` | `TRIAGE-049` | `pending` |
-| 60 | [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](../articles/tools/google-password-manager-sync-strategy.md) | `tools` | `TRIAGE-003` | `pending` |
+| 60 | [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](../archive/tools/google-password-manager-sync-strategy.md) | `tools` | `TRIAGE-003` | `archived` |
 | 61 | [Mac OS Shells: A Dive into Open Source Power](../articles/tools/mac-os-shells-open-source.md) | `tools` | — | `pending` |
 | 62 | [Open-Source Markdown Authoring and Portable Document Publishing Workflows](../articles/tools/markdown-editors-for-scribd-upload.md) | `tools` | `TRIAGE-005` | `resolved` |
 | 63 | [Why Neovim is the Future of Text Editing](../articles/tools/neovim-guide.md) | `tools` | `TRIAGE-026` | `pending` |

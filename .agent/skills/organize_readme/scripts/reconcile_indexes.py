@@ -31,7 +31,7 @@ SCHEMAS_DIR = Path(__file__).resolve().parents[2] / "review_article" / "scripts"
 if str(SCHEMAS_DIR) not in sys.path:
     sys.path.insert(0, str(SCHEMAS_DIR))
 
-from schemas import INDEX_HANDOFF_SCHEMA, get_uv_env, validate_against_schema  # noqa: E402
+from schemas import INDEX_HANDOFF_SCHEMA, atomic_write_text, get_uv_env, validate_against_schema  # noqa: E402
 
 CATEGORY_CONFIG: dict[str, dict[str, Any]] = {
     "ai": {
@@ -1118,8 +1118,7 @@ def write_if_changed(path: Path, new_text: str, dry_run: bool) -> bool:
     if dry_run:
         print(f"[dry-run] Would update {path.relative_to(REPO_ROOT).as_posix()}")
     else:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(new_text, encoding="utf-8")
+        atomic_write_text(path, new_text)
         print(f"✅ Updated {path.relative_to(REPO_ROOT).as_posix()}")
     return True
 

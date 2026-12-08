@@ -22,6 +22,7 @@ run_workflow(
         "mode": "update",
         "article_path": "articles/<category>/<slug>.md",
         "instructions": "Expand failure modes and refresh reciprocal links.",
+        "triage_id": "TRIAGE-001",  # optional: auto-resolves article_path & marks resolved on completion
     },
     Description="Run scoped hybrid article update workflow",
 )
@@ -58,7 +59,7 @@ When the user asks to "update article", "expand", "revise", or "add a section to
        "reciprocal_articles_touched": []
      }'
      ```
-   * [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py) enforces `[NEW]` vs. `[UPDATED]` exclusivity, updates `Recently Updated (Max 5)` across both READMEs, appends `* **Updated:**` in `articles/CHANGELOG.md`, and runs `bash verify_links.sh` (Checks 1–8 == exit `0`).
+   * [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py) enforces `[NEW]` vs. `[UPDATED]` exclusivity, updates `Recently Updated (Max 5)` across both READMEs, appends `* **Updated:**` in `articles/CHANGELOG.md`, and runs `bash verify_links.sh` (Checks 1–11 == exit `0`).
 
 5. **Optional Quality Audit**:
    * *(Optional)* Run [`review_article/SKILL.md`](../review_article/SKILL.md) (`run_review_workflow.py`) to perform a schema-validated Reader Mode, Subject Matter Expert, and Technical Architect review and link a `0–10` Before/After report under `reviews/<category>/<slug>-review.md`.

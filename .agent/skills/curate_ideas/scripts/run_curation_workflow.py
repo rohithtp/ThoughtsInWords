@@ -65,6 +65,7 @@ from schemas import (  # noqa: E402
     IDEA_PILLARS,
     IDEA_SCOUT_RESULT_SCHEMA,
     IDEA_SCORE_WEIGHTS,
+    SchemaValidationError,
     compute_idea_score,
     ensure_dependencies,
     validate_against_schema,
@@ -191,6 +192,46 @@ def collect_internal_repo_signals(repo_root: Path) -> dict[str, Any]:
     }
 
 
+def _select_relevant_article_paths(
+    signals: dict[str, Any],
+    preferred_categories: set[str] | None = None,
+    limit: int = 80,
+) -> list[str]:
+    """Select relevant article paths prioritizing preferred categories, then round-robin across all categories."""
+    all_paths: list[str] = list(signals.get("existing_article_paths") or [])
+    if len(all_paths) <= limit:
+        return all_paths
+
+    by_cat: dict[str, list[str]] = {}
+    for p in all_paths:
+        parts = p.split("/")
+        cat = parts[1] if len(parts) > 2 else ""
+        by_cat.setdefault(cat, []).append(p)
+
+    selected: list[str] = []
+    seen: set[str] = set()
+    for cat in sorted(preferred_categories or ()):
+        for p in by_cat.get(cat, []):
+            if p not in seen:
+                selected.append(p)
+                seen.add(p)
+                if len(selected) >= limit:
+                    return selected
+
+    cat_queues = [list(by_cat[c]) for c in sorted(by_cat)]
+    while len(selected) < limit and any(cat_queues):
+        for q in cat_queues:
+            if not q:
+                continue
+            p = q.pop(0)
+            if p not in seen:
+                selected.append(p)
+                seen.add(p)
+                if len(selected) >= limit:
+                    break
+    return selected
+
+
 def _build_scout_prompts(signals: dict[str, Any], limit_per_scout: int) -> list[tuple[str, str]]:
     read_only_guard = (
         "CRITICAL READ-ONLY CONSTRAINT: You are an internal-only read-only scouting agent.\n"
@@ -210,9 +251,9 @@ def _build_scout_prompts(signals: dict[str, Any], limit_per_scout: int) -> list[
         f"thin categories ({json.dumps(signals['thin_categories'])}) or bridge Cross-Cutting Reading Trails.\n"
         f"Category counts: {json.dumps(signals['category_counts'])}\n"
         f"Reading Trails: {json.dumps(signals['reading_trails'])}\n"
-        f"Existing article slugs to avoid: {json.dumps(signals['existing_article_slugs'][:80])}\n"
+        f"Existing article slugs to avoid: {json.dumps(signals['existing_article_slugs'])}\n"
         f"Existing backlog slugs to avoid: {json.dumps(signals['existing_idea_slugs'])}\n"
-        f"Sample valid related_articles paths: {json.dumps(signals['existing_article_paths'][:40])}\n"
+        f"Sample valid related_articles paths: {json.dumps(_select_relevant_article_paths(signals, set(signals['thin_categories'].keys())))}\n"
     )
 
     audit_prompt = (
@@ -221,9 +262,9 @@ def _build_scout_prompts(signals: dict[str, Any], limit_per_scout: int) -> list[
         f"`reviews/` Deferred follow-ups and `archive/` pure-OSS replacement/companion opportunities.\n"
         f"Deferred review items: {json.dumps(signals['deferred_review_items'])}\n"
         f"Archived entries: {json.dumps(signals['archived_entries'])}\n"
-        f"Existing article slugs to avoid: {json.dumps(signals['existing_article_slugs'][:80])}\n"
+        f"Existing article slugs to avoid: {json.dumps(signals['existing_article_slugs'])}\n"
         f"Existing backlog slugs to avoid: {json.dumps(signals['existing_idea_slugs'])}\n"
-        f"Sample valid related_articles paths: {json.dumps(signals['existing_article_paths'][:40])}\n"
+        f"Sample valid related_articles paths: {json.dumps(_select_relevant_article_paths(signals, set(signals['thin_categories'].keys())))}\n"
     )
 
     return [
@@ -240,7 +281,8 @@ def _build_enrich_prompt(item: dict[str, Any], signals: dict[str, Any]) -> str:
         "`.agent/skills/curate_ideas/references/curation-rubric.md`.\n"
         "Evaluate and enrich the following idea record:\n"
         f"{json.dumps(item, indent=2)}\n\n"
-        f"Valid existing article paths for `related_articles`: {json.dumps(signals['existing_article_paths'][:60])}\n\n"
+        f"Valid existing article paths for `related_articles`: "
+        f"{json.dumps(_select_relevant_article_paths(signals, {str(item.get('proposed_category', ''))}))}\n\n"
         "Requirements:\n"
         "- Sharpen `thesis`, `angle`, and concrete `outline_points` (2+ items).\n"
         "- Verify Invariant 1 pure-OSS compliance (`verified`, `not_applicable`, or `blocked_proprietary`).\n"
@@ -608,9 +650,49 @@ def _run_self_test() -> None:
         assert statuses == {"IDEA-001": "ready", "IDEA-002": "rejected"}
         assert verify_backlog_integrity(root) == []
 
+        # 4. Regression check: mismatched idea_id in enrich must raise SchemaValidationError
+        async def _mock_mismatch_enrich_agent(
+            _prompt: str, schema: dict[str, Any] | None = None, **_kw: Any
+        ) -> dict[str, Any]:
+            assert schema == IDEA_ENRICH_RESULT_SCHEMA
+            return {
+                "idea_id": "IDEA-999",
+                "thesis": "Mismatched idea_id regression check for SchemaValidationError import.",
+                "angle": "Verifies SchemaValidationError is imported and raised cleanly.",
+                "outline_points": ["Point 1", "Point 2"],
+                "related_articles": ["articles/testing/existing-test-guide.md"],
+                "requires_oss_mandate": True,
+                "oss_compliance_status": "verified",
+                "garden_pillars": ["gaps-and-craft"],
+                "scores": {k: 8.0 for k in IDEA_SCORE_WEIGHTS},
+                "effort": "standard-essay",
+            }
+
+        try:
+            asyncio.run(
+                run_pipeline(
+                    {
+                        "WORKSPACES": (str(root),),
+                        "args": {
+                            "mode": "enrich",
+                            "idea_ids": ["IDEA-001"],
+                            "dry_run": True,
+                            "today": "2026-12-05",
+                        },
+                        "log": lambda _m: None,
+                        "phase": lambda _p: None,
+                        "agent": _mock_mismatch_enrich_agent,
+                        "parallel": _mock_parallel,
+                    }
+                )
+            )
+            raise AssertionError("Expected SchemaValidationError on mismatched idea_id")
+        except SchemaValidationError:
+            pass
+
     print(
         "✅ run_curation_workflow.py self-test passed "
-        "(internal-only parallel scout, dedup filtering, enrich scoring, Invariant 1 rejection & Phase 7D guard verified)."
+        "(internal-only parallel scout, dedup filtering, enrich scoring, Invariant 1 rejection, SchemaValidationError regression & Phase 7D guard verified)."
     )
 
 

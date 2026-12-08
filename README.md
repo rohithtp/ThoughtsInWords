@@ -69,11 +69,11 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 * **[Browse Idea Backlog & Curation Queue](./ideas/README.md)**
 * **[Browse Article Lifecycle Triage & Supersession Queue](./triage/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](./articles/tools/open-source-cross-device-credential-sync.md) *(Dec 8, 2026)* `[NEW]`
+  * [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](./articles/devops/open-source-autonomous-kubernetes-remediation.md) *(Dec 8, 2026)* `[NEW]`
   * [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](./articles/ai/open-source-agentic-design-to-code-workflows.md) *(Dec 6, 2026)* `[NEW]`
   * [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](./articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) *(Dec 3, 2026)* `[NEW]`
   * [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](./articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) *(Dec 3, 2026)* `[NEW]`
-  * [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](./articles/philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) *(Dec 2, 2026)* `[NEW]`
-  * [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](./articles/design/local-first-zero-backend-utility-design.md) *(Nov 29, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
   * [Open-Source Markdown Authoring and Portable Document Publishing Workflows](./articles/tools/markdown-editors-for-scribd-upload.md) *(Updated Dec 7, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements. Note: per strict single-writer partitioning, repo-level indexes (README.md, articles/README.md, articles/CHANGELOG.md, reviews/README.md, and the review report) were left untouched for Stages 4-5)* `[UPDATED]`
   * [MCP: The Future of the Model Context Protocol and Its Alternatives](./articles/ai/mcp-future-and-alternatives.md) *(Updated Dec 6, 2026 — Removed retired Google Stitch workflow link in favor of Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents)* `[UPDATED]`

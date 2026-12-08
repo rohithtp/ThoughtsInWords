@@ -46,6 +46,7 @@ from schemas import (  # noqa: E402
     TRIAGE_QUEUE_SCHEMA,
     TRIAGE_STATUSES,
     TRIAGE_VERDICT_SCHEMA,
+    atomic_write_text,
     compute_triage_score,
     extract_markdown_links,
     validate_against_schema,
@@ -803,9 +804,8 @@ def save_queue_and_render(
         return rendered
 
     queue_path, readme_path = _queue_paths(repo_root)
-    queue_path.parent.mkdir(parents=True, exist_ok=True)
-    queue_path.write_text(json.dumps(queue, indent=2) + "\n", encoding="utf-8")
-    readme_path.write_text(rendered, encoding="utf-8")
+    atomic_write_text(queue_path, json.dumps(queue, indent=2) + "\n")
+    atomic_write_text(readme_path, rendered)
     return rendered
 
 

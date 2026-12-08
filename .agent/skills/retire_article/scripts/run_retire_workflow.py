@@ -137,7 +137,7 @@ def _discover_inbound_references(repo_root: Path, article_rel_path: str) -> dict
     if readme_path.is_file():
         in_trails = False
         for ln in readme_path.read_text(encoding="utf-8").splitlines():
-            if ln.strip().startswith("## Reading Trails"):
+            if ln.strip().startswith("## ") and "Reading Trails" in ln:
                 in_trails = True
                 continue
             if in_trails and ln.strip().startswith("## "):
@@ -205,7 +205,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     dry_run = bool(wf_args.get("dry_run", False))
     skip_verify = bool(wf_args.get("skip_verify", False))
     chain_review = bool(wf_args.get("chain_review", False))
-    auditor_type = str(wf_args.get("auditor_type") or "self")
+    auditor_type = str(wf_args.get("auditor_type") or "research")
     worker_model = wf_args.get("worker_model")
     raw_triage_ids = wf_args.get("triage_ids")
     triage_ids: list[str] = (
@@ -431,10 +431,11 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     phase_fn(f"Stage 4: Single-Writer Index Reconciliation & Verification ({slug})")
 
     if dry_run:
+        reconcile_cwd = repo_root if (repo_root / "articles" / "CHANGELOG.md").is_file() else DEFAULT_REPO_ROOT
         cmd = build_python_cmd(str(RECONCILER_SCRIPT), "--dry-run")
         proc = subprocess.run(
             cmd,
-            cwd=str(DEFAULT_REPO_ROOT),
+            cwd=str(reconcile_cwd),
             env=get_uv_env(),
             capture_output=True,
             text=True,
@@ -540,17 +541,21 @@ def _run_self_test() -> None:
             encoding="utf-8",
         )
         readme_path.write_text(
-            "# Articles\n\n## Reading Trails\n\n"
+            "# Articles\n\n## Cross-Cutting Reading Trails\n\n"
             "- Trail: [Legacy Vendor Sandbox](cloud-native/legacy-sandbox.md) → [Sibling Identity](cloud-native/sibling-identity.md)\n",
             encoding="utf-8",
         )
 
+        pre_discovered = _discover_inbound_references(tmp_root, "articles/cloud-native/legacy-sandbox.md")
+        assert len(pre_discovered["reading_trail_lines"]) == 1
+
         phases_seen: list[str] = []
         logs_seen: list[str] = []
 
-        def _mock_agent(prompt: str, schema: dict[str, Any], role: str = "", **_kw: Any) -> Any:
+        def _mock_agent(prompt: str, schema: dict[str, Any], role: str = "", **kw: Any) -> Any:
             async def _exec() -> dict[str, Any]:
                 if schema == RETIREMENT_AUDIT_SCHEMA:
+                    assert kw.get("type_name") == "research"
                     return {
                         "article_path": "articles/cloud-native/legacy-sandbox.md",
                         "title": "Legacy Vendor Sandbox",

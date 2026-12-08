@@ -130,7 +130,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Augmented Reality and Applications: From Healthcare to Entertainment](design/augmented-reality-and-applications.md)
 - [Calm Technology and Ambient Progress Indicators: Designing Glanceable Time Perception](design/calm-technology-ambient-progress-indicators.md)
-- [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](design/local-first-zero-backend-utility-design.md) [NEW]
+- [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](design/local-first-zero-backend-utility-design.md)
 - [National-Scale SSO Requirements: A Checklist for a Billion Users](design/national-sso-requirements.md)
 - [Role-Based Access Control (RBAC) vs. Modular Role-Focused Applications](design/rbac-vs-modular-role-focused-applications.md)
 - [The Architecture of the "Disposable" Core: Designing for Graceful Obsolescence](design/architecture-of-disposable-core.md)
@@ -169,7 +169,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 #### Observability & Operations
 
-- [Replacing the On-Call Engineer with Clopus-Watcher](devops/replacing-on-call-with-clopus-watcher.md)
+- [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md) [NEW]
 - [Telemetry: Capturing the Usage](devops/telemetry-capturing-the-usage.md)
 
 #### Platform & Scaling
@@ -225,7 +225,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Job Sidequests vs. Hobbies: The Art of XP Management](philosophy/job-sidequests-vs-hobbies.md)
 - [Mid-Career Pivot: From Old Hand to New Bee](philosophy/mid-career-pivot.md)
 - [Navigating Layoff: A Strategic Guide](philosophy/navigating-layoff-strategic-guide.md)
-- [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md) [NEW]
+- [The Three-Layer Cash Safety Net: Currency-Agnostic Architecture for Surviving an Emergency Cash Crunch](philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md)
 
 #### Critical Thinking & Emotions
 
@@ -272,9 +272,9 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Go 1.26: Key Changes and Features](tools/go-1-26-changes.md)
 - [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md)
 - [Mac OS Shells: A Dive into Open Source Power](tools/mac-os-shells-open-source.md)
+- [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](tools/open-source-cross-device-credential-sync.md) [NEW]
 - [Open-Source Markdown Authoring and Portable Document Publishing Workflows](tools/markdown-editors-for-scribd-upload.md) [UPDATED]
 - [PodPDF: Free & Open Source Markdown-to-PDF Generator (Bun & Puppeteer)](tools/podpdf-usage-guide.md)
-- [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](tools/google-password-manager-sync-strategy.md)
 - [Why I Chose WezTerm over Alacritty and Kitty](tools/wezterm-choice.md)
 - [Why Neovim Is the Future of Text Editing](tools/neovim-guide.md)
 

@@ -47,6 +47,7 @@ from schemas import (  # noqa: E402
     IDEA_SCORE_WEIGHTS,
     IDEA_STATUSES,
     SchemaValidationError,
+    atomic_write_text,
     compute_idea_score,
     extract_markdown_links,
     validate_against_schema,
@@ -495,9 +496,8 @@ def save_backlog_and_render(
         return rendered
 
     backlog_path, readme_path = _backlog_paths(repo_root)
-    backlog_path.parent.mkdir(parents=True, exist_ok=True)
-    backlog_path.write_text(json.dumps(backlog, indent=2) + "\n", encoding="utf-8")
-    readme_path.write_text(rendered, encoding="utf-8")
+    atomic_write_text(backlog_path, json.dumps(backlog, indent=2) + "\n")
+    atomic_write_text(readme_path, rendered)
     return rendered
 
 

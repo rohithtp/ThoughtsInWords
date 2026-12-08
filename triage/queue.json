@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-06",
+  "updated_date": "2026-12-08",
   "corpus_snapshot": {
     "active_articles": 122,
     "reviewed_articles": 17,
@@ -108,12 +108,12 @@
       "recommended_action": "Supersede proprietary Google Password Manager + Safari/Chrome workflow with a pure-OSS cross-device credential sync architecture (e.g., KeePassXC + Syncthing / Vaultwarden).",
       "recommended_replacement_slug": "open-source-cross-device-credential-sync",
       "target_skill": "retire_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "af6088aba77f95357015c3ae486ddc4a2f7b3cd090ed6bcd15f9f4e232ce1fcc",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-08",
+      "resolved_date": "2026-12-08",
+      "resolution_ref": "archive/tools/google-password-manager-sync-strategy.md",
       "disposition_reason": "Core thesis depends on proprietary Google Password Manager, Chrome Sync, and Safari/iCloud Keychain (Invariant 1 violation); also uses non-standard '## Related' heading."
     },
     {
@@ -146,12 +146,12 @@
       "recommended_action": "Supersede Claude-bound Clopus-Watcher summary with a pure open-source autonomous Kubernetes incident-triage architecture (retire_article mode='supersede').",
       "recommended_replacement_slug": "open-source-autonomous-kubernetes-remediation",
       "target_skill": "retire_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "185c613cbbb585fef66a8b0499177d48eb5d6a92b3242076978a85f140b06558",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-08",
+      "resolved_date": "2026-12-08",
+      "resolution_ref": "archive/devops/replacing-on-call-with-clopus-watcher.md",
       "disposition_reason": "Centered on proprietary Claude AI / Claude Code (Invariant 1 violation), missing **Date:** and ## Related Articles, 319w, and contains literal LLM chat leaks at lines 3 & 50."
     },
     {
@@ -2007,8 +2007,9 @@
       "title": "Replacing the On-Call Engineer: A Guide to Clopus-Watcher",
       "category": "devops",
       "linked_triage_id": "TRIAGE-004",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "archived",
+      "last_updated": "2026-12-08",
+      "resolution_ref": "archive/devops/replacing-on-call-with-clopus-watcher.md"
     },
     {
       "article_path": "articles/devops/scaling-from-0-to-million.md",
@@ -2287,8 +2288,9 @@
       "title": "The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge",
       "category": "tools",
       "linked_triage_id": "TRIAGE-003",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "archived",
+      "last_updated": "2026-12-08",
+      "resolution_ref": "archive/tools/google-password-manager-sync-strategy.md"
     },
     {
       "article_path": "articles/tools/mac-os-shells-open-source.md",

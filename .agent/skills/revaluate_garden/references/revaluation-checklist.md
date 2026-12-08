@@ -38,4 +38,4 @@ Use this checklist during Stage 2 and Stage 3 of [`revaluate_garden`](../SKILL.m
 * [ ] All `reconcile_indexes.py` anchors in `README.md` are intact (`reconcile_indexes.py --dry-run` shows no unintended badge or count rewrites).
 * [ ] Zero false `[NEW]` or `[UPDATED]` regex matches appear on `.md`-linked bullets outside the active cohort sections in `README.md`.
 * [ ] `scan_garden_drift.py --self-test` and `scan_garden_drift.py` report `0` structural drift warnings.
-* [ ] `bash verify_links.sh` passes Checks 1–9 with exit code `0`.
+* [ ] `bash verify_links.sh` passes Checks 1–11 with exit code `0`.

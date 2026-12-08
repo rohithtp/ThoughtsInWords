@@ -3,7 +3,7 @@
 **Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [04 — Garden Identity Evolution, Archival History & Revaluation Plan](./04-garden-identity-evolution-and-revaluation-plan.md)  
 **Status:** Implemented (Phase 7A–7C Done; Phase 7D Deferred)  
 **Created:** December 5, 2026  
-**Last Updated:** December 5, 2026  
+**Last Updated:** December 8, 2026  
 
 ---
 
@@ -62,7 +62,7 @@ flowchart TD
     Store -->|"Atomic JSON write + deterministic render"| Data["Public ideas/backlog.json + ideas/README.md (+ optional ideas/briefs/)"]
     Store -->|"pick: IDEA_PICK_HANDOFF_SCHEMA"| Create["create_article -> run_content_workflow.py"]
     Create -->|"Published article path"| Store
-    Create -->|"INDEX_HANDOFF_SCHEMA"| Reconcile["reconcile_indexes.py -> verify_links.sh (Checks 1-10)"]
+    Create -->|"INDEX_HANDOFF_SCHEMA"| Reconcile["reconcile_indexes.py -> verify_links.sh (Checks 1-11)"]
 ```
 
 ### Implemented Repository Files (Phases 7A–7C)
@@ -187,7 +187,13 @@ stateDiagram-v2
    * Verifies `ideas/README.md` equals the exact deterministic render of `ideas/backlog.json` (zero manual markdown drift).
    * Verifies every relative `.md` link in `ideas/README.md`, `ideas/briefs/*.md`, `related_articles[]`, and `published_article_path` resolves on disk.
    * Ensures no `inbox`/`incubating`/`ready` idea's `proposed_slug` collides with an existing active article in `articles/` or retired article in `archive/`.
-5. **External Web Scouting & Scheduled Digests *(Deferred to Phase 7D)*:** External pure-OSS web scouting (`OSS Research Scout` / `web_scout`) and optional periodic `/schedule` curation digests are deferred to a later phase based on time—always remaining read-only and stopping at `inbox`/`ready` for human selection.
+5. **Phase 7D Pre-Implementation Hardening Guardrails *(Deferred / Future)*:** External pure-OSS web scouting (`OSS Research Scout` / `web_scout`) and optional periodic `/schedule` curation digests remain deferred until the current `ready` queue and Wave 1 maintenance backlog burn down. Before implementation, Phase 7D must enforce five architectural guardrails:
+   * **Read-Only Network Boundary:** Never fall back to write-enabled `type_name="self"`. Run external discovery either via workflow-level `call_tool("search_web", ...)` feeding a read-only `research` synthesizer or via a dedicated read-only web-search subagent (`EnableWriteTools=False`).
+   * **Invariant 1 Provenance & Untrusted-Input Isolation:** For `origin == "web_scout"`, require `>= 1` `https://` primary source URL, cap candidates per run (e.g., `max_web_candidates`), force `oss_compliance_status = "needs_check"` on ingest (ignoring scout self-certification) until an independent `enrich` pass verifies OSI license compliance, and treat fetched external text strictly as untrusted data.
+   * **Write-Safe `/schedule` Digests & Backpressure:** Keep periodic `/schedule` digests strictly `dry_run=True` (chat/notification summary only—never dirtying `jj` working trees) and apply a backpressure gate that skips external web scouting whenever `ready` approaches `ready_queue_cap` (e.g., `ready >= cap - 3`).
+   * **URL & Cross-Ledger (`triage/`) Deduplication:** Extend `check_duplicates()` with normalized `source_urls` deduplication across `ideas/backlog.json` and `articles/`, plus collision checks against [`triage/queue.json`](../triage/queue.json) `recommended_replacement_slug` entries so `web_scout` never duplicates queued supersessions.
+   * **Scoped Evergreen Seeds:** Require explicit `focus_categories` (defaulting to thin categories) or `topic_seeds` rather than unbounded trend scraping to preserve Pillar 5 and Evergreen Durability.
+   * **Open Decisions to Confirm Before Implementing 7D:** (1) `call_tool("search_web")` + `research` synthesizer vs. dedicated read-only subagent, (2) confirming `dry_run=True`-only `/schedule` digests, and (3) whether to add an optional `license_evidence` field to `IDEA_CANDIDATE_SCHEMA` / `IDEA_ITEM_SCHEMA`.
 
 ---
 
@@ -198,7 +204,7 @@ stateDiagram-v2
 | **Phase 7A — Backlog Engine, Schemas & Check 10 *(Implemented — Dec 5, 2026)*** | Added `IDEA_ITEM_SCHEMA`, `IDEA_BACKLOG_SCHEMA`, `IDEA_CANDIDATE_SCHEMA`, `IDEA_SCOUT_RESULT_SCHEMA`, `IDEA_PICK_HANDOFF_SCHEMA`, `compute_idea_score()`, and `validate_idea_item_invariants()` to [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py); implemented [`manage_ideas.py`](../.agent/skills/curate_ideas/scripts/manage_ideas.py) (`capture`, `list`, `update`, `park`/`merge`/`reject`, dedup, zero-clock `ideas/README.md` renderer, `--verify`, `--self-test`); seeded [`ideas/backlog.json`](../ideas/backlog.json) + [`ideas/README.md`](../ideas/README.md); wired [`pyproject.toml`](../pyproject.toml), [`pyrightconfig.json`](../pyrightconfig.json), Check 8, and Check 10 | `manage_ideas.py --self-test` passes (`exit 0`); `schemas.py --self-test` passes (`exit 0`); `bash verify_links.sh` Checks 1–10 pass (`exit 0`) |
 | **Phase 7B — Skill Definition & Internal-Only Scout Workflow *(Implemented — Dec 5, 2026)*** | Authored [`curate_ideas/SKILL.md`](../.agent/skills/curate_ideas/SKILL.md) and [`curation-rubric.md`](../.agent/skills/curate_ideas/references/curation-rubric.md); implemented [`run_curation_workflow.py`](../.agent/skills/curate_ideas/scripts/run_curation_workflow.py) scoped to **internal-only** parallel read-only scouts (`Garden Gap Analyst` + `Audit & Archive Miner`) + manual capture/URL enrichment + offline `--self-test`; registered `run_curation_workflow.py --self-test` in Check 8 | `run_curation_workflow.py --self-test` passes (`exit 0`); dry-run internal repo scout surfaces valid `IDEA_CANDIDATE_SCHEMA` candidates without mutating `articles/`; `bash verify_links.sh` passes |
 | **Phase 7C — Closed-Loop `pick` → `create_article` & Public Index Link *(Implemented — Dec 5, 2026)*** | Extended [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) and [`create_article/SKILL.md`](../.agent/skills/create_article/SKILL.md) to accept optional `idea_id` / `idea_brief` context on explicit user `pick`; linked [`ideas/README.md`](../ideas/README.md) from [`README.md`](../README.md) alongside [`reviews/README.md`](../reviews/README.md) and [`archive/README.md`](../archive/README.md); updated [`.agent/skills/README.md`](../.agent/skills/README.md) (Skill #9, Mermaid topology, scorecard, directory tree) and [`plan/README.md`](./README.md) | End-to-end synthetic `capture -> enrich -> pick -> publish` self-test passes; `reconcile_indexes.py --dry-run` clean; `scan_garden_drift.py` reports 0 drift warnings; `bash verify_links.sh` Checks 1–10 exit `0` |
-| **Phase 7D — Opt-In External Pure-OSS Web Scouting *(Deferred / Future)*** | Add opt-in external `OSS Research Scout` (`web_scout` origin, gated strictly by **Invariant 1**) and optional periodic `/schedule` read-only curation digest based on time and repository cadence | Opt-in external scout `--self-test` and Invariant 1 pre-screen gate pass (`exit 0`); human-in-the-loop `pick` boundary preserved; `bash verify_links.sh` passes |
+| **Phase 7D — Opt-In External Pure-OSS Web Scouting *(Deferred / Future)*** | Add opt-in external `OSS Research Scout` (`web_scout` origin with read-only network boundary, forced `needs_check` Invariant 1 gate, `https://` primary source requirement, URL + `triage/queue.json` dedup, bounded `focus_categories`/`topic_seeds`) and optional `dry_run=True` `/schedule` digest with queue-cap backpressure | Opt-in external scout `--self-test`, forced `needs_check` Invariant 1 pre-screen gate, URL/`triage/` dedup checks, and `dry_run=True` scheduled digest boundary pass (`exit 0`); human-in-the-loop `pick` boundary preserved; `bash verify_links.sh` (Checks 1–11) passes |
 
 ---
 

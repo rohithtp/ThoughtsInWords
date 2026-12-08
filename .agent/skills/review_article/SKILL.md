@@ -29,7 +29,11 @@ run_workflow(
         "mod = runpy.run_path('.agent/skills/review_article/scripts/run_review_workflow.py', init_globals=globals())\n"
         "await mod['run_pipeline'](globals())\n"
     ),
-    Args={"article_path": "articles/<category>/<slug>.md"},
+    Args={
+        "article_path": "articles/<category>/<slug>.md",
+        "triage_id": "TRIAGE-001",  # optional: auto-resolves article_path & marks resolved after Checks 1-11
+        "reviewer_type": "research",  # default read-only sandbox (or "self")
+    },
     Description="Run 5-stage schema-validated multi-persona article review",
 )
 ```
@@ -37,7 +41,7 @@ run_workflow(
 ### Pipeline Stages Executed by `run_review_workflow.py`
 
 1. **Stage 1 — Stateful Read-Only "Before" Audit (`parallel` + `BEFORE_SCORECARD_SCHEMA`):**
-   * Creates three persistent read-only reviewer handles (`r_reader` Params 1–4, `r_sme` Params 5–8, `r_arch` Params 9–12; supports `reviewer_type` such as `"research"` or `"self"` and optional `reviewer_model` tiering) and invokes them concurrently via `parallel()`.
+   * Creates three persistent read-only reviewer handles (`r_reader` Params 1–4, `r_sme` Params 5–8, `r_arch` Params 9–12; defaults `reviewer_type` to `"research"`, with optional `"self"` and `reviewer_model` tiering) and invokes them concurrently via `parallel()`.
    * Each reviewer evaluates [`rubric-and-repo-alignment.md`](./references/rubric-and-repo-alignment.md), [`.agent/rules/AGENTS.md`](../../rules/AGENTS.md) (including **Invariant 1** Pure Open-Source Systems Mandate), `README.md` philosophy alignment (guarding against the *Engineer's Philosophy* pitfall), and `articles/README.md` cross-links, returning strict `BEFORE_SCORECARD_SCHEMA` JSON with `R-XX` / `S-XX` / `A-XX` recommendation IDs.
 
 2. **Stage 2 & 3 — Scoped Synthesis & Article Remediation (`REMEDIATION_RESULT_SCHEMA` + `verify_article_mutation`):**
@@ -53,7 +57,7 @@ run_workflow(
      ```bash
      bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/organize_readme/scripts/reconcile_indexes.py --handoff '<json>'
      ```
-   * Updates `reviews/README.md`, syncs `README.md`, `articles/README.md`, and `articles/CHANGELOG.md` without multi-writer contention, and confirms `bash verify_links.sh` (Checks 1–8) passes with exit code `0`.
+   * Updates `reviews/README.md`, syncs `README.md`, `articles/README.md`, and `articles/CHANGELOG.md` without multi-writer contention, and confirms `bash verify_links.sh` (Checks 1–11) passes with exit code `0`.
 
 ## Validation Self-Tests
 
