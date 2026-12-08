@@ -76,7 +76,7 @@
 3. **Scope [`update_article/SKILL.md`](../.agent/skills/update_article/SKILL.md) *(Implemented — Option A4)*:**
    * Restricted writes to target article edits with `INDEX_HANDOFF_SCHEMA` (`"Updated"`) handoff to `reconcile_indexes.py`.
 4. **Add Pre-Push Gate to [`commit_and_push/SKILL.md`](../.agent/skills/commit_and_push/SKILL.md) *(Completed — Option 4)*:**
-   * Kept `commit_and_push` as a Skill (`2.0 / 10` conversion ROI—no subagent needed).
+   * Kept `commit_and_push` as a Skill (`1.9 / 10` conversion ROI—no subagent needed).
    * Added atomic local staging script [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) (`set -euo pipefail`) that enforces `bash verify_links.sh` (Checks 1–8 == exit `0`) **before** `jj describe -m` and `jj bookmark set <bookmark> -r @` (default `main`), isolating network access strictly to Phase 2 (`jj git push --bookmark <bookmark>`) and routing Check 1–8 failures to [`organize_readme`](../.agent/skills/organize_readme/SKILL.md).
 5. **Sync Documentation & `uv`/`pip` Tooling *(Implemented)*:** Updated [`.agent/skills/README.md`](../.agent/skills/README.md) and [`plan/`](./README.md) for `.agent/rules/AGENTS.md`, [`.gitignore`](../.gitignore), [`pyproject.toml`](../pyproject.toml), [`requirements.txt`](../requirements.txt), [`pyrightconfig.json`](../pyrightconfig.json), [`run_python.sh`](../.agent/skills/organize_readme/scripts/run_python.sh), `prepare_commit.sh`, `reconcile_indexes.py`, `schemas.py`, `run_review_workflow.py`, and Check 8.
 

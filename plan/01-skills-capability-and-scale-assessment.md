@@ -42,7 +42,9 @@ Before modifying or automating the skills control plane, the system requirements
 
 ## 3. Architectural Maturity Scorecard of Existing Skills (`0–10`)
 
-Each of the **10 skills** currently in `.agent/skills/` is assessed across 5 engineering dimensions (`0.0–10.0`), preserving the canonical historical upgrade trail across Phases 1–8:
+Each of the **10 skills** currently in `.agent/skills/` is partitioned into two scorecards by execution model (**9** workflow-orchestrated skills scored across 5 engineering dimensions; **1** atomic/procedural skill scored across 4 dimensions where `Multi-Agent Orchestration` does not apply), preserving the canonical historical upgrade trail across Phases 1–8:
+
+### 3.1 Multi-Agent & Workflow-Orchestrated Skills (5 Dimensions)
 
 | Skill | Determinism | Invariant Coverage | Multi-Agent Orchestration | Verification Coupling | Idempotency & Safety | Composite (`0–10`) | Key Architectural Observation |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -54,10 +56,17 @@ Each of the **10 skills** currently in `.agent/skills/` is assessed across 5 eng
 | [`simplify_article`](../.agent/skills/simplify_article/SKILL.md) | `9.6` | `9.6` | `9.5` | `9.8` | `9.5` | **`9.6`** | *(Upgraded `7.0 → 8.8 → 9.6` via Options 4 + A4 + H3)* Parallel batch-ready (`workspace: "inherit"` over disjoint targets) structural refactoring via [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) (`mode="simplify"`), deterministic 100% link-retention gate, and single-writer handoff. |
 | [`curate_ideas`](../.agent/skills/curate_ideas/SKILL.md) | `9.5` | `9.6` | `9.5` | `9.5` | `9.6` | **`9.5`** | *(Added in Phase 7A–7C — Plan 05, Option C3)* Single-writer File-Over-App backlog engine ([`manage_ideas.py`](../.agent/skills/curate_ideas/scripts/manage_ideas.py)) + internal-only parallel read-only scouts & enrichers ([`run_curation_workflow.py`](../.agent/skills/curate_ideas/scripts/run_curation_workflow.py)), `compute_idea_score()`, Check 10 integrity gate, and explicit human-triggered `pick` handoff (`IDEA_PICK_HANDOFF_SCHEMA`) into `create_article` (Phase 7D web scouting deferred). |
 | [`triage_articles`](../.agent/skills/triage_articles/SKILL.md) | `9.5` | `9.6` | `9.4` | `9.5` | `9.5` | **`9.5`** | *(Added in Phase 8A–8C — Plan 06, Option T3)* Deterministic static pre-scanner & single-writer File-Over-App engine ([`manage_triage.py`](../.agent/skills/triage_articles/scripts/manage_triage.py)) + 2 parallel read-only semantic analysts ([`run_triage_workflow.py`](../.agent/skills/triage_articles/scripts/run_triage_workflow.py)), `compute_triage_score()`, `content_sha256` exemption memory, Check 11 integrity validation, and closed-loop `pick` → `--resolve` handoffs. |
-| [`commit_and_push`](../.agent/skills/commit_and_push/SKILL.md) | `9.6` | `9.2` | `N/A` | `9.9` | `9.4` | **`9.5`** | *(Upgraded `5.0 → 7.8 → 8.0 → 9.5` via Option 4 + Checks 8–11 + Plan 07 `N/A` scoring fix)* Two-phase guarded `jj` workflow backed by [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh): enforces `bash verify_links.sh` Checks 1–11 across all 10 Python engines before `jj describe` / `jj bookmark set`. |
 | [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) | `9.6` | `9.5` | `8.5` | `9.8` | `9.8` | **`9.4`** | *(Added in Phase 6 — Plan 04)* 4-stage periodic garden identity & drift revaluation workflow pairing read-only [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) telemetry (`--self-test` in Check 8) with [`revaluation-checklist.md`](../.agent/skills/revaluate_garden/references/revaluation-checklist.md), `<details>` verbatim baseline preservation, and `reconcile_indexes.py --dry-run` + `verify_links.sh` gating. |
 
-> **Architect's Note on Scoring:** `Multi-Agent Orchestration` is scored only for skills whose task requires subagent fan-out; intentionally atomic single-step skills like `commit_and_push` are marked `N/A` rather than penalized for avoiding unnecessary orchestration. `Composite` is the equal-weighted mean across all applicable columns.
+### 3.2 Atomic / Procedural Skills (4 Dimensions — Multi-Agent Orchestration Not Applicable)
+
+`Multi-Agent Orchestration` is excluded rather than scored as `N/A` or penalized because [`commit_and_push`](../.agent/skills/commit_and_push/SKILL.md) performs strictly serial VCS publication on singleton `@` and bookmark state (`1.9 / 10` conversion ROI in [Plan 02](./02-skills-to-agents-evaluation-and-architecture.md)); `Composite (0–10)` is the equal-weighted mean of the 4 applicable columns (`Determinism`, `Invariant Coverage`, `Verification Coupling`, `Idempotency & Safety`).
+
+| Skill | Determinism | Invariant Coverage | Verification Coupling | Idempotency & Safety | Composite (`0–10`) | Key Architectural Observation |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| [`commit_and_push`](../.agent/skills/commit_and_push/SKILL.md) | `9.6` | `9.2` | `9.9` | `9.4` | **`9.5`** | *(Upgraded `5.0 → 7.8 → 8.0 → 9.5` via Option 4 + Checks 8–11 + Plan 07 4-dimension atomic table)* Guarded `jj` workflow backed by [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh): repo-root resolution, `--verify-only`/`--skip-verify` sandbox split, empty/conflict `@` & bookmark preflight guards, and `bash verify_links.sh` Checks 1–11 (including Check 8 `bash -n`) before `jj describe` / `jj bookmark set`. |
+
+> **Architect's Note on Scoring:** Separating multi-agent/workflow-orchestrated skills (5 dimensions) from atomic/procedural skills (4 dimensions) ensures `Multi-Agent Orchestration` is evaluated only where subagent fan-out is architecturally warranted, without distorting `Composite` averages or introducing `N/A` gaps in the primary table.
 
 ### Key Structural Bottlenecks Observed Across the Current Skill Suite
 

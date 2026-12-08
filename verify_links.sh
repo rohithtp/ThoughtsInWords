@@ -462,9 +462,10 @@ for required_file in (
     "requirements.txt",
     "pyrightconfig.json",
     ".agent/skills/organize_readme/scripts/run_python.sh",
+    ".agent/skills/commit_and_push/scripts/prepare_commit.sh",
 ):
     if not os.path.isfile(required_file):
-        errors.append(f"[Check 8] Missing required Python/uv configuration file: {required_file}")
+        errors.append(f"[Check 8] Missing required skill/Python configuration file: {required_file}")
         check8_ok = False
 
 if not os.path.isfile(".gitignore"):
@@ -485,6 +486,17 @@ with tempfile.TemporaryDirectory() as pyc_tmp:
         except py_compile.PyCompileError as exc:
             errors.append(f"[Check 8] Python compile failure in {py_file}: {exc}")
             check8_ok = False
+
+skill_sh_files = sorted(glob.glob(".agent/skills/**/*.sh", recursive=True))
+for sh_file in skill_sh_files:
+    if not os.access(sh_file, os.X_OK):
+        errors.append(f"[Check 8] Skill shell script is not executable: {sh_file}")
+        check8_ok = False
+    proc = subprocess.run(["bash", "-n", sh_file], capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip()
+        errors.append(f"[Check 8] Bash syntax check failed for {sh_file} (exit {proc.returncode}): {detail}")
+        check8_ok = False
 
 no_pyc_env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 runner_sh = ".agent/skills/organize_readme/scripts/run_python.sh"
@@ -539,7 +551,8 @@ for doc in control_plane_docs:
 if check8_ok:
     print(
         f"✅ Check 8 passed: uv/pip manifests & .gitignore valid, all {len(skill_py_files)} skill Python scripts "
-        f"compiled & self-tested cleanly, and all {control_plane_links} control-plane/plan links resolve."
+        f"compiled & self-tested cleanly, all {len(skill_sh_files)} skill shell scripts passed bash -n, "
+        f"and all {control_plane_links} control-plane/plan links resolve."
     )
 
 # Check 9: Archive Integrity & Retirement Compliance (Invariant 5)

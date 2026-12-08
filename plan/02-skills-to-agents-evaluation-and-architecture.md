@@ -23,30 +23,42 @@ In the Antigravity customization architecture, converting a **Skill** into an **
 
 ## 2. Skill-to-Agent Conversion Evaluation Rubric & Scorecard (`0–10`)
 
+> **Metric Scope & Standardized Formula:** This section scores **Agent-Conversion ROI (`0–10`)** — how much architectural value a skill gains from subagent isolation, parallel fan-out, model tiering, and schema contracts — **not** code quality or maturity (see [Plan 01](./01-skills-capability-and-scale-assessment.md) and [`.agent/skills/README.md`](../.agent/skills/README.md), where all 10 live skills score `9.4–9.9`). A lower ROI simply means agent isolation adds less leverage for that workload. **Conversion ROI** is the exact equal-weighted mean of all 6 parameters (rounded to 1 decimal place), with `Shared-State Safety` evaluated uniformly under the target single-writer / disjoint-target architecture (pre-Option-A4 contention baselines noted in parentheses where applicable).
+
 Each skill is evaluated across 6 architectural conversion parameters (`0.0–10.0`):
 
 1. **Context Isolation Gain (`0–10`):** Reduction of intermediate token bloat (URL ingestion, 122-article scans, 3-persona critiques) from the primary conversation.
 2. **Parallel Fan-Out Potential (`0–10`):** Suitability for concurrent execution across personas or multi-article batches (`run_workflow` `parallel()`).
 3. **Least-Privilege Benefit (`0–10`):** Security and correctness gained from restricting write permissions (`EnableWriteTools: false` or single-file scope).
-4. **Shared-State Safety (As-Is) (`0–10`):** Ability to execute concurrently without colliding on singleton indexes or VCS state *(lower = higher collision hazard without redesign)*.
+4. **Shared-State Safety (Target Architecture) (`0–10`):** Safety under the target single-writer or disjoint-target architecture *(pre-Option-A4 contention baselines noted in parentheses where applicable)*.
 5. **Model Tiering Efficiency (`0–10`):** Opportunity to offload deterministic checks/scans to `flash` / `flash_lite` while reserving higher reasoning tiers for deep synthesis.
 6. **Schema Contract Determinism (`0–10`):** Amenability to strict JSON Schema validation (`SCORECARD_SCHEMA` / handoff payloads) before disk mutations occur.
 
-| Current Skill | Context Isolation | Parallel Fan-Out | Least-Privilege | Shared-State Safety (As-Is) | Model Tiering | Schema Contract | **Conversion ROI (`0–10`)** | Target Architectural Role |
+### 2.1 Converted & Hybrid Agent-Backed Skills (9 Skills — Sorted Descending by Conversion ROI)
+
+| Current Skill | Context Isolation | Parallel Fan-Out | Least-Privilege | Shared-State Safety | Model Tiering | Schema Contract | **Conversion ROI (`0–10`)** | Target Architectural Role |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| [`review_article`](../.agent/skills/review_article/SKILL.md) | `9.5` | `10.0` | `9.5` | `6.0` | `8.5` | `9.5` | **`9.5`** | **Implemented (Options B4 + H3):** 3 stateful read-only Reviewer handles + `run_review_workflow.py` orchestrator. |
+| [`review_article`](../.agent/skills/review_article/SKILL.md) | `9.5` | `10.0` | `9.5` | `9.0` *(pre-A4: `6.0`)* | `8.5` | `9.5` | **`9.3`** | **Implemented (Options B4 + H3):** 3 stateful read-only Reviewer handles + `run_review_workflow.py` orchestrator. |
 | [`curate_ideas`](../.agent/skills/curate_ideas/SKILL.md) | `9.0` | `9.0` | `9.5` | `9.5` *(Single Writer)* | `8.5` | `9.5` | **`9.2`** | **Implemented (Phase 7A–7C — Option C3):** Internal-only parallel read-only scouts/enrichers (`run_curation_workflow.py`) + single-writer `manage_ideas.py` + Check 10 *(Phase 7D web scouting deferred)*. |
-| [`retire_article`](../.agent/skills/retire_article/SKILL.md) | `9.0` | `7.5` | `9.5` | `8.5` *(Single Writer)* | `8.5` | `9.5` | **`9.0`** | **Implemented (Phase 5 — Invariant 5):** 4-stage read-only Auditor + optional Replacement Author + scoped Archival Remediator (`run_retire_workflow.py`) + `verify_retirement_mutation()`. |
-| [`organize_readme`](../.agent/skills/organize_readme/SKILL.md) | `9.0` | `3.0` | `7.5` | `9.5` *(Single Writer)* | `9.0` | `9.5` | **`8.5`** | **Implemented (Options A4 + H3 + Phase 5):** Deterministic single-writer `reconcile_indexes.py` owning all index, badge, review, archive, and changelog writes. |
-| [`create_article`](../.agent/skills/create_article/SKILL.md) | `8.5` | `8.0` | `7.5` | `3.5` | `7.5` | `8.5` | **`8.0`** | **Implemented (Option H3 + Phase 7C):** Scoped authoring via `run_content_workflow.py` (`mode="create"`) writing only `articles/<cat>/<slug>.md`, accepting closed-loop `idea_id`/`idea_brief` handoffs. |
-| [`simplify_article`](../.agent/skills/simplify_article/SKILL.md) | `7.5` | `8.5` | `7.0` | `4.0` | `8.5` | `8.0` | **`7.5`** | **Implemented (Option H3):** Scoped single/batch (`workspace="share"`) refactoring via `run_content_workflow.py` (`mode="simplify"`). |
-| [`update_article`](../.agent/skills/update_article/SKILL.md) | `6.0` | `6.5` | `6.5` | `3.5` | `7.0` | `7.5` | **`6.0`** | **Implemented (Option H3):** Hybrid Skill + `run_content_workflow.py` (`mode="update"`) with reciprocal sibling backfill sync. |
-| [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) | `7.5` | `4.5` | `8.5` | `7.5` | `7.5` | `8.5` | **`7.3`** | **Implemented (Phase 6 — Plan 04):** Hybrid Skill + read-only `scan_garden_drift.py` telemetry + `<details>` baseline preservation + `reconcile_indexes.py --dry-run` / `verify_links.sh` gate. |
-| [`commit_and_push`](../.agent/skills/commit_and_push/SKILL.md) | `1.5` | `1.0` | `2.0` | `2.0` | `2.0` | `3.0` | **`2.0`** | **Do NOT convert to an agent.** Retained as a two-phase guarded Skill with [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) pre-push `verify_links.sh` Checks 1–10 gate *(Implemented)*. |
+| [`triage_articles`](../.agent/skills/triage_articles/SKILL.md) | `9.0` | `8.5` | `9.5` | `9.5` *(Single Writer)* | `8.5` | `9.5` | **`9.1`** | **Implemented (Phase 8A–8C — Option T3):** Deterministic static pre-scanner & single-writer `manage_triage.py` + 2 parallel read-only semantic analysts (`run_triage_workflow.py`) + Check 11. |
+| [`retire_article`](../.agent/skills/retire_article/SKILL.md) | `9.0` | `7.5` | `9.5` | `8.5` *(Single Writer)* | `8.5` | `9.5` | **`8.8`** | **Implemented (Phase 5 — Invariant 5):** 4-stage read-only Auditor + optional Replacement Author + scoped Archival Remediator (`run_retire_workflow.py`) + `verify_retirement_mutation()`. |
+| [`create_article`](../.agent/skills/create_article/SKILL.md) | `8.5` | `8.0` | `7.5` | `8.5` *(pre-A4: `3.5`)* | `7.5` | `8.5` | **`8.1`** | **Implemented (Option H3 + Phase 7C):** Scoped authoring via `run_content_workflow.py` (`mode="create"`) writing only `articles/<cat>/<slug>.md`, accepting closed-loop `idea_id`/`idea_brief` handoffs. |
+| [`simplify_article`](../.agent/skills/simplify_article/SKILL.md) | `7.5` | `8.5` | `7.0` | `8.5` *(pre-A4: `4.0`)* | `8.5` | `8.0` | **`8.0`** | **Implemented (Option H3):** Scoped single/batch (`workspace: "inherit"` over disjoint targets) refactoring via `run_content_workflow.py` (`mode="simplify"`). |
+| [`organize_readme`](../.agent/skills/organize_readme/SKILL.md) | `9.0` | `3.0` | `7.5` | `9.5` *(Single Writer)* | `9.0` | `9.5` | **`7.9`** | **Implemented (Options A4 + H3 + Phase 5):** Deterministic single-writer `reconcile_indexes.py` owning all index, badge, review, archive, and changelog writes. |
+| [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) | `7.5` | `4.5` | `8.5` | `7.5` *(Single Writer)* | `7.5` | `8.5` | **`7.3`** | **Implemented (Phase 6 — Plan 04):** Hybrid Skill + read-only `scan_garden_drift.py` telemetry + `<details>` baseline preservation + `reconcile_indexes.py --dry-run` / `verify_links.sh` gate. |
+| [`update_article`](../.agent/skills/update_article/SKILL.md) | `6.0` | `6.5` | `6.5` | `8.0` *(pre-A4: `3.5`)* | `7.0` | `7.5` | **`6.9`** | **Implemented (Option H3):** Hybrid Skill + `run_content_workflow.py` (`mode="update"`) with reciprocal sibling backfill sync. |
+
+### 2.2 Retain as Procedural Skill (1 Skill — Low Agent-Conversion ROI; Do NOT Convert)
+
+Low **Conversion ROI (`1.9 / 10`)** reflects that strictly serial VCS publication on singleton `@`/bookmark state gains nothing from subagent isolation or fan-out—in contrast to its **`9.5 / 10`** operational maturity on its 4-dimension atomic scorecard in [Plan 01](./01-skills-capability-and-scale-assessment.md) and [`.agent/skills/README.md`](../.agent/skills/README.md).
+
+| Current Skill | Context Isolation | Parallel Fan-Out | Least-Privilege | Shared-State Safety | Model Tiering | Schema Contract | **Conversion ROI (`0–10`)** | Target Architectural Role |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| [`commit_and_push`](../.agent/skills/commit_and_push/SKILL.md) | `1.5` | `1.0` | `2.0` | `2.0` | `2.0` | `3.0` | **`1.9`** | **Do NOT convert to an agent.** Retained as a guarded procedural Skill with [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) (`--verify-only`/`--skip-verify` sandbox split, repo-root resolution, `@`/bookmark guards, `verify_links.sh` Checks 1–11 gate) *(Implemented)*. |
 
 ---
 
-## 3. Ten Architectural Changes Implemented for the Pure Hybrid Control Plane
+## 3. Eleven Architectural Changes Implemented for the Pure Hybrid Control Plane
 
 ### Change 1 — Decouple Content Mutation from Index Mutation (Single-Writer Pattern) *(Implemented — Option A4)*
 * **Problem:** Previously, `create_article`, `update_article`, `simplify_article`, and `review_article` all edited [`README.md`](../README.md), [`articles/README.md`](../articles/README.md), and [`articles/CHANGELOG.md`](../articles/CHANGELOG.md) directly. Running two authoring or review agents concurrently risked clobbering `[NEW]` / `[UPDATED]` cohorts and article totals.
@@ -115,13 +127,13 @@ Each skill is evaluated across 6 architectural conversion parameters (`0.0–10.
 }
 ```
 
-### Change 5 — Explicit Workspace Isolation Policies (`inherit` vs. `share`)
-* **Single-Article & Read-Only Operations (`workspace: "inherit"`):** All 3 read-only reviewer agents and single-article runs operate directly in `inherit` mode without cloning overhead.
-* **Batch Multi-Article Operations (`workspace: "share"`):** Parallelized multi-article runs (e.g., batch `simplify_article` or batch `review_article`) spawn workers with `workspace: "share"` so file edits never collide before merging and running [`verify_links.sh`](../verify_links.sh).
+### Change 5 — Explicit Workspace Isolation Policies (`inherit` Over Disjoint Targets)
+* **Single-Article & Read-Only Operations (`workspace: "inherit"`):** All 3 read-only reviewer agents, triage/curation scouts, and single-article runs operate directly in `inherit` mode without cloning overhead.
+* **Batch Multi-Article Operations (`workspace: "inherit"` over disjoint targets):** [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) explicitly rejects `workspace: "share"` (raising `ValueError`) to prevent parallel clone divergence; instead, parallel batch `simplify_article` and `review_article` runs operate with `workspace: "inherit"` over strictly disjoint target paths, validated by `verify_article_mutation()` before single-writer [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py) and [`verify_links.sh`](../verify_links.sh).
 
 ### Change 6 — Keep `commit_and_push` as a Guarded Procedural Skill (`Pre-Push Gate & Tool-Agnostic Cleanup Implemented`)
 * **Problem:** [`commit_and_push/SKILL.md`](../.agent/skills/commit_and_push/SKILL.md) previously ran `jj describe`, `jj bookmark set main -r @`, and `jj git push` without validating repository health, and [`simplify_article/SKILL.md`](../.agent/skills/simplify_article/SKILL.md) referenced a legacy `view_file` tool name.
-* **Solution:** Retain `commit_and_push` as a Skill (lowest ROI for an autonomous agent at `2.0 / 10`), enforce a two-phase **Pre-Push Verification Gate** (`prepare_commit.sh` runs `bash verify_links.sh` before `jj describe` and `jj bookmark set <bookmark> -r @`; only then runs `jj git push --bookmark <bookmark>`), and make [`simplify_article/SKILL.md`](../.agent/skills/simplify_article/SKILL.md) tool-agnostic. *(Both [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) and the `simplify_article` `view_file` cleanup are now **Implemented**.)*
+* **Solution:** Retain `commit_and_push` as a Skill (lowest ROI for an autonomous agent at `1.9 / 10`, vs. `9.5 / 10` operational maturity on its 4-dimension atomic scorecard), enforce a guarded publication workflow via [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) (`--verify-only` sandboxed `verify_links.sh` Checks 1–11 gate, `--skip-verify` `jj` staging with repo-root resolution and empty/conflict `@` & bookmark guards before `jj describe` / `jj bookmark set <bookmark> -r @`, then `jj git push --bookmark <bookmark>`), and make [`simplify_article/SKILL.md`](../.agent/skills/simplify_article/SKILL.md) tool-agnostic. *(Both [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh) and the `simplify_article` `view_file` cleanup are now **Implemented**.)*
 
 ### Change 7 — Grow to a Pure Hybrid Control Plane (`run_content_workflow.py` + `verify_article_mutation()` + Reciprocal Auto-Expansion) *(Implemented — Option H3)*
 * **Problem:** After Options 4, A4, and B4, `review_article` and `organize_readme` operated as schema-validated Python/workflow engines, while `create_article`, `update_article`, and `simplify_article` remained prompt-only runbooks without pre/post link-retention checks, `reconcile_indexes.py` ignored `reciprocal_articles_touched`, and `run_review_workflow.py` lacked batch `article_paths`, configurable read-only `reviewer_type`, and Stage 3 invariant gating.
@@ -139,7 +151,7 @@ Each skill is evaluated across 6 architectural conversion parameters (`0.0–10.
 
 * **Why Option H3 (`9.7`):**
   * **Pre/Post Article Mutation & Link-Retention Gate:** Added `CONTENT_MUTATION_RESULT_SCHEMA`, `extract_markdown_links()`, and `verify_article_mutation()` to [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py) so every `"Updated"`, `"Simplified"`, and `"Reviewed & Updated"` edit is deterministically validated for immutable `**Date:**`, `**Last Updated:**`, bottom section ordering (`## Related Articles` → `## References` → `## Changelog`), and **zero dropped links** before handoff.
-  * **Unified Hybrid Content Workflow:** Deployed [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) supporting `mode: "create" | "update" | "simplify"`, single `article_path` (`inherit`) or parallel batch `article_paths` (`share`), `verify_article_mutation()` gating, optional `chain_review=True`, and `--self-test`.
+  * **Unified Hybrid Content Workflow:** Deployed [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) supporting `mode: "create" | "update" | "simplify"`, single `article_path` (`inherit`) or parallel batch `article_paths` (`inherit` over disjoint targets), `verify_article_mutation()` gating, optional `chain_review=True`, and `--self-test`.
   * **Reciprocal Auto-Expansion & Least-Privilege Batch Reviews:** Wired `expand_reciprocal_handoffs()` + `--self-test` into [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py), and upgraded [`run_review_workflow.py`](../.agent/skills/review_article/scripts/run_review_workflow.py) with configurable `reviewer_type` (`"research"` / `"self"`), model tiering (`reviewer_model` / `remediator_model`), Stage 3 `verify_article_mutation()`, and batch `article_paths`.
 
 ### Change 8 — Governed Article Retirement & Archival Lifecycle (`retire_article` + Invariant 5 + Check 9) *(Implemented — Phase 5)*
@@ -163,12 +175,12 @@ Each skill is evaluated across 6 architectural conversion parameters (`0.0–10.
   * **Single-Writer Backlog Store ([`manage_ideas.py`](../.agent/skills/curate_ideas/scripts/manage_ideas.py)):** Manages [`ideas/backlog.json`](../ideas/backlog.json), deduplicates against `articles/` and `archive/`, enforces the soft `ready` queue cap (`15`) and Invariant 1 early gate, deterministically renders [`ideas/README.md`](../ideas/README.md) with zero clock-drift (`updated_date`-pure; `>60d` staleness computed only in `--list`/`--triage-report`), and verifies Check 10 integrity (`--verify`, `--self-test`).
   * **Internal-Only Parallel Scouting & Closed-Loop Handoff:** [`run_curation_workflow.py`](../.agent/skills/curate_ideas/scripts/run_curation_workflow.py) runs internal-only read-only scouts (`Garden Gap Analyst` + `Audit & Archive Miner`) and enrichers (rejecting Phase 7D `include_web_scout=True`), while [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) transitions explicitly picked `ready` ideas (`in_progress` → `published`) only after `reconcile_indexes.py` + [`verify_links.sh`](../verify_links.sh) Checks 1–10 exit `0`.
 
-### Change 11 — Existing-Article Lifecycle Triage & Supersession Queue (`triage_articles` + `manage_triage.py` + `triage/` + Check 11) *(Planned — Phase 8)*
-* **Problem:** Picking which *existing* articles in `articles/` need supersession, archival, consolidation, deep rewrite, or metadata hygiene remains ad-hoc; [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) buries 22 undated and 2 ISO-dated articles via `(pub_date or date.max)` sorting and lacks Invariant 1, LLM-leak, H1/frontmatter, or duplicate-pair checks.
-* **Planned Solution (Option T3 — `9.5 / 10` in [Plan 06](./06-article-lifecycle-triage-and-supersession-plan.md)):**
-  * **Schemas & Deterministic Scoring ([`schemas.py`](../.agent/skills/review_article/scripts/schemas.py)):** Add `TRIAGE_ITEM_SCHEMA`, `TRIAGE_QUEUE_SCHEMA`, `TRIAGE_VERDICT_SCHEMA`, `TRIAGE_ANALYSIS_RESULT_SCHEMA`, `TRIAGE_PICK_HANDOFF_SCHEMA`, `compute_triage_score()`, and `validate_triage_item_invariants()`.
-  * **Deterministic Pre-Scanner, Public `triage/` Ledger & Drift Fix:** Fix `(pub_date or date.max)` sorting in [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py); deploy `manage_triage.py` (`--scan`, `--list`, `--pick`, `--exempt`, `--defer`, `--resolve`, `--verify`, `--self-test`) managing public top-level `triage/queue.json` + zero-clock `triage/README.md` with `content_sha256` exemption memory, isolated from `articles/` counts and validated by **Check 11** in [`verify_links.sh`](../verify_links.sh).
-  * **Read-Only Parallel Analysts & Closed-Loop Maintenance Handoff:** Deploy `.agent/skills/triage_articles/SKILL.md` (planned Skill #10) + `run_triage_workflow.py` (`Sovereignty & Invariant Auditor` + `Overlap, Depth & Rewrite Analyst` over only the statically flagged shortlist) and wire `triage_id` resolution callbacks into [`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py), [`run_review_workflow.py`](../.agent/skills/review_article/scripts/run_review_workflow.py), and [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) strictly behind explicit human `pick`.
+### Change 11 — Existing-Article Lifecycle Triage & Supersession Queue (`triage_articles` + `manage_triage.py` + `triage/` + Check 11) *(Implemented — Phase 8A–8C)*
+* **Problem:** Picking which *existing* articles in `articles/` need supersession, archival, consolidation, deep rewrite, or metadata hygiene had been ad-hoc; [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) buried 22 undated and 2 ISO-dated articles via `(pub_date or date.max)` sorting and lacked Invariant 1, LLM-leak, H1/frontmatter, or duplicate-pair checks.
+* **Implemented Solution (Option T3 — `9.5 / 10` in [Plan 06](./06-article-lifecycle-triage-and-supersession-plan.md)):**
+  * **Schemas & Deterministic Scoring ([`schemas.py`](../.agent/skills/review_article/scripts/schemas.py)):** Added `TRIAGE_ITEM_SCHEMA`, `TRIAGE_QUEUE_SCHEMA`, `TRIAGE_VERDICT_SCHEMA`, `TRIAGE_ANALYSIS_RESULT_SCHEMA`, `TRIAGE_PICK_HANDOFF_SCHEMA` (**17 live schemas total**), `compute_triage_score()`, and `validate_triage_item_invariants()`.
+  * **Deterministic Pre-Scanner, Public `triage/` Ledger & Drift Fix:** Fixed `(pub_date or date.max)` sorting in [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py); deployed [`manage_triage.py`](../.agent/skills/triage_articles/scripts/manage_triage.py) (`--scan`, `--list`, `--pick`, `--exempt`, `--defer`, `--resolve`, `--verify`, `--self-test`) managing public top-level [`triage/queue.json`](../triage/queue.json) + zero-clock [`triage/README.md`](../triage/README.md) with `content_sha256` exemption memory, isolated from `articles/` counts and validated by **Check 11** in [`verify_links.sh`](../verify_links.sh).
+  * **Read-Only Parallel Analysts & Closed-Loop Maintenance Handoff:** Deployed [`triage_articles/SKILL.md`](../.agent/skills/triage_articles/SKILL.md) (Skill #10) + [`run_triage_workflow.py`](../.agent/skills/triage_articles/scripts/run_triage_workflow.py) (`Sovereignty & Invariant Auditor` + `Overlap, Depth & Rewrite Analyst` over only the statically flagged shortlist) and wired `triage_id` resolution callbacks into [`run_retire_workflow.py`](../.agent/skills/retire_article/scripts/run_retire_workflow.py), [`run_review_workflow.py`](../.agent/skills/review_article/scripts/run_review_workflow.py), and [`run_content_workflow.py`](../.agent/skills/create_article/scripts/run_content_workflow.py) strictly behind explicit human `pick`.
 
 ---
 
@@ -183,6 +195,7 @@ flowchart TD
     end
 
     Coord -->|"Capture / Scout / Triage Ideas"| CurateWorkflow["curate_ideas: run_curation_workflow.py + manage_ideas.py"]
+    Coord -->|"Triage existing articles"| TriageWorkflow["triage_articles: run_triage_workflow.py + manage_triage.py"]
     Coord -->|"Create / Expand / Simplify"| ContentWorkflow["run_workflow: run_content_workflow.py"]
     Coord -->|"Review & Rate (0-10)"| ReviewWorkflow["run_workflow: run_review_workflow.py"]
     Coord -->|"Retire / Supersede"| RetireWorkflow["run_workflow: run_retire_workflow.py"]
@@ -194,11 +207,18 @@ flowchart TD
         CScouts -->|"IDEA_SCOUT_RESULT_SCHEMA"| CStore
     end
 
+    subgraph TriageWorkflow["Existing-Article Triage (Option T3, Phases 8A-8C)"]
+        TAnalysts["Read-Only Semantic Analysts (run_triage_workflow.py)"]
+        TStore["Single-Writer Engine (manage_triage.py -> triage/queue.json + triage/README.md)"]
+        TAnalysts -->|"TRIAGE_VERDICT_SCHEMA"| TStore
+    end
+
     CStore -->|"Explicit Human pick: IDEA_PICK_HANDOFF_SCHEMA"| ContentWorkflow
+    TStore -->|"Explicit Human pick: TRIAGE_PICK_HANDOFF_SCHEMA"| RetireWorkflow & ReviewWorkflow & ContentWorkflow
 
     subgraph ContentWorkflow["Hybrid Content Workflow (create / update / simplify)"]
         Snap["Stage 1: Baseline Snapshot (Date, Links)"]
-        ContentAgents["Stage 2: Scoped Content Subagents (inherit or share)"]
+        ContentAgents["Stage 2: Scoped Content Subagents (inherit over disjoint targets)"]
         ArtGate["Stage 3: verify_article_mutation() (100% Link Retention + Invariants 1-3)"]
         Snap --> ContentAgents --> ArtGate
     end
@@ -226,36 +246,40 @@ flowchart TD
     RetireWorkflow -.->|"Optional chain_review=True"| ReviewWorkflow
     RevalSkill -->|"scan_garden_drift.py + <details> baseline sync"| Gate
     CStore --> Gate
+    TStore --> Gate
 
     subgraph Reconciler["Single-Writer Reconciler (reconcile_indexes.py)"]
         Recip["expand_reciprocal_handoffs() (Auto-Update Sibling Trail)"]
         Org["Single-Writer Engine (README.md, articles/README.md, reviews/README.md, archive/README.md, CHANGELOG.md)"]
-        Gate["bash verify_links.sh (Checks 1-10 == Exit 0)"]
+        Gate["bash verify_links.sh (Checks 1-11 == Exit 0)"]
         Recip --> Org --> Gate
     end
 
     Gate -->|"Verified Clean Working Copy"| JJSkill["Skill: commit_and_push (prepare_commit.sh -> jj git push --bookmark)"]
 ```
 
-### `.agent/` & `ideas/` Directory Structure (Live Pure Hybrid Control Plane)
+### `.agent/`, `ideas/` & `triage/` Directory Structure (Live Pure Hybrid Control Plane)
 
 ```text
 .gitignore                                             # Python bytecode, venv & uv/linter cache ignore rules [Live]
 pyproject.toml                                         # uv project manifest, PEP 621 deps & pyright settings [Live]
 requirements.txt                                       # pip/uv fallback dependency requirements list [Live]
-pyrightconfig.json                                     # Static extraPaths (6 script dirs) & basic type-checking [Live]
+pyrightconfig.json                                     # Static extraPaths (7 script dirs) & basic type-checking [Live]
 ideas/
 ├── backlog.json                                       # Canonical schema-validated upstream idea backlog [Live]
 └── README.md                                          # Deterministically rendered public queue dashboard [Live]
+triage/
+├── queue.json                                         # Canonical schema-validated existing-article triage ledger [Live]
+└── README.md                                          # Deterministically rendered public triage queue dashboard [Live]
 .agent/
 ├── rules/
 │   └── AGENTS.md                                      # Shared invariants 1-5 (OS-only, layout, metadata, badges, archival) [Live]
 └── skills/
-    ├── README.md                                      # Control plane overview & 9-skill capability directory [Live]
+    ├── README.md                                      # Control plane overview & 10-skill capability directory [Live]
     ├── commit_and_push/
-    │   ├── SKILL.md                                   # Guarded two-phase jj workflow [Live]
+    │   ├── SKILL.md                                   # Guarded publication jj workflow [Live]
     │   └── scripts/
-    │       └── prepare_commit.sh                      # Atomic pre-push verify_links.sh (Checks 1-10) & jj stager [Live]
+    │       └── prepare_commit.sh                      # Guarded pre-push verify_links.sh (Checks 1-11), @/bookmark guards & jj stager [Live]
     ├── create_article/
     │   ├── SKILL.md                                   # Thin router -> run_content_workflow.py (create) & reconcile_indexes.py [Live]
     │   └── scripts/
@@ -282,11 +306,17 @@ ideas/
     ├── review_article/
     │   ├── SKILL.md                                   # Thin trigger -> runpy.run_path('...run_review_workflow.py') [Live]
     │   ├── scripts/
-    │   │   ├── schemas.py                             # 12 schemas, Invariant 3/5 & Phase 7 gates, uv/pip helpers & Check 7 renderer [Live]
+    │   │   ├── schemas.py                             # 17 schemas, Invariant 3/5 & Phase 7/8 gates, uv/pip helpers & Check 7 renderer [Live]
     │   │   └── run_review_workflow.py                 # Standard-Python single/batch run_pipeline() + offline mock --self-test [Live]
     │   ├── references/rubric-and-repo-alignment.md    # 12-parameter 0-10 rubric & philosophy checks [Live]
     │   └── resources/report-template.md               # Canonical review report template [Live]
-    ├── simplify_article/SKILL.md                      # Thin router -> run_content_workflow.py (simplify, workspace="share") [Live]
+    ├── simplify_article/SKILL.md                      # Thin router -> run_content_workflow.py (simplify, workspace="inherit") [Live]
+    ├── triage_articles/
+    │   ├── SKILL.md                                   # Thin router -> manage_triage.py & run_triage_workflow.py (Phases 8A-8C) [Live]
+    │   ├── references/triage-rubric.md                # Weighted 0-10 triage urgency rubric & content_sha256 exemptions [Live]
+    │   └── scripts/
+    │       ├── manage_triage.py                       # Static pre-scanner, File-Over-App triage engine & Check 11 verifier [Live]
+    │       └── run_triage_workflow.py                 # 2 parallel read-only semantic triage analysts + --self-test [Live]
     └── update_article/SKILL.md                        # Thin router -> run_content_workflow.py (update) & reciprocal handoff [Live]
 ```
 

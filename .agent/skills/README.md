@@ -25,6 +25,8 @@ Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../.
 
 ### 1.2 Architectural Maturity Scorecard (`0–10`)
 
+#### Multi-Agent & Workflow-Orchestrated Skills (5 Dimensions)
+
 | Skill | Det | Inv | Orch | Ver | Safe | Comp | Key Architectural Observation |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | [`review_article`](./review_article/SKILL.md) | `10.0` | `9.9` | `9.9` | `9.9` | `9.8` | **`9.9`** | 5-stage `run_review_workflow.py` (`r_reader`/`r_sme`/`r_arch`, batch, anti-inflation, Stage 3 gate). |
@@ -35,10 +37,17 @@ Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../.
 | [`simplify_article`](./simplify_article/SKILL.md) | `9.6` | `9.6` | `9.5` | `9.8` | `9.5` | **`9.6`** | Batch (`workspace: "inherit"` over disjoint targets) `run_content_workflow.py` (`mode="simplify"`). |
 | [`curate_ideas`](./curate_ideas/SKILL.md) | `9.5` | `9.6` | `9.5` | `9.5` | `9.6` | **`9.5`** | `manage_ideas.py` + scouts (`run_curation_workflow.py`), Check 10, `pick` → `create_article` (7D deferred). |
 | [`triage_articles`](./triage_articles/SKILL.md) | `9.5` | `9.6` | `9.4` | `9.5` | `9.5` | **`9.5`** | `manage_triage.py` + 2 analysts (`run_triage_workflow.py`), `content_sha256` exemptions, Check 11. |
-| [`commit_and_push`](./commit_and_push/SKILL.md) | `9.6` | `9.2` | `N/A` | `9.9` | `9.4` | **`9.5`** | Guarded `jj` via `prepare_commit.sh`: Checks 1–11 gate before `describe` / `bookmark` / `push`. |
 | [`revaluate_garden`](./revaluate_garden/SKILL.md) | `9.6` | `9.5` | `8.5` | `9.8` | `9.8` | **`9.4`** | 4-stage drift audit (`scan_garden_drift.py`, `revaluation-checklist.md`, `<details>` baselines). |
 
-> **Scoring Note:** `Orch` applies only when subagent fan-out is required; atomic skills (`commit_and_push`) score `N/A` and `Comp` averages applicable columns. Historical upgrade trails live in [Plan 01](../../plan/01-skills-capability-and-scale-assessment.md).
+#### Atomic / Procedural Skills (4 Dimensions — Orch Not Applicable)
+
+*Serial single-step VCS operations on singleton state; multi-agent fan-out is intentionally omitted (Comp averages Det, Inv, Ver, Safe).*
+
+| Skill | Det | Inv | Ver | Safe | Comp | Key Architectural Observation |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| [`commit_and_push`](./commit_and_push/SKILL.md) | `9.6` | `9.2` | `9.9` | `9.4` | **`9.5`** | Guarded `jj` via `prepare_commit.sh` (`--verify-only`/`--skip-verify`, `@`/bookmark guards, Checks 1–11). |
+
+> Historical upgrade trails live in [Plan 01](../../plan/01-skills-capability-and-scale-assessment.md).
 
 ---
 
