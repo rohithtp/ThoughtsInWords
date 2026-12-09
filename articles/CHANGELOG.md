@@ -18,6 +18,9 @@ This log permanently records additions, substantive updates, simplifications, an
 
 
 
+
+### December 9, 2026
+* **Reviewed & Updated:** [Open-Source Alternatives to Taskade: Local-First Outliners, Self-Hosted Kanban, and Local AI Workspaces](tools/taskade-open-source-alternatives.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/tools/taskade-open-source-alternatives-review.md)).
 ### December 8, 2026
 * **Added:** [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](tools/open-source-cross-device-credential-sync.md) — Initial publication (conceptually supersedes archived The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge).
 * **Retired:** [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](../archive/tools/google-password-manager-sync-strategy.md) — Retired and archived (superseded by Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding) due to proprietary tooling dependencies (Invariant 1) (Superseded by [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](tools/open-source-cross-device-credential-sync.md)).

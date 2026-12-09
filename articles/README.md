@@ -267,7 +267,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Alternatives and Progression of NotePad in Windows Environment](tools/notepad-progression-and-alternatives.md)
 - [Burp Proxy Alternatives: Open Source and Free Libraries](tools/burp-proxy-alternatives.md)
-- [Comparison of Open Source Alternatives to Taskade](tools/taskade-open-source-alternatives.md)
+- [Open-Source Alternatives to Taskade: Local-First Outliners, Self-Hosted Kanban, and Local AI Workspaces](tools/taskade-open-source-alternatives.md) [UPDATED]
 - [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](tools/decoupling-modern-code-editor.md)
 - [Go 1.26: Key Changes and Features](tools/go-1-26-changes.md)
 - [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md)

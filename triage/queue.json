@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-08",
+  "updated_date": "2026-12-09",
   "corpus_snapshot": {
     "active_articles": 122,
     "reviewed_articles": 17,
@@ -413,12 +413,12 @@
       "recommended_action": "Deep remediation via review_article: fix H1 typo ('alternauves'), add **Date:** + Scope & Licensing Note, strip line 62 LLM chat leak, and verify pure-OSS alternatives.",
       "recommended_replacement_slug": null,
       "target_skill": "review_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "6b2b8c357536aeb03dbd328108d2ccacfb4ec9e7d0da434a10ec50a567eb87d9",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-09",
+      "resolved_date": "2026-12-09",
+      "resolution_ref": "reviews/tools/taskade-open-source-alternatives-review.md",
       "disposition_reason": "H1 contains typo 'alternauves', missing **Date:** and ## Related Articles, ends with literal LLM prompt at line 62, and mixes OpenAI/Anytype licensing nuances."
     },
     {
@@ -2338,8 +2338,9 @@
       "title": "Compare Open source alternauves to taskade",
       "category": "tools",
       "linked_triage_id": "TRIAGE-011",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "resolved",
+      "last_updated": "2026-12-09",
+      "resolution_ref": "reviews/tools/taskade-open-source-alternatives-review.md"
     },
     {
       "article_path": "articles/travel/glowmads-and-wellness-retreats.md",
