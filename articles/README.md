@@ -103,7 +103,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Generative UI for Agents](ai/generative-ui-for-agents.md)
 - [Human in the Loop (HITL) AI](ai/human-in-the-loop.md) [UPDATED]
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
-- [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md) [UPDATED]
+- [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md)
 - [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md) [NEW]
 - [Tools in AI: The Rise of MCP and the Future of Agentic Systems](ai/tools-in-ai-mcp-and-future.md)
 - [Vercel AI SDK 6 Overview](ai/vercel-ai-sdk-6.md)
@@ -250,7 +250,7 @@ Topics that span multiple folders can be explored through these curated paths:
 #### Personal & Wellness
 
 - [Random Acts of Kindness](philosophy/random-acts-of-kindness.md)
-- [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md)
+- [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md) [UPDATED]
 - [The Hero's Journey in Tech: A Framework for Understanding Product Transformation](philosophy/heros-journey-tech-quest.md)
 - [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md)
 

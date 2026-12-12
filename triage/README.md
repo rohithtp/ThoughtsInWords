@@ -6,7 +6,7 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 
 ---
 
-## Queue Summary (Synced `2026-12-12` | 50 Findings + 69 `## Related Articles` Backfill Targets)
+## Queue Summary (Synced `2026-12-13` | 50 Findings + 69 `## Related Articles` Backfill Targets)
 
 ### Status Breakdown
 
@@ -14,9 +14,9 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | :--- | :---: | :--- |
 | **Detected (`detected`)** | 0 | Flagged by static pre-scanner, awaiting read-only semantic analysis |
 | **Triaged (`triaged`)** | 5 | Scored below critical auto-queue threshold or awaiting review |
-| **Queued (`queued`)** | 33 | Verified findings awaiting explicit human `pick` into an execution skill |
+| **Queued (`queued`)** | 32 | Verified findings awaiting explicit human `pick` into an execution skill |
 | **In Progress (`in_progress`)** | 0 | Explicitly picked and currently executing (`retire` / `review` / `update`) |
-| **Resolved (`resolved`)** | 9 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
+| **Resolved (`resolved`)** | 10 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
 | **Exempt (`exempt`)** | 3 | Valid false-positive / intentional format locked via `content_sha256` |
 | **Deferred (`deferred`)** | 0 | Intentionally parked for a later maintenance wave |
 
@@ -28,9 +28,9 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | [2. Archive Outright (Retire Without Replacement)](#2-archive-outright-retire-without-replacement) | 0 | 0 | 0 | 0 | `retire_article` (`mode="archive"`) |
 | [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 3 | 0 | 3 | 0 | `update_article` + `retire_article` |
 | [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 5 | 18 | 0 | `review_article` |
-| [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 0 | 17 | 0 | `update_article` / `simplify_article` |
+| [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 1 | 16 | 0 | `update_article` / `simplify_article` |
 | [Exemption Registry](#exemption-registry) | 3 | 0 | 0 | 3 | — |
-| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-6--69-complete) | 69 | 6 | 63 | 0 | `update_article` |
+| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-7--69-complete) | 69 | 7 | 62 | 0 | `update_article` |
 
 ---
 
@@ -121,7 +121,7 @@ Remaining undated articles (`git log` creation date backfill), ISO dates, YAML f
 | `TRIAGE-033` | [The Hero's Journey in Tech: A Framework for Understanding Product Transformation](../articles/philosophy/heros-journey-tech-quest.md) | `philosophy` | 529 | `2.1` | `queued` | `update_article` | 529w philosophy essay missing **Date:** and ## Related Articles. **Next:** Recover **Date:** from git history and add ## Related Articles via update_article. |
 | `TRIAGE-047` | [Random Acts of Kindness](../articles/philosophy/random-acts-of-kindness.md) | `philosophy` | 215 | `2.1` | `triaged` | `update_article` | Brief personal ethics reflection under articles/philosophy/ containing zero software tooling recommendations (invariant1_oss_severity = 0.0; Scope & Licensing Note N/A); missing Invariant 3 ## Related Articles and ## Changelog. **Next:** Run update_article to add Invariant 3 ## Related Articles and ## Changelog (and optionally enrich reflection depth during hygiene). |
 | `TRIAGE-030` | [Scaling From 0 to a Million Users: A Comprehensive Guide](../articles/devops/scaling-from-0-to-million.md) | `devops` | 788 | `2.0` | `queued` | `update_article` | 788w scaling guide missing **Date:** and ## Related Articles. **Next:** Recover **Date:** from git history and add ## Related Articles via update_article. |
-| `TRIAGE-034` | [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](../articles/philosophy/vendor-lock-in-fable.md) | `philosophy` | 635 | `1.8` | `queued` | `update_article` | 635w intentional fable (4 inbound links) missing **Date:** and ## Related Articles; prose length is deliberate and exempt from deep rewrite. **Next:** Recover **Date:** from git history and add ## Related Articles via update_article; preserve concise fable prose intact (do not treat as thin stub). |
+| `TRIAGE-034` | [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](../articles/philosophy/vendor-lock-in-fable.md) | `philosophy` | 635 | `1.8` | `resolved` | `update_article` | 635w intentional fable (4 inbound links) missing **Date:** and ## Related Articles; prose length is deliberate and exempt from deep rewrite. **Resolved:** [vendor-lock-in-fable-review.md](../reviews/philosophy/vendor-lock-in-fable-review.md) |
 
 ---
 
@@ -137,12 +137,12 @@ Articles verified as intentional prose or valid lock-in critiques are locked by 
 
 ---
 
-## Batch `## Related Articles` Backfill Tracker (6 / 69 Complete)
+## Batch `## Related Articles` Backfill Tracker (7 / 69 Complete)
 
-All **69** active articles tracked for `## Related Articles` backfill are listed below (`63` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
+All **69** active articles tracked for `## Related Articles` backfill are listed below (`62` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
 
 <details>
-<summary>View all 69 articles tracked for ## Related Articles (6 / 69 complete)</summary>
+<summary>View all 69 articles tracked for ## Related Articles (7 / 69 complete)</summary>
 
 | # | Article | Category | Primary Triage ID | Status |
 | :-: | :--- | :--- | :--- | :--- |
@@ -200,7 +200,7 @@ All **69** active articles tracked for `## Related Articles` backfill are listed
 | 52 | [Postmortem: An Emotional Retrospective](../articles/philosophy/postmortem-emotional-retrospective.md) | `philosophy` | `TRIAGE-046` | `pending` |
 | 53 | [Random Acts of Kindness](../articles/philosophy/random-acts-of-kindness.md) | `philosophy` | `TRIAGE-047` | `pending` |
 | 54 | [The Domino Effect: From Physical Mechanics to Systems Architecture and Human Behavior](../articles/philosophy/the-domino-effect-mechanics-systems-behavior.md) | `philosophy` | — | `pending` |
-| 55 | [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](../articles/philosophy/vendor-lock-in-fable.md) | `philosophy` | `TRIAGE-034` | `pending` |
+| 55 | [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](../articles/philosophy/vendor-lock-in-fable.md) | `philosophy` | `TRIAGE-034` | `resolved` |
 | 56 | [Balancing Reuse vs. Functional Script Steps: Arguments and Counter-Arguments](../articles/testing/balancing-reuse-vs-functional-steps.md) | `testing` | `TRIAGE-028` | `pending` |
 | 57 | [Implementing Self-Healing Test Scripts with Mocha and Chai](../articles/testing/self-healing-test-scripts-mocha-chai.md) | `testing` | `TRIAGE-027` | `pending` |
 | 58 | [Burp Proxy Alternatives: Open Source and Free Libraries](../articles/tools/burp-proxy-alternatives.md) | `tools` | `TRIAGE-012` | `pending` |

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-12",
+  "updated_date": "2026-12-13",
   "corpus_snapshot": {
     "active_articles": 122,
     "reviewed_articles": 17,
@@ -1249,12 +1249,12 @@
       "recommended_action": "Recover **Date:** from git history and add ## Related Articles via update_article; preserve concise fable prose intact (do not treat as thin stub).",
       "recommended_replacement_slug": null,
       "target_skill": "update_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "c47108c1590e336daa5edaf25bc982391c3e9e4c8cd7e666ba08e16231f49d1d",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-13",
+      "resolved_date": "2026-12-13",
+      "resolution_ref": "reviews/philosophy/vendor-lock-in-fable-review.md",
       "disposition_reason": "635w intentional fable (4 inbound links) missing **Date:** and ## Related Articles; prose length is deliberate and exempt from deep rewrite."
     },
     {
@@ -2248,8 +2248,9 @@
       "title": "The Day the Observatory Went Dark: A Fable About Vendor Lock-in",
       "category": "philosophy",
       "linked_triage_id": "TRIAGE-034",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "resolved",
+      "last_updated": "2026-12-13",
+      "resolution_ref": "reviews/philosophy/vendor-lock-in-fable-review.md"
     },
     {
       "article_path": "articles/testing/balancing-reuse-vs-functional-steps.md",
