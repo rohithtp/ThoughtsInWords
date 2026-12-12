@@ -74,11 +74,11 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
   * [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](./articles/devops/open-source-autonomous-kubernetes-remediation.md) *(Dec 8, 2026)* `[NEW]`
   * [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](./articles/ai/open-source-agentic-design-to-code-workflows.md) *(Dec 6, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](./articles/tools/decoupling-modern-code-editor.md) *(Updated Dec 13, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
   * [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](./articles/philosophy/vendor-lock-in-fable.md) *(Updated Dec 13, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
   * [File Over App: A Manifesto for Digital Longevity](./articles/philosophy/file-over-app-manifesto.md) *(Updated Dec 13, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
   * [Human in the Loop (HITL) AI](./articles/ai/human-in-the-loop.md) *(Updated Dec 12, 2026 — Rewrote stub into an evergreen architecture and socio-technical guide on HITL/HOTL/HIC oversight topologies, calibrated risk-tiered routing, durable TOCTOU-safe checkpointing, cognitive/organizational failure modes, and pure open-source primitives; added Mermaid diagrams, trade-off matrices, primary references, and cross-category links)* `[UPDATED]`
   * [Open-Source Alternatives to Taskade: Local-First Outliners, Self-Hosted Kanban, and Local AI Workspaces](./articles/tools/taskade-open-source-alternatives.md) *(Updated Dec 9, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
-  * [Open-Source Markdown Authoring and Portable Document Publishing Workflows](./articles/tools/markdown-editors-for-scribd-upload.md) *(Updated Dec 7, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements. Note: per strict single-writer partitioning, repo-level indexes (README.md, articles/README.md, articles/CHANGELOG.md, reviews/README.md, and the review report) were left untouched for Stages 4-5)* `[UPDATED]`
 
 ### Browse by Topic
 

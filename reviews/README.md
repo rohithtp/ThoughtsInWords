@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](../articles/tools/decoupling-modern-code-editor.md) | `tools` | [Review Report](tools/decoupling-modern-code-editor-review.md) | `2.8` | `9.4` | `+6.6` | Dec 13, 2026 |
 | [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](../articles/philosophy/vendor-lock-in-fable.md) | `philosophy` | [Review Report](philosophy/vendor-lock-in-fable-review.md) | `2.7` | `9.4` | `+6.7` | Dec 13, 2026 |
 | [File Over App: A Manifesto for Digital Longevity](../articles/philosophy/file-over-app-manifesto.md) | `philosophy` | [Review Report](philosophy/file-over-app-manifesto-review.md) | `5.1` | `9.2` | `+4.1` | Dec 13, 2026 |
 | [Human in the Loop (HITL) AI](../articles/ai/human-in-the-loop.md) | `ai` | [Review Report](ai/human-in-the-loop-review.md) | `3.0` | `9.3` | `+6.3` | Dec 12, 2026 |
