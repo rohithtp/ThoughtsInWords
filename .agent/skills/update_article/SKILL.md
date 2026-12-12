@@ -22,13 +22,14 @@ run_workflow(
         "mode": "update",
         "article_path": "articles/<category>/<slug>.md",
         "instructions": "Expand failure modes and refresh reciprocal links.",
+        "allow_link_replacement": False,  # optional: set True only for intentional dead-URL repairs (logged in audit)
         "triage_id": "TRIAGE-001",  # optional: auto-resolves article_path & marks resolved on completion
     },
     Description="Run scoped hybrid article update workflow",
 )
 ```
 
-* `run_content_workflow.py` snapshots baseline links and `**Date:**`, validates updates against [`CONTENT_MUTATION_RESULT_SCHEMA`](../review_article/scripts/schemas.py) and `verify_article_mutation()`, and reconciles both the target article and `reciprocal_articles_touched` via [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py).
+* `run_content_workflow.py` snapshots baseline links and `**Date:**`, validates updates against [`CONTENT_MUTATION_RESULT_SCHEMA`](../review_article/scripts/schemas.py) and `verify_article_mutation()` (with a bounded max-1 Stage 3 repair retry and explicit audit logging when `allow_link_replacement=True`), and reconciles both the target article and `reciprocal_articles_touched` via [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py).
 
 ## Usage
 

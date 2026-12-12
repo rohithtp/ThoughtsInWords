@@ -74,6 +74,8 @@ MODE_TO_ACTION: dict[str, str] = {
     "simplify": "Simplified",
 }
 
+MAX_REPAIR_RETRIES = 1
+
 ARTICLE_PATH_RE = re.compile(r"^articles/([a-z0-9-]+)/([a-z0-9-]+)\.md$")
 
 
@@ -233,22 +235,13 @@ def _normalize_items(
     return normalized
 
 
-def _build_scoped_prompt(
-    mode: str,
+def _build_scoped_standing_prompt(
     action: str,
     item: dict[str, Any],
-    wf_args: dict[str, Any],
-    today_long: str,
-    today_short: str,
-    baseline: dict[str, Any],
     is_batch: bool = False,
 ) -> str:
     rel_path = item["article_path"]
     category = rel_path.split("/", 2)[1]
-    instructions = item.get("instructions") or wf_args.get("instructions") or ""
-    source_url = item.get("source_url") or wf_args.get("source_url") or ""
-    title_hint = item.get("title") or wf_args.get("title") or ""
-
     batch_guard = (
         "- BATCH ISOLATION: Do NOT edit sibling articles or shared files during parallel batch runs; "
         "restrict mutations strictly to your assigned target article.\n"
@@ -268,6 +261,29 @@ def _build_scoped_prompt(
         "  * Invariant 2: Lowercase `kebab-case.md` layout inside existing `articles/<category>/` directories.\n"
         "  * Invariant 3: Bottom section order `## Related Articles` (2-3 valid relative `.md` links) -> `## References` (if present) -> `## Changelog` (at very bottom, reverse chronological).\n"
     )
+
+    return (
+        "You are a Scoped Content Agent for ThoughtsInWords.\n\n"
+        f"{shared_guard}\n"
+        f"Assigned action: `{action}`."
+    )
+
+
+def _build_scoped_turn1_prompt(
+    mode: str,
+    action: str,
+    item: dict[str, Any],
+    wf_args: dict[str, Any],
+    today_long: str,
+    today_short: str,
+    baseline: dict[str, Any],
+    allow_link_replacement: bool = False,
+) -> str:
+    rel_path = item["article_path"]
+    category = rel_path.split("/", 2)[1]
+    instructions = item.get("instructions") or wf_args.get("instructions") or ""
+    source_url = item.get("source_url") or wf_args.get("source_url") or ""
+    title_hint = item.get("title") or wf_args.get("title") or ""
 
     extra_lines: list[str] = []
     if title_hint:
@@ -294,6 +310,13 @@ def _build_scoped_prompt(
             extra_lines.append(f"  * Extended Brief Notes (read-only): `{idea_brief['brief_path']}`")
     extra_block = ("\n".join(extra_lines) + "\n") if extra_lines else ""
 
+    link_rule = (
+        f"- LINK REPLACEMENT AUDIT MODE ENABLED: You may replace or remove dead/non-OSS URLs from the {baseline['link_count']} baseline links, "
+        "but you MUST preserve all other valid citations and document any replaced/removed URLs in `## Changelog`.\n"
+        if allow_link_replacement
+        else f"- Preserve ALL {baseline['link_count']} existing links/citations and `## References`.\n"
+    )
+
     if mode == "create":
         mode_guidance = (
             f"MODE: Create New Article (`action: '{action}'`)\n"
@@ -309,29 +332,46 @@ def _build_scoped_prompt(
             f"MODE: Update Existing Article (`action: '{action}'`)\n"
             f"- Read `{rel_path}` completely before editing.\n"
             f"- PRESERVE immutable `**Date:** {orig_date}` and add/update `**Last Updated:** {today_long}` directly beneath it.\n"
-            f"- Preserve ALL {baseline['link_count']} existing links/citations and `## References`.\n"
+            f"{link_rule}"
             f"- Prepend `- **{today_short}:** <concise summary>.` to `## Changelog` at the very bottom (seeding `Initial publication.` if missing).\n"
             "- List any sibling articles modified for reciprocal cross-links in `reciprocal_articles_touched`.\n"
         )
     else:  # simplify
         orig_date = baseline.get("original_date") or "<existing Date>"
+        simplify_link_rule = (
+            f"- LINK REPLACEMENT AUDIT MODE ENABLED: You may replace or remove dead/non-OSS URLs from the {baseline['link_count']} baseline links, "
+            "while preserving all other markdown links, citations, `## References`, `## Related Articles`, and prior `## Changelog` entries.\n"
+            if allow_link_replacement
+            else (
+                f"- CRITICAL ZERO-LOSS GUARANTEE: Preserve 100% of the {baseline['link_count']} existing markdown links, citations, `## References`, "
+                "`## Related Articles`, and prior `## Changelog` entries.\n"
+            )
+        )
         mode_guidance = (
             f"MODE: Simplify & Refactor Article (`action: '{action}'`)\n"
             f"- Read `{rel_path}` completely before editing.\n"
             "- Normalize header hierarchy (`#` -> `##` -> `###`), break up dense paragraphs/cluttered lists, add blank lines around headings/lists, "
             "and add a Mermaid diagram if complex structure warrants visualization.\n"
             f"- PRESERVE immutable `**Date:** {orig_date}` and add/update `**Last Updated:** {today_long}` directly beneath it.\n"
-            f"- CRITICAL ZERO-LOSS GUARANTEE: Preserve 100% of the {baseline['link_count']} existing markdown links, citations, `## References`, "
-            "`## Related Articles`, and prior `## Changelog` entries.\n"
+            f"{simplify_link_rule}"
             f"- Prepend `- **{today_short}:** Simplified formatting and structure (preserving all references and links).` to `## Changelog`.\n"
         )
 
     return (
-        f"You are a Scoped Content Agent for ThoughtsInWords.\n\n"
-        f"{shared_guard}\n"
         f"{mode_guidance}"
         f"{extra_block}\n"
         "Return your final structured JSON payload strictly via `finish` matching CONTENT_MUTATION_RESULT_SCHEMA."
+    )
+
+
+def _build_repair_prompt(rel_path: str, action: str, error_msg: str) -> str:
+    return (
+        f"STAGE 3 DETERMINISTIC GATE FAILURE for `{rel_path}` (`action: '{action}'`):\n"
+        f"`{error_msg}`\n\n"
+        "Repair Instructions:\n"
+        f"1. Re-read `{rel_path}` on disk and fix the exact invariant, header, section-order, link-retention, or JSON schema issue reported above.\n"
+        "2. Stay strictly within your scoped write boundary (never edit singleton READMEs, CHANGELOG.md, or JSON ledgers).\n"
+        "3. Re-submit your corrected JSON payload via `finish` matching CONTENT_MUTATION_RESULT_SCHEMA."
     )
 
 
@@ -364,6 +404,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
 
     model = wf_args.get("model")
     chain_review = bool(wf_args.get("chain_review", False))
+    allow_link_replacement = bool(wf_args.get("allow_link_replacement", False))
     dry_run = bool(wf_args.get("dry_run", False))
 
     today_dt = datetime.now()
@@ -422,97 +463,146 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
 
     log_fn(
         f"Validated {len(items)} target article(s) for mode='{mode}' "
-        f"(action='{action}', workspace='{workspace}')."
+        f"(action='{action}', workspace='{workspace}', allow_link_replacement={allow_link_replacement})."
     )
+    if allow_link_replacement and mode in {"update", "simplify"}:
+        log_fn(
+            f"AUDIT: allow_link_replacement=True enabled for mode='{mode}' across {len(items)} target article(s); "
+            "any dropped or replaced links will be explicitly audited in Stage 3."
+        )
 
     # ------------------------------------------------------------------
-    # Stage 2: Scoped Content Subagent Execution
+    # Stage 2: Scoped Content Subagent Execution (Stateful Handles)
     # ------------------------------------------------------------------
     phase_fn("Stage 2: Scoped Content Subagent Execution")
 
-    def _launch_item(item: dict[str, Any]) -> Any:
-        rel_path = item["article_path"]
-        prompt = _build_scoped_prompt(
-            mode=mode,
-            action=action,
-            item=item,
-            wf_args=wf_args,
-            today_long=today_long,
-            today_short=today_short,
-            baseline=baselines[rel_path],
-            is_batch=(len(items) > 1),
-        )
-        kwargs: dict[str, Any] = {
-            "schema": CONTENT_MUTATION_RESULT_SCHEMA,
-            "role": f"Content {action}: {Path(rel_path).name}",
-            "workspace": workspace,
-        }
-        if model:
-            kwargs["model"] = model
-        return agent_fn(prompt, **kwargs)
-
-    if len(items) == 1:
-        raw_results = [await _launch_item(items[0])]
-    else:
-        raw_results = await parallel_fn(items, _launch_item)
-
-    # ------------------------------------------------------------------
-    # Stage 3: Deterministic Pre-Handoff Article & Link-Retention Gate
-    # ------------------------------------------------------------------
-    phase_fn("Stage 3: Deterministic Pre-Handoff Article & Link-Retention Gate")
+    handles: list[Any] = []
     handoffs: list[dict[str, Any]] = []
     verified_articles: list[dict[str, Any]] = []
 
-    for item, result in zip(items, raw_results):
-        rel_path = item["article_path"]
-        validate_against_schema(result, CONTENT_MUTATION_RESULT_SCHEMA, f"content_result[{rel_path}]")
-        if result["article_path"] != rel_path:
-            raise SchemaValidationError(
-                f"Subagent returned mismatched article_path {result['article_path']!r}; expected {rel_path!r}."
+    try:
+        for item in items:
+            rel_path = item["article_path"]
+            standing_prompt = _build_scoped_standing_prompt(
+                action=action,
+                item=item,
+                is_batch=(len(items) > 1),
             )
-        if result["action"] != action:
-            raise SchemaValidationError(
-                f"Subagent returned mismatched action {result['action']!r}; expected {action!r}."
-            )
-
-        abs_path = safe_repo_path(repo_root, rel_path)
-        if not abs_path.is_file():
-            raise FileNotFoundError(f"Expected article was not written to disk: {abs_path}")
-        after_text = abs_path.read_text(encoding="utf-8")
-
-        gate = verify_article_mutation(
-            before_text=baselines[rel_path]["before_text"],
-            after_text=after_text,
-            action=action,
-            enforce_link_retention=(action in {"Simplified", "Updated"}),
-        )
-
-        handoff: dict[str, Any] = {
-            "action": action,
-            "article_path": rel_path,
-            "title": result["title"],
-            "date": gate["date"],
-            "changelog_summary": result["changelog_summary"],
-        }
-        if gate["last_updated"]:
-            handoff["last_updated"] = gate["last_updated"]
-        elif result.get("last_updated"):
-            handoff["last_updated"] = result["last_updated"]
-
-        recip_list = result.get("reciprocal_articles_touched") or []
-        if recip_list:
-            handoff["reciprocal_articles_touched"] = recip_list
-
-        validate_against_schema(handoff, INDEX_HANDOFF_SCHEMA, f"handoff[{rel_path}]")
-        handoffs.append(handoff)
-        verified_articles.append(
-            {
-                "article_path": rel_path,
-                "title": result["title"],
-                "retained_links_count": gate["retained_links_count"],
-                "reciprocal_articles_touched": recip_list,
+            kwargs: dict[str, Any] = {
+                "role": f"Content {action}: {Path(rel_path).name}",
+                "workspace": workspace,
             }
-        )
+            if model:
+                kwargs["model"] = model
+            handles.append(agent_fn(standing_prompt, **kwargs))
+
+        turn1_tasks = [
+            (
+                handle,
+                _build_scoped_turn1_prompt(
+                    mode=mode,
+                    action=action,
+                    item=item,
+                    wf_args=wf_args,
+                    today_long=today_long,
+                    today_short=today_short,
+                    baseline=baselines[item["article_path"]],
+                    allow_link_replacement=allow_link_replacement,
+                ),
+            )
+            for item, handle in zip(items, handles)
+        ]
+
+        if len(turn1_tasks) == 1:
+            raw_results = [await turn1_tasks[0][0](turn1_tasks[0][1], schema=CONTENT_MUTATION_RESULT_SCHEMA)]
+        else:
+            raw_results = await parallel_fn(
+                turn1_tasks,
+                lambda pair: pair[0](pair[1], schema=CONTENT_MUTATION_RESULT_SCHEMA),
+            )
+        del turn1_tasks
+
+        # ------------------------------------------------------------------
+        # Stage 3: Deterministic Pre-Handoff Article & Link-Retention Gate
+        # ------------------------------------------------------------------
+        phase_fn("Stage 3: Deterministic Pre-Handoff Article & Link-Retention Gate")
+
+        for item, handle, result in zip(items, handles, raw_results):
+            rel_path = item["article_path"]
+            repair_retries_used = 0
+            while True:
+                try:
+                    validate_against_schema(result, CONTENT_MUTATION_RESULT_SCHEMA, f"content_result[{rel_path}]")
+                    if result["article_path"] != rel_path:
+                        raise SchemaValidationError(
+                            f"Subagent returned mismatched article_path {result['article_path']!r}; expected {rel_path!r}."
+                        )
+                    if result["action"] != action:
+                        raise SchemaValidationError(
+                            f"Subagent returned mismatched action {result['action']!r}; expected {action!r}."
+                        )
+
+                    abs_path = safe_repo_path(repo_root, rel_path)
+                    if not abs_path.is_file():
+                        raise FileNotFoundError(f"Expected article was not written to disk: {abs_path}")
+                    after_text = abs_path.read_text(encoding="utf-8")
+
+                    gate = verify_article_mutation(
+                        before_text=baselines[rel_path]["before_text"],
+                        after_text=after_text,
+                        action=action,
+                        enforce_link_retention=(action in {"Simplified", "Updated"} and not allow_link_replacement),
+                    )
+
+                    handoff: dict[str, Any] = {
+                        "action": action,
+                        "article_path": rel_path,
+                        "title": result["title"],
+                        "date": gate["date"],
+                        "changelog_summary": result["changelog_summary"],
+                    }
+                    if gate["last_updated"]:
+                        handoff["last_updated"] = gate["last_updated"]
+                    elif result.get("last_updated"):
+                        handoff["last_updated"] = result["last_updated"]
+
+                    recip_list = result.get("reciprocal_articles_touched") or []
+                    if recip_list:
+                        handoff["reciprocal_articles_touched"] = recip_list
+
+                    validate_against_schema(handoff, INDEX_HANDOFF_SCHEMA, f"handoff[{rel_path}]")
+                    break
+                except (SchemaValidationError, FileNotFoundError) as exc:
+                    if repair_retries_used >= MAX_REPAIR_RETRIES:
+                        log_fn(f"GATE_FAILED [retries_exhausted={repair_retries_used}] {rel_path}: {exc}")
+                        raise
+                    repair_retries_used += 1
+                    log_fn(
+                        f"RETRY [{repair_retries_used}/{MAX_REPAIR_RETRIES}] Stage 3 gate failed for {rel_path}: {exc}. "
+                        "Requesting bounded repair turn."
+                    )
+                    repair_prompt = _build_repair_prompt(rel_path, action, str(exc))
+                    result = await handle(repair_prompt, schema=CONTENT_MUTATION_RESULT_SCHEMA)
+
+            if allow_link_replacement and gate["dropped_links"]:
+                log_fn(
+                    f"AUDIT [{rel_path}]: allow_link_replacement=True permitted removal/replacement of "
+                    f"{len(gate['dropped_links'])} link(s): {gate['dropped_links']}"
+                )
+
+            handoffs.append(handoff)
+            verified_articles.append(
+                {
+                    "article_path": rel_path,
+                    "title": result["title"],
+                    "retained_links_count": gate["retained_links_count"],
+                    "dropped_links": gate["dropped_links"],
+                    "reciprocal_articles_touched": recip_list,
+                    "repair_retries_used": repair_retries_used,
+                }
+            )
+    finally:
+        handles.clear()
 
     log_fn(f"Passed deterministic pre-handoff invariant & link-retention gate for {len(handoffs)} article(s).")
 
@@ -597,7 +687,9 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     summary = {
         "mode": mode,
         "action": action,
+        "allow_link_replacement": allow_link_replacement,
         "processed_count": len(verified_articles),
+        "total_repair_retries": sum(a["repair_retries_used"] for a in verified_articles),
         "articles": verified_articles,
         "handoffs": handoffs,
         "idea_published_ids": idea_published_ids,
@@ -629,88 +721,141 @@ def _run_self_test() -> None:
         # 1. Test mode="create"
         new_rel = "articles/devops/hybrid-demo.md"
 
-        def _make_mock_env(wf_args: dict[str, Any], drop_link: bool = False) -> tuple[dict[str, Any], list[str]]:
+        def _make_mock_env(
+            wf_args: dict[str, Any],
+            drop_link: bool = False,
+            repair_on_retry: bool = False,
+        ) -> tuple[dict[str, Any], list[str], list[str], dict[str, int]]:
             phases_seen: list[str] = []
+            logs_seen: list[str] = []
+            handle_calls: dict[str, int] = {}
 
-            async def _mock_agent(prompt: str, schema: dict[str, Any] | None = None, role: str = "", **kw: Any) -> dict[str, Any]:
-                assert schema == CONTENT_MUTATION_RESULT_SCHEMA
-                if len(wf_args.get("article_paths") or []) > 1:
-                    assert kw.get("workspace") == "inherit"
-                mode = wf_args["mode"]
-                m_path = re.search(r"Target article:\s*`([^`]+)`", prompt)
-                assert m_path, f"Missing target path in prompt: {prompt}"
-                target_rel = m_path.group(1)
-                abs_target = tmp_root / target_rel
+            class _MockContentHandle:
+                def __init__(self, standing_prompt: str, role: str) -> None:
+                    self.standing_prompt = standing_prompt
+                    self.role = role
+                    m_path = re.search(r"Target article:\s*`([^`]+)`", standing_prompt)
+                    assert m_path, f"Missing target path in standing prompt: {standing_prompt}"
+                    self.target_rel = m_path.group(1)
+                    handle_calls[self.target_rel] = 0
 
-                if mode == "create":
-                    abs_target.write_text(
-                        "# Hybrid Control Plane Demo\n\n"
-                        "**Date:** November 20, 2026\n\n"
-                        "> **Scope & Licensing Note:** This article strictly covers pure open-source systems. "
-                        "Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.\n\n"
-                        "## Summary\n\nDemo with [Sibling Guide](sibling-guide.md) and [Spec](https://example.org/spec).\n\n"
-                        "## Related Articles\n\n"
-                        "- [Sibling Guide](sibling-guide.md) — baseline context.\n\n"
-                        "## References\n\n"
-                        "- [Spec](https://example.org/spec)\n\n"
-                        "## Changelog\n\n"
-                        "- **Nov 20, 2026:** Initial publication.\n",
-                        encoding="utf-8",
-                    )
-                    return {
-                        "action": "Added",
-                        "article_path": target_rel,
-                        "title": "Hybrid Control Plane Demo",
-                        "date": "November 20, 2026",
-                        "changelog_summary": "Created hybrid control plane demo article",
-                        "reciprocal_articles_touched": ["articles/devops/sibling-guide.md"],
-                    }
+                async def __call__(self, turn_prompt: str, schema: dict[str, Any] | None = None) -> dict[str, Any]:
+                    assert schema == CONTENT_MUTATION_RESULT_SCHEMA
+                    handle_calls[self.target_rel] += 1
+                    turn = handle_calls[self.target_rel]
+                    mode = wf_args["mode"]
+                    target_rel = self.target_rel
+                    abs_target = tmp_root / target_rel
 
-                if mode == "update":
+                    if turn > 1:
+                        assert "STAGE 3 DETERMINISTIC GATE FAILURE" in turn_prompt
+                        if repair_on_retry:
+                            # Restore dropped link or add missing Last Updated on repair turn
+                            existing = abs_target.read_text(encoding="utf-8")
+                            if "https://example.org/spec" not in existing and "https://example.org/replacement" not in existing:
+                                existing = existing.replace("Spec", "[Spec](https://example.org/spec)")
+                            if "**Last Updated:**" not in existing:
+                                existing = existing.replace(
+                                    "**Date:** November 20, 2026\n",
+                                    "**Date:** November 20, 2026\n**Last Updated:** November 20, 2026\n",
+                                )
+                            abs_target.write_text(existing, encoding="utf-8")
+                            return {
+                                "action": MODE_TO_ACTION[mode],
+                                "article_path": target_rel,
+                                "title": "Hybrid Control Plane Demo",
+                                "date": "November 20, 2026",
+                                "last_updated": "November 20, 2026",
+                                "changelog_summary": "Repaired missing header/link on Stage 3 retry",
+                            }
+
+                    if mode == "create":
+                        abs_target.write_text(
+                            "# Hybrid Control Plane Demo\n\n"
+                            "**Date:** November 20, 2026\n\n"
+                            "> **Scope & Licensing Note:** This article strictly covers pure open-source systems. "
+                            "Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.\n\n"
+                            "## Summary\n\nDemo with [Sibling Guide](sibling-guide.md) and [Spec](https://example.org/spec).\n\n"
+                            "## Related Articles\n\n"
+                            "- [Sibling Guide](sibling-guide.md) — baseline context.\n\n"
+                            "## References\n\n"
+                            "- [Spec](https://example.org/spec)\n\n"
+                            "## Changelog\n\n"
+                            "- **Nov 20, 2026:** Initial publication.\n",
+                            encoding="utf-8",
+                        )
+                        return {
+                            "action": "Added",
+                            "article_path": target_rel,
+                            "title": "Hybrid Control Plane Demo",
+                            "date": "November 20, 2026",
+                            "changelog_summary": "Created hybrid control plane demo article",
+                            "reciprocal_articles_touched": ["articles/devops/sibling-guide.md"],
+                        }
+
+                    if mode == "update":
+                        existing = abs_target.read_text(encoding="utf-8")
+                        if repair_on_retry and turn == 1:
+                            # Intentionally omit **Last Updated:** on Turn 1 to trigger bounded Stage 3 repair
+                            updated = existing.replace(
+                                "## Changelog\n\n",
+                                "## Changelog\n\n- **Nov 20, 2026:** Expanded architecture section.\n",
+                            )
+                        else:
+                            updated = existing.replace(
+                                "**Date:** November 20, 2026\n",
+                                "**Date:** November 20, 2026\n**Last Updated:** November 20, 2026\n",
+                            ).replace(
+                                "## Changelog\n\n",
+                                "## Changelog\n\n- **Nov 20, 2026:** Expanded architecture section.\n",
+                            )
+                        if drop_link:
+                            updated = updated.replace(
+                                "[Spec](https://example.org/spec)",
+                                "[Replacement](https://example.org/replacement)",
+                            )
+                        abs_target.write_text(updated, encoding="utf-8")
+                        return {
+                            "action": "Updated",
+                            "article_path": target_rel,
+                            "title": "Hybrid Control Plane Demo",
+                            "date": "November 20, 2026",
+                            "last_updated": "November 20, 2026",
+                            "changelog_summary": "Expanded architecture section",
+                        }
+
+                    # mode == "simplify"
                     existing = abs_target.read_text(encoding="utf-8")
                     updated = existing.replace(
-                        "**Date:** November 20, 2026\n",
-                        "**Date:** November 20, 2026\n**Last Updated:** November 20, 2026\n",
-                    ).replace(
-                        "## Changelog\n\n",
-                        "## Changelog\n\n- **Nov 20, 2026:** Expanded architecture section.\n",
+                        "**Date:** November 10, 2026\n",
+                        "**Date:** November 10, 2026\n**Last Updated:** November 20, 2026\n",
                     )
+                    if "**Last Updated:**" not in updated:
+                        updated = updated.replace(
+                            "**Date:** November 20, 2026\n",
+                            "**Date:** November 20, 2026\n**Last Updated:** November 20, 2026\n",
+                        )
+                    updated = updated.replace(
+                        "## Changelog\n\n",
+                        "## Changelog\n\n- **Nov 20, 2026:** Simplified formatting.\n",
+                    )
+                    if drop_link:
+                        updated = updated.replace("[Spec](https://example.org/spec)", "Spec")
                     abs_target.write_text(updated, encoding="utf-8")
                     return {
-                        "action": "Updated",
+                        "action": "Simplified",
                         "article_path": target_rel,
-                        "title": "Hybrid Control Plane Demo",
-                        "date": "November 20, 2026",
+                        "title": abs_target.stem.replace("-", " ").title(),
+                        "date": "November 20, 2026" if "hybrid-demo" in target_rel else "November 10, 2026",
                         "last_updated": "November 20, 2026",
-                        "changelog_summary": "Expanded architecture section",
+                        "changelog_summary": "Simplified formatting and structure",
                     }
 
-                # mode == "simplify"
-                existing = abs_target.read_text(encoding="utf-8")
-                updated = existing.replace(
-                    "**Date:** November 10, 2026\n",
-                    "**Date:** November 10, 2026\n**Last Updated:** November 20, 2026\n",
-                )
-                if "**Last Updated:**" not in updated:
-                    updated = updated.replace(
-                        "**Date:** November 20, 2026\n",
-                        "**Date:** November 20, 2026\n**Last Updated:** November 20, 2026\n",
-                    )
-                updated = updated.replace(
-                    "## Changelog\n\n",
-                    "## Changelog\n\n- **Nov 20, 2026:** Simplified formatting.\n",
-                )
-                if drop_link:
-                    updated = updated.replace("[Spec](https://example.org/spec)", "Spec")
-                abs_target.write_text(updated, encoding="utf-8")
-                return {
-                    "action": "Simplified",
-                    "article_path": target_rel,
-                    "title": abs_target.stem.replace("-", " ").title(),
-                    "date": "November 20, 2026" if "hybrid-demo" in target_rel else "November 10, 2026",
-                    "last_updated": "November 20, 2026",
-                    "changelog_summary": "Simplified formatting and structure",
-                }
+            def _mock_agent(prompt: str | None = None, schema: dict[str, Any] | None = None, role: str = "", **kw: Any) -> Any:
+                assert schema is None, "Stage 2 content writers must be created as stateful handles"
+                if len(wf_args.get("article_paths") or []) > 1:
+                    assert kw.get("workspace") == "inherit"
+                return _MockContentHandle(prompt or "", role)
 
             async def _mock_parallel(items_list: list[Any], fn: Callable[[Any], Any]) -> list[Any]:
                 return await asyncio.gather(*(fn(item) for item in items_list))
@@ -718,28 +863,66 @@ def _run_self_test() -> None:
             env: dict[str, Any] = {
                 "WORKSPACES": (str(tmp_root),),
                 "args": wf_args,
-                "log": lambda _msg: None,
+                "log": logs_seen.append,
                 "phase": phases_seen.append,
                 "agent": _mock_agent,
                 "parallel": _mock_parallel,
             }
-            return env, phases_seen
+            return env, phases_seen, logs_seen, handle_calls
 
         # Run create
-        create_env, create_phases = _make_mock_env({"mode": "create", "article_path": new_rel, "dry_run": True})
+        create_env, create_phases, _, create_calls = _make_mock_env(
+            {"mode": "create", "article_path": new_rel, "dry_run": True}
+        )
         res_create = asyncio.run(run_pipeline(create_env))
         assert len(create_phases) == 4
         assert res_create["processed_count"] == 1
+        assert res_create["total_repair_retries"] == 0
+        assert create_calls[new_rel] == 1
         assert res_create["handoffs"][0]["reciprocal_articles_touched"] == ["articles/devops/sibling-guide.md"]
 
         # Run update
-        update_env, _ = _make_mock_env({"mode": "update", "article_path": new_rel, "dry_run": True})
+        update_env, _, _, update_calls = _make_mock_env({"mode": "update", "article_path": new_rel, "dry_run": True})
         res_update = asyncio.run(run_pipeline(update_env))
         assert res_update["action"] == "Updated"
         assert res_update["articles"][0]["retained_links_count"] == 2
+        assert res_update["articles"][0]["repair_retries_used"] == 0
+        assert update_calls[new_rel] == 1
+
+        # P2-2: Recoverable Stage 3 SchemaValidationError on Turn 1 -> bounded Turn 2 repair succeeds
+        saved_hybrid = (tmp_root / new_rel).read_text(encoding="utf-8")
+        (tmp_root / new_rel).write_text(
+            saved_hybrid.replace("**Last Updated:** November 20, 2026\n", ""),
+            encoding="utf-8",
+        )
+        repair_env, _, repair_logs, repair_calls = _make_mock_env(
+            {"mode": "update", "article_path": new_rel, "dry_run": True},
+            repair_on_retry=True,
+        )
+        res_repair = asyncio.run(run_pipeline(repair_env))
+        assert res_repair["total_repair_retries"] == 1
+        assert res_repair["articles"][0]["repair_retries_used"] == 1
+        assert repair_calls[new_rel] == 2
+        assert any("RETRY [1/1]" in ln for ln in repair_logs), f"Expected RETRY log, got {repair_logs}"
+
+        # P2-1: allow_link_replacement=True permits intentional URL replacement with explicit audit logging
+        (tmp_root / new_rel).write_text(saved_hybrid, encoding="utf-8")
+        replace_env, _, replace_logs, replace_calls = _make_mock_env(
+            {"mode": "update", "article_path": new_rel, "allow_link_replacement": True, "dry_run": True},
+            drop_link=True,
+        )
+        res_replace = asyncio.run(run_pipeline(replace_env))
+        assert res_replace["allow_link_replacement"] is True
+        assert res_replace["articles"][0]["dropped_links"] == ["https://example.org/spec"]
+        assert replace_calls[new_rel] == 1
+        assert any("AUDIT [" in ln and "https://example.org/spec" in ln for ln in replace_logs), (
+            f"Expected AUDIT log with replaced link, got {replace_logs}"
+        )
+        # Restore baseline hybrid-demo content with original Spec link for subsequent simplify tests
+        (tmp_root / new_rel).write_text(saved_hybrid, encoding="utf-8")
 
         # Run batch simplify across 2 files
-        batch_env, _ = _make_mock_env(
+        batch_env, _, _, batch_calls = _make_mock_env(
             {
                 "mode": "simplify",
                 "article_paths": [new_rel, "articles/devops/sibling-guide.md"],
@@ -748,9 +931,11 @@ def _run_self_test() -> None:
         )
         res_batch = asyncio.run(run_pipeline(batch_env))
         assert res_batch["processed_count"] == 2
+        assert res_batch["total_repair_retries"] == 0
+        assert batch_calls[new_rel] == 1 and batch_calls["articles/devops/sibling-guide.md"] == 1
 
         # Negative test: explicit workspace='share' must fail fast
-        share_env, _ = _make_mock_env(
+        share_env, _, _, _ = _make_mock_env(
             {"mode": "simplify", "article_path": new_rel, "workspace": "share", "dry_run": True}
         )
         try:
@@ -759,16 +944,18 @@ def _run_self_test() -> None:
         except ValueError:
             pass
 
-        # Negative test: dropped link during simplify must fail Stage 3 gate
-        drop_env, _ = _make_mock_env(
+        # Negative test: persistent dropped link during simplify must fail loudly after max-1 repair retry
+        drop_env, _, drop_logs, drop_calls = _make_mock_env(
             {"mode": "simplify", "article_path": new_rel, "dry_run": True},
             drop_link=True,
+            repair_on_retry=False,
         )
         try:
             asyncio.run(run_pipeline(drop_env))
             raise AssertionError("Expected SchemaValidationError when link was dropped during simplify")
         except SchemaValidationError:
-            pass
+            assert drop_calls[new_rel] == 2, f"Expected 2 attempts (1 initial + 1 repair retry), got {drop_calls[new_rel]}"
+            assert any("GATE_FAILED [retries_exhausted=1]" in ln for ln in drop_logs)
 
         # Closed-loop Phase 7C test: capture -> enrich -> pick -> create (idea_id handoff) -> mark-published -> verify
         (tmp_root / "reviews").mkdir(parents=True, exist_ok=True)
@@ -819,7 +1006,7 @@ def _run_self_test() -> None:
         pick_idea(tmp_root, iid, today_iso="2026-12-05")
 
         # Launch run_pipeline with ONLY idea_id (article_path auto-resolved from ideas/backlog.json)
-        idea_create_env, _ = _make_mock_env({"mode": "create", "idea_id": iid, "dry_run": True})
+        idea_create_env, _, _, _ = _make_mock_env({"mode": "create", "idea_id": iid, "dry_run": True})
         res_idea_create = asyncio.run(run_pipeline(idea_create_env))
         created_rel = res_idea_create["articles"][0]["article_path"]
         assert created_rel == "articles/devops/closed-loop-hybrid-idea.md"
@@ -893,7 +1080,7 @@ def _run_self_test() -> None:
             "## Changelog\n\n- **Nov 20, 2026:** Initial publication.\n",
             encoding="utf-8",
         )
-        t_upd_env, _ = _make_mock_env({"mode": "update", "triage_id": tid, "dry_run": True})
+        t_upd_env, _, _, _ = _make_mock_env({"mode": "update", "triage_id": tid, "dry_run": True})
         res_t_upd = asyncio.run(run_pipeline(t_upd_env))
         assert res_t_upd["articles"][0]["article_path"] == hygiene_rel
         resolve_triage_item(tmp_root, tid, hygiene_rel, today_iso="2026-12-06")

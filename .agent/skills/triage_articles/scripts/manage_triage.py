@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
 import glob
 import hashlib
 import json
@@ -30,6 +31,7 @@ import os
 import re
 import sys
 import tempfile
+from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -38,6 +40,9 @@ DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[4]
 SCHEMAS_DIR = DEFAULT_REPO_ROOT / ".agent" / "skills" / "review_article" / "scripts"
 if str(SCHEMAS_DIR) not in sys.path:
     sys.path.insert(0, str(SCHEMAS_DIR))
+
+CURRENT_SCHEMA_VERSION = 1
+SCHEMA_MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {}
 
 from schemas import (  # noqa: E402
     SchemaValidationError,
@@ -209,9 +214,44 @@ def _queue_paths(repo_root: Path) -> tuple[Path, Path]:
     return triage_dir / "queue.json", triage_dir / "README.md"
 
 
+def migrate_schema(
+    data: dict[str, Any],
+    target_version: int = CURRENT_SCHEMA_VERSION,
+    migrations: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
+    """Forward-migrate a triage queue payload to target_version before Draft-07 validation."""
+    if not isinstance(data, dict):
+        raise SchemaValidationError(f"triage/queue.json: expected JSON object, got {type(data).__name__}")
+    raw_version = data.get("schema_version")
+    if isinstance(raw_version, bool) or not isinstance(raw_version, int) or raw_version < 1:
+        raise SchemaValidationError(
+            f"triage/queue.json: invalid schema_version {raw_version!r}; expected positive integer."
+        )
+    if raw_version > target_version:
+        raise SchemaValidationError(
+            f"triage/queue.json: unsupported future schema_version {raw_version} (max supported: {target_version})."
+        )
+    if raw_version == target_version:
+        return data
+
+    registry = SCHEMA_MIGRATIONS if migrations is None else migrations
+    migrated = copy.deepcopy(data)
+    version = raw_version
+    while version < target_version:
+        step = registry.get(version)
+        if step is None:
+            raise SchemaValidationError(
+                f"triage/queue.json: missing schema migration handler from v{version} to v{version + 1}."
+            )
+        migrated = step(migrated)
+        version += 1
+        migrated["schema_version"] = version
+    return migrated
+
+
 def create_empty_queue(today_iso: str | None = None) -> dict[str, Any]:
     return {
-        "schema_version": 1,
+        "schema_version": CURRENT_SCHEMA_VERSION,
         "updated_date": _today_iso(today_iso),
         "corpus_snapshot": {
             "active_articles": 0,
@@ -230,7 +270,7 @@ def load_queue(repo_root: Path, create_if_missing: bool = False, today_iso: str 
         if create_if_missing:
             return create_empty_queue(today_iso)
         raise FileNotFoundError(f"Missing triage queue file: {queue_path}")
-    data = json.loads(queue_path.read_text(encoding="utf-8"))
+    data = migrate_schema(json.loads(queue_path.read_text(encoding="utf-8")))
     validate_against_schema(data, TRIAGE_QUEUE_SCHEMA, "triage/queue.json")
     return data
 
@@ -852,7 +892,7 @@ def verify_triage_integrity(repo_root: Path) -> list[str]:
         return errors
 
     try:
-        queue = json.loads(queue_path.read_text(encoding="utf-8"))
+        queue = migrate_schema(json.loads(queue_path.read_text(encoding="utf-8")))
         validate_against_schema(queue, TRIAGE_QUEUE_SCHEMA, "triage/queue.json")
     except (json.JSONDecodeError, SchemaValidationError) as exc:
         errors.append(f"[Check 11] Schema validation failed for triage/queue.json: {exc}")
@@ -1401,9 +1441,38 @@ def _run_self_test() -> None:
         except SchemaValidationError:
             pass
 
+        # P2-3: Forward schema migration dispatcher checks
+        v1_sample = create_empty_queue("2026-12-06")
+        assert migrate_schema(v1_sample) is v1_sample
+
+        def _migrate_v1_to_v2(doc: dict[str, Any]) -> dict[str, Any]:
+            doc["migrated_marker"] = True
+            return doc
+
+        v2_migrated = migrate_schema(v1_sample, target_version=2, migrations={1: _migrate_v1_to_v2})
+        assert v2_migrated["schema_version"] == 2 and v2_migrated["migrated_marker"] is True
+        assert v1_sample["schema_version"] == 1 and "migrated_marker" not in v1_sample
+
+        try:
+            migrate_schema({"schema_version": 99, "items": []}, target_version=1)
+            raise AssertionError("Expected SchemaValidationError for unsupported future schema_version")
+        except SchemaValidationError:
+            pass
+        try:
+            migrate_schema(v1_sample, target_version=2, migrations={})
+            raise AssertionError("Expected SchemaValidationError for missing migration hop")
+        except SchemaValidationError:
+            pass
+        for bad_ver in (0, True, "1"):
+            try:
+                migrate_schema({"schema_version": bad_ver, "items": []})
+                raise AssertionError(f"Expected SchemaValidationError for invalid schema_version: {bad_ver!r}")
+            except SchemaValidationError:
+                pass
+
     print(
         "✅ manage_triage.py self-test passed "
-        "(pre-scanner, zero false-positive llm_chat_leak, exemption sha256 memory, defer, pick->resolve, pure renderer & Check 11 verified)."
+        "(pre-scanner, zero false-positive llm_chat_leak, exemption sha256 memory, defer, pick->resolve, pure renderer, migrate_schema & Check 11 verified)."
     )
 
 

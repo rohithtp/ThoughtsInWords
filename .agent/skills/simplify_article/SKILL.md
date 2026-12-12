@@ -21,13 +21,14 @@ run_workflow(
     Args={
         "mode": "simplify",
         "article_paths": ["articles/<category>/<slug>.md"],
+        "allow_link_replacement": False,  # optional: set True only for intentional dead-URL repairs (logged in audit)
         "triage_id": "TRIAGE-001",  # optional: auto-resolves article_path & marks resolved on completion
     },
     Description="Run scoped hybrid article simplification with link-retention gate",
 )
 ```
 
-* Before index reconciliation runs, `verify_article_mutation()` in [`schemas.py`](../review_article/scripts/schemas.py) compares pre- and post-edit links (`extract_markdown_links()`) and aborts if any citation, link, `**Date:**`, or Invariant 3 section order was dropped.
+* Before index reconciliation runs, `verify_article_mutation()` in [`schemas.py`](../review_article/scripts/schemas.py) compares pre- and post-edit links (`extract_markdown_links()`) and runs a bounded max-1 Stage 3 repair retry if any citation, link (unless `allow_link_replacement=True`, which logs removed/replaced URLs), `**Date:**`, or Invariant 3 section order is violated.
 
 ## Usage
 When the user asks to "simplify article", "make readable", or "clean up format" for a specific file.

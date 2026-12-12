@@ -55,6 +55,7 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 * **Revision Trail & Changelog**: Articles preserve their original `**Date:**`, track revisions via `**Last Updated:**` and an in-article `## Changelog`, surface recent edits with `[UPDATED]`, and record all additions, updates, and badge rotations in [CHANGELOG.md](CHANGELOG.md).
 * **Multi-Persona Audits**: Evergreen articles undergo structured Reader, SME, and Technical Architect audits with transparent Before/After `0–10` scorecards in [reviews/README.md](../reviews/README.md).
 * **Governed Archival**: Superseded or non-OSS legacy pieces are retired under Invariant 5 into [archive/README.md](../archive/README.md) rather than silently deleted, preserving original dates and migration history.
+* **Unvalidated Seedling Zone (`scratch/`)**: Optional rough drafts and early notes may live under `scratch/` completely exempt from Checks 1–11, Invariant 3 headers, and link-retention gates; published `articles/` and indexes must never link into `scratch/` until a draft is promoted into `articles/<category>/<slug>.md`.
 
 ## Getting Started
 

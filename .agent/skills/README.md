@@ -21,7 +21,7 @@ Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../.
 | **5** | **Governance & Invariant Scale** | `9.5` | Centralized Invariants 1–5 (`AGENTS.md`), 12-param rubric, Hybrid Window `[NEW]`/`[UPDATED]` exclusivity, Check 10 & Check 11 invariants. |
 | **6** | **Verification & Deterministic Gate** | `9.5` | High verification demand to prevent broken links, badge drift, and invalid JSON handoffs—enforced by [`verify_links.sh`](../../verify_links.sh) (Checks 1–11) and 10 `--self-test` gates. |
 | **7** | **Dual-Audience Ergonomics** | `8.0` | Serves **human maintainers** (workflows, governance, VCS) and **AI agents** (intent routing, preconditions, schema handoffs). |
-| **8** | **Maintenance & Drift Prevention** | `7.5` | Syncing 10 skills, 12 scripts, 17 schemas, 11 checks, and 7 plans creates drift risk, mitigated by centralized rules and single-writer engines. |
+| **8** | **Maintenance & Drift Prevention** | `7.5` | Syncing 10 skills, 12 scripts, 17 schemas, 11 checks, and 8 plans creates drift risk, mitigated by centralized rules and single-writer engines. |
 
 ### 1.2 Architectural Maturity Scorecard (`0–10`)
 
@@ -237,9 +237,9 @@ Rules live in [`.agent/rules/AGENTS.md`](../rules/AGENTS.md); mutation gates in 
 * **[Plans Index](../../plan/README.md):** Phases 1–9 overview & Pure Hybrid Control Plane.
 * **[Plan 01 — Capability & Scale](../../plan/01-skills-capability-and-scale-assessment.md):** Prompt audit, 8-param scale & 10-skill scorecard.
 * **[Plan 02 — Skills-to-Agents](../../plan/02-skills-to-agents-evaluation-and-architecture.md):** ROI, Option A/B/H/C matrices & hybrid topology.
-* **[Plan 03 — Phased Migration](../../plan/03-phased-migration-execution-plan.md):** Phases 1–9 (1–7C, 8A–8C, 9 W1 done), Checks 1–11.
+* **[Plan 03 — Phased Migration](../../plan/03-phased-migration-execution-plan.md):** Phases 1–9 (1–7C, 8–9 done), Checks 1–11.
 * **[Plan 04 — Garden Revaluation](../../plan/04-garden-identity-evolution-and-revaluation-plan.md):** Drift audit, `<details>` history, `revaluate_garden`.
 * **[Plan 05 — Idea Curation](../../plan/05-idea-curation-agent-and-skill-plan.md):** Phase 7A–7C `curate_ideas`, `ideas/`, Check 10, `pick`.
 * **[Plan 06 — Article Triage](../../plan/06-article-lifecycle-triage-and-supersession-plan.md):** Phase 8A–8C `triage_articles`, `triage/`, Check 11, `--resolve`.
 * **[Plan 07 — Scale Recalibration](../../plan/07-skills-readme-scale-recalibration-and-remediation-plan.md):** `< 5` audit, `.agent/` baseline, `HP-1`–`4` & `MP-1`–`4`.
-* **[Plan 08 — Control-Plane Hardening](../../plan/08-control-plane-hardening-and-correctness-plan.md):** Phase 9 `P0`–`P1` (`fsync`, `flock`, traversal, sanitization, Draft-07).
+* **[Plan 08 — Control-Plane Hardening](../../plan/08-control-plane-hardening-and-correctness-plan.md):** Phase 9 `P0`–`P2` (`fsync`, `flock`, retries, migrations, `scratch/`).

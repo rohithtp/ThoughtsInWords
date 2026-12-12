@@ -50,6 +50,8 @@ from schemas import (  # noqa: E402
     BEFORE_SCORECARD_SCHEMA,
     INDEX_HANDOFF_SCHEMA,
     REMEDIATION_RESULT_SCHEMA,
+    SchemaValidationError,
+    atomic_write_text,
     build_python_cmd,
     compute_scorecard,
     ensure_dependencies,
@@ -59,6 +61,8 @@ from schemas import (  # noqa: E402
     validate_against_schema,
     verify_article_mutation,
 )
+
+MAX_REPAIR_RETRIES = 1
 
 
 def _format_long_date(dt: datetime) -> str:
@@ -118,7 +122,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     raw_triage_map = wf_args.get("triage_ids")
     triage_by_path: dict[str, str] = {}
     if isinstance(raw_triage_map, dict):
-        triage_by_path = {str(k).strip().lstrip("./"): str(v) for k, v in raw_triage_map.items()}
+        triage_by_path = {str(k).strip().removeprefix("./"): str(v) for k, v in raw_triage_map.items()}
 
     if raw_triage_id and not raw_single_path and not raw_batch_paths:
         tq_file = repo_root / "triage" / "queue.json"
@@ -136,7 +140,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     elif raw_single_path:
         target_paths = [str(raw_single_path)]
         if raw_triage_id:
-            triage_by_path[str(raw_single_path).strip().lstrip("./")] = str(raw_triage_id)
+            triage_by_path[str(raw_single_path).strip().removeprefix("./")] = str(raw_triage_id)
     else:
         raise ValueError(
             "Missing required workflow arg 'article_path', 'article_paths', or 'triage_id' "
@@ -152,7 +156,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     original_dates: dict[str, str] = {}
     if isinstance(raw_original_dates, dict):
         original_dates = {
-            str(k).strip().lstrip("./"): str(v).strip()
+            str(k).strip().removeprefix("./"): str(v).strip()
             for k, v in raw_original_dates.items()
             if str(v).strip()
         }
@@ -162,7 +166,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     editorial_guidance_str = ""
     if isinstance(raw_editorial_guidance, dict):
         editorial_guidance_map = {
-            str(k).strip().lstrip("./"): str(v).strip()
+            str(k).strip().removeprefix("./"): str(v).strip()
             for k, v in raw_editorial_guidance.items()
             if str(v).strip()
         }
@@ -312,7 +316,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
 
         before_article_text = abs_article_path.read_text(encoding="utf-8")
 
-        remediator_prompt = (
+        remediator_standing = (
             f"You are the scoped Article Remediator for ThoughtsInWords.\n"
             f"Target Article: `{article_rel_path}`\n"
             f"Today's Date: `{today_long}`\n"
@@ -328,7 +332,10 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             f"   - Add or update `**Review:** [Expert & Architecture Review Report](../../{report_rel_path})` directly beneath `**Last Updated:**`.\n"
             "   - Preserve ALL existing valid citations, `## References`, and inline links.\n"
             "   - Order bottom sections strictly as: `## Related Articles` (2–4 valid relative `.md` links verified against `articles/README.md`) -> `## References` (if present) -> `## Changelog` (at very bottom, prepending `- **Mon DD, YYYY:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../"
-            f"{report_rel_path})).`).{guidance_block}\n\n"
+            f"{report_rel_path})).`).{guidance_block}"
+        )
+
+        remediator_turn1 = (
             "Prioritized Stage 1 Recommendations to Apply:\n"
             f"```json\n{json.dumps(merged_recs, indent=2)}\n```\n\n"
             "Ensure all technical additions maintain clean Reader Mode pacing (tables, Mermaid diagrams, concise bullets). "
@@ -336,22 +343,53 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         )
 
         remediator_kwargs: dict[str, Any] = {
-            "schema": REMEDIATION_RESULT_SCHEMA,
             "role": f"Article Remediator ({slug})",
             "workspace": "inherit",
         }
         if remediator_model:
             remediator_kwargs["model"] = remediator_model
 
-        remediation = await agent_fn(remediator_prompt, **remediator_kwargs)
-
-        after_article_text = abs_article_path.read_text(encoding="utf-8")
-        verify_article_mutation(
-            before_article_text,
-            after_article_text,
-            "Reviewed & Updated",
-            enforce_link_retention=False,
-        )
+        remediator = agent_fn(remediator_standing, **remediator_kwargs)
+        repair_retries_used = 0
+        try:
+            remediation = await remediator(remediator_turn1, schema=REMEDIATION_RESULT_SCHEMA)
+            while True:
+                try:
+                    validate_against_schema(remediation, REMEDIATION_RESULT_SCHEMA, f"remediation[{slug}]")
+                    if remediation["article_path"] != article_rel_path:
+                        raise SchemaValidationError(
+                            f"Remediator returned mismatched article_path {remediation['article_path']!r}; "
+                            f"expected {article_rel_path!r}."
+                        )
+                    after_article_text = abs_article_path.read_text(encoding="utf-8")
+                    verify_article_mutation(
+                        before_article_text,
+                        after_article_text,
+                        "Reviewed & Updated",
+                        enforce_link_retention=False,
+                    )
+                    break
+                except SchemaValidationError as exc:
+                    if repair_retries_used >= MAX_REPAIR_RETRIES:
+                        log_fn(f"GATE_FAILED [retries_exhausted={repair_retries_used}] {article_rel_path}: {exc}")
+                        raise
+                    repair_retries_used += 1
+                    log_fn(
+                        f"RETRY [{repair_retries_used}/{MAX_REPAIR_RETRIES}] Stage 3 gate failed for "
+                        f"{article_rel_path}: {exc}. Requesting bounded repair turn."
+                    )
+                    repair_prompt = (
+                        f"STAGE 3 DETERMINISTIC GATE FAILURE for `{article_rel_path}`:\n"
+                        f"`{exc}`\n\n"
+                        "Repair Instructions:\n"
+                        f"1. Re-read `{article_rel_path}` on disk and fix the exact invariant, header (`**Date:**`, `**Last Updated:**`, `**Review:**`), "
+                        "section-order, or JSON schema issue reported above.\n"
+                        "2. Edit ONLY the target article (never singleton indexes or the review report).\n"
+                        "3. Re-submit your corrected JSON payload via `finish` matching REMEDIATION_RESULT_SCHEMA."
+                    )
+                    remediation = await remediator(repair_prompt, schema=REMEDIATION_RESULT_SCHEMA)
+        finally:
+            del remediator
 
         # ------------------------------------------------------------------
         # Stage 4: Stateful Multi-Turn After Re-Verification & Report Render
@@ -398,8 +436,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             scorecard=scorecard,
         )
 
-        abs_report_path.parent.mkdir(parents=True, exist_ok=True)
-        abs_report_path.write_text(report_md, encoding="utf-8")
+        atomic_write_text(abs_report_path, report_md)
         log_fn(f"Wrote deterministic Check 7 report to {report_rel_path}")
 
         try:
@@ -432,6 +469,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             "overall_delta": scorecard["overall"]["delta"],
             "persona_summaries": scorecard["persona_summaries"],
             "anti_inflation_clamps": scorecard["anti_inflation_clamps"],
+            "repair_retries_used": repair_retries_used,
         }
         return article_summary, handoff_payload
 
@@ -442,7 +480,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             tq_data = json.loads(tq_file.read_text(encoding="utf-8"))
             status_by_tid = {it["id"]: it.get("status") for it in tq_data.get("items", [])}
             for raw_tp in target_paths:
-                norm_tp = raw_tp.strip().lstrip("./")
+                norm_tp = raw_tp.strip().removeprefix("./")
                 mapped_tid = triage_by_path.get(norm_tp)
                 if mapped_tid and status_by_tid.get(mapped_tid) in {"queued", "triaged"}:
                     pick_cmd = build_python_cmd(
@@ -669,24 +707,38 @@ def _run_self_test() -> None:
                     ],
                 }
 
-        def _mock_agent(prompt: str | None = None, schema: dict[str, Any] | None = None, role: str = "", **kw: Any) -> Any:
-            if schema is None:
-                assert kw.get("type_name") == "research"
-                if kw.get("model") is not None:
-                    assert kw.get("model") == "flash"
-                return _MockHandle(role)
+        remediator_mode = {"mode": "normal"}
 
-            async def _remediate() -> dict[str, Any]:
+        class _MockRemediatorHandle:
+            def __init__(self, standing_prompt: str, role: str) -> None:
+                self.standing_prompt = standing_prompt
+                self.role = role
+                handle_turns[role] = 0
+
+            async def __call__(self, prompt: str, schema: dict[str, Any] | None = None) -> dict[str, Any]:
                 assert schema == REMEDIATION_RESULT_SCHEMA
-                m_target = re.search(r"Target Article:\s*`([^`]+)`", prompt or "")
+                handle_turns[self.role] += 1
+                turn = handle_turns[self.role]
+                m_target = re.search(r"Target Article:\s*`([^`]+)`", self.standing_prompt)
                 target_rel = m_target.group(1) if m_target else "articles/devops/sample-article.md"
                 target_slug = Path(target_rel).stem
                 target_cat = Path(target_rel).parts[1]
+                mode = remediator_mode["mode"]
+
+                if turn > 1:
+                    assert "STAGE 3 DETERMINISTIC GATE FAILURE" in prompt
+
+                omit_review_header = (mode == "fail_always") or (mode == "repair_once" and turn == 1)
+                review_line = (
+                    ""
+                    if omit_review_header
+                    else f"**Review:** [Expert & Architecture Review Report](../../reviews/{target_cat}/{target_slug}-review.md)\n"
+                )
                 (tmp_root / target_rel).write_text(
                     "# Sample Architecture Article\n\n"
                     "**Date:** November 18, 2026\n"
                     "**Last Updated:** November 19, 2026\n"
-                    f"**Review:** [Expert & Architecture Review Report](../../reviews/{target_cat}/{target_slug}-review.md)\n\n"
+                    f"{review_line}\n"
                     "> **Scope & Licensing Note:** This article strictly covers pure open-source systems. "
                     "Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.\n\n"
                     "Revised body with architecture diagram and failure modes.\n\n"
@@ -709,7 +761,14 @@ def _run_self_test() -> None:
                     "applied_recommendation_ids": ["R-01", "S-01", "A-01"],
                 }
 
-            return _remediate()
+        def _mock_agent(prompt: str | None = None, schema: dict[str, Any] | None = None, role: str = "", **kw: Any) -> Any:
+            assert schema is None, "Reviewers and remediators must be instantiated as stateful handles"
+            if role.startswith("Article Remediator"):
+                return _MockRemediatorHandle(prompt or "", role)
+            assert kw.get("type_name") == "research"
+            if kw.get("model") is not None:
+                assert kw.get("model") == "flash"
+            return _MockHandle(role)
 
         async def _mock_parallel(items: list[Any], fn: Callable[[Any], Any]) -> list[Any]:
             return await asyncio.gather(*(fn(item) for item in items))
@@ -726,10 +785,42 @@ def _run_self_test() -> None:
         summary = asyncio.run(run_pipeline(mock_env))
 
         assert len(phases_seen) == 4
-        assert all(turns == 2 for turns in handle_turns.values()), f"Expected 2 turns per reviewer: {handle_turns}"
+        reviewer_turns = {k: v for k, v in handle_turns.items() if not k.startswith("Article Remediator")}
+        assert all(turns == 2 for turns in reviewer_turns.values()), f"Expected 2 turns per reviewer: {reviewer_turns}"
+        assert handle_turns["Article Remediator (sample-article)"] == 1
+        assert summary["repair_retries_used"] == 0
         assert summary["overall_before"] == 7.2
         assert summary["overall_after"] == 8.0
         assert summary["overall_delta"] == "+0.8"
+
+        # P2-2: Recoverable Turn 1 missing **Review:** header -> bounded Turn 2 repair succeeds
+        article_path.write_text(
+            "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body.\n",
+            encoding="utf-8",
+        )
+        handle_turns.clear()
+        logs_seen.clear()
+        remediator_mode["mode"] = "repair_once"
+        repair_res = asyncio.run(run_pipeline(mock_env))
+        assert repair_res["repair_retries_used"] == 1
+        assert handle_turns["Article Remediator (sample-article)"] == 2
+        assert any("RETRY [1/1]" in ln for ln in logs_seen), f"Expected RETRY log, got {logs_seen}"
+
+        # P2-2: Persistent Stage 3 violation aborts after max-1 retry
+        article_path.write_text(
+            "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body.\n",
+            encoding="utf-8",
+        )
+        handle_turns.clear()
+        logs_seen.clear()
+        remediator_mode["mode"] = "fail_always"
+        try:
+            asyncio.run(run_pipeline(mock_env))
+            raise AssertionError("Expected SchemaValidationError when Stage 3 violation persists")
+        except SchemaValidationError:
+            assert handle_turns["Article Remediator (sample-article)"] == 2
+            assert any("GATE_FAILED [retries_exhausted=1]" in ln for ln in logs_seen)
+        remediator_mode["mode"] = "normal"
 
         generated_report = tmp_root / "reviews" / "devops" / "sample-article-review.md"
         assert generated_report.is_file(), "Stage 4 failed to write review report"

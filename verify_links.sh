@@ -61,6 +61,10 @@ def extract_md_links(text: str):
             links.append(target)
     return links
 
+def is_scratch_path(norm_path: str) -> bool:
+    posix = norm_path.replace(os.sep, "/").lstrip("./")
+    return posix == "scratch" or posix.startswith("scratch/")
+
 # Discover all articles on disk
 all_articles = sorted(
     f for f in glob.glob("articles/**/*.md", recursive=True)
@@ -77,7 +81,9 @@ broken_readme = []
 
 for link in readme_links:
     full_path = os.path.normpath(os.path.join("articles", link))
-    if not os.path.isfile(full_path):
+    if is_scratch_path(full_path):
+        errors.append(f"[Check 1] Published file articles/README.md must not link into unvalidated scratch/ zone: {link} -> {full_path}")
+    elif not os.path.isfile(full_path):
         broken_readme.append((link, full_path))
     else:
         resolved_readme_targets.add(full_path)
@@ -85,7 +91,7 @@ for link in readme_links:
 if broken_readme:
     for link, full_path in broken_readme:
         errors.append(f"[Check 1] Broken link in articles/README.md: {link} -> {full_path}")
-else:
+elif not any(e.startswith("[Check 1] ") for e in errors):
     print(f"✅ Check 1 passed: All {len(readme_links)} links in articles/README.md resolve to existing files.")
 
 # Also verify relative .md links in root README.md and articles/CHANGELOG.md
@@ -94,7 +100,9 @@ if os.path.isfile("README.md"):
         root_links = extract_md_links(fh.read())
     for link in root_links:
         full_path = os.path.normpath(link)
-        if not os.path.isfile(full_path):
+        if is_scratch_path(full_path):
+            errors.append(f"[Check 1b] Published file README.md must not link into unvalidated scratch/ zone: {link} -> {full_path}")
+        elif not os.path.isfile(full_path):
             errors.append(f"[Check 1b] Broken link in README.md: {link} -> {full_path}")
 
 if os.path.isfile("articles/CHANGELOG.md"):
@@ -102,7 +110,9 @@ if os.path.isfile("articles/CHANGELOG.md"):
         changelog_links = extract_md_links(fh.read())
     for link in changelog_links:
         full_path = os.path.normpath(os.path.join("articles", link))
-        if not os.path.isfile(full_path):
+        if is_scratch_path(full_path):
+            errors.append(f"[Check 1c] Published file articles/CHANGELOG.md must not link into unvalidated scratch/ zone: {link} -> {full_path}")
+        elif not os.path.isfile(full_path):
             errors.append(f"[Check 1c] Broken link in articles/CHANGELOG.md: {link} -> {full_path}")
 
 # Check 2: Every .md file under articles/ (excluding articles/README.md) is referenced in articles/README.md
@@ -128,7 +138,9 @@ for article in all_articles:
     for link in links:
         internal_link_count += 1
         target_path = os.path.normpath(os.path.join(article_dir, link))
-        if not os.path.isfile(target_path):
+        if is_scratch_path(target_path):
+            broken_internal.append((article, link, f"{target_path} (unvalidated scratch/ zone)"))
+        elif not os.path.isfile(target_path):
             broken_internal.append((article, link, target_path))
 
 if broken_internal:
@@ -756,6 +768,9 @@ print(f"Review reports verified: {len(all_reviews)}")
 print(f"Archived articles verified: {len(all_archived_articles)}")
 print(f"Ideas verified: {total_ideas}")
 print(f"Triage items verified: {total_triage}")
+if os.path.isdir("scratch"):
+    scratch_files = sum(len(files) for _, _, files in os.walk("scratch"))
+    print(f"Unvalidated scratch/ zone: {scratch_files} file(s) intentionally excluded from Checks 1-11.")
 
 if errors:
     print("\n❌ Verification failed:")

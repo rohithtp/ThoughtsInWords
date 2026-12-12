@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
 import difflib
 import glob
 import json
@@ -28,6 +29,7 @@ import os
 import re
 import sys
 import tempfile
+from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -62,6 +64,9 @@ KEBAB_SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 KEBAB_MD_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\.md$")
 DEFAULT_READY_CAP = 15
 STALE_DAYS_THRESHOLD = 60
+CURRENT_SCHEMA_VERSION = 1
+
+SCHEMA_MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {}
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "inbox": {"inbox", "incubating", "ready", "parked", "merged", "rejected"},
@@ -255,9 +260,44 @@ def _backlog_paths(repo_root: Path) -> tuple[Path, Path]:
     return ideas_dir / "backlog.json", ideas_dir / "README.md"
 
 
+def migrate_schema(
+    data: dict[str, Any],
+    target_version: int = CURRENT_SCHEMA_VERSION,
+    migrations: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
+    """Forward-migrate a backlog payload to target_version before Draft-07 validation."""
+    if not isinstance(data, dict):
+        raise SchemaValidationError(f"backlog: expected JSON object, got {type(data).__name__}")
+    raw_version = data.get("schema_version")
+    if isinstance(raw_version, bool) or not isinstance(raw_version, int) or raw_version < 1:
+        raise SchemaValidationError(
+            f"backlog: invalid schema_version {raw_version!r}; expected positive integer."
+        )
+    if raw_version > target_version:
+        raise SchemaValidationError(
+            f"backlog: unsupported future schema_version {raw_version} (max supported: {target_version})."
+        )
+    if raw_version == target_version:
+        return data
+
+    registry = SCHEMA_MIGRATIONS if migrations is None else migrations
+    migrated = copy.deepcopy(data)
+    version = raw_version
+    while version < target_version:
+        step = registry.get(version)
+        if step is None:
+            raise SchemaValidationError(
+                f"backlog: missing schema migration handler from v{version} to v{version + 1}."
+            )
+        migrated = step(migrated)
+        version += 1
+        migrated["schema_version"] = version
+    return migrated
+
+
 def create_empty_backlog(today_iso: str | None = None) -> dict[str, Any]:
     return {
-        "schema_version": 1,
+        "schema_version": CURRENT_SCHEMA_VERSION,
         "updated_date": _today_iso(today_iso),
         "ready_queue_cap": DEFAULT_READY_CAP,
         "ideas": [],
@@ -270,7 +310,7 @@ def load_backlog(repo_root: Path, create_if_missing: bool = False, today_iso: st
         if create_if_missing:
             return create_empty_backlog(today_iso)
         raise FileNotFoundError(f"Missing idea backlog file: {backlog_path}")
-    data = json.loads(backlog_path.read_text(encoding="utf-8"))
+    data = migrate_schema(json.loads(backlog_path.read_text(encoding="utf-8")))
     validate_against_schema(data, IDEA_BACKLOG_SCHEMA, "backlog")
     return data
 
@@ -522,7 +562,7 @@ def verify_backlog_integrity(repo_root: Path) -> list[str]:
         return errors
 
     try:
-        backlog = json.loads(backlog_path.read_text(encoding="utf-8"))
+        backlog = migrate_schema(json.loads(backlog_path.read_text(encoding="utf-8")))
         validate_against_schema(backlog, IDEA_BACKLOG_SCHEMA, "ideas/backlog.json")
     except (json.JSONDecodeError, SchemaValidationError) as exc:
         errors.append(f"[Check 10] Schema validation failed for ideas/backlog.json: {exc}")
@@ -1183,9 +1223,38 @@ def _run_self_test() -> None:
         except SchemaValidationError:
             pass
 
+        # 10. P2-3: Forward schema migration dispatcher checks
+        v1_sample = create_empty_backlog("2026-12-05")
+        assert migrate_schema(v1_sample) is v1_sample
+
+        def _migrate_v1_to_v2(doc: dict[str, Any]) -> dict[str, Any]:
+            doc["migrated_marker"] = True
+            return doc
+
+        v2_migrated = migrate_schema(v1_sample, target_version=2, migrations={1: _migrate_v1_to_v2})
+        assert v2_migrated["schema_version"] == 2 and v2_migrated["migrated_marker"] is True
+        assert v1_sample["schema_version"] == 1 and "migrated_marker" not in v1_sample
+
+        try:
+            migrate_schema({"schema_version": 99, "ideas": []}, target_version=1)
+            raise AssertionError("Expected SchemaValidationError for unsupported future schema_version")
+        except SchemaValidationError:
+            pass
+        try:
+            migrate_schema(v1_sample, target_version=2, migrations={})
+            raise AssertionError("Expected SchemaValidationError for missing migration hop")
+        except SchemaValidationError:
+            pass
+        for bad_ver in (0, True, "1"):
+            try:
+                migrate_schema({"schema_version": bad_ver, "ideas": []})
+                raise AssertionError(f"Expected SchemaValidationError for invalid schema_version: {bad_ver!r}")
+            except SchemaValidationError:
+                pass
+
     print(
         "✅ manage_ideas.py self-test passed (capture, active/archive dedup, >60d staleness, "
-        "pure README determinism, Invariant 1 guard, ready cap 15 auto-demotion, pick->publish & Check 10 verified)."
+        "pure README determinism, Invariant 1 guard, ready cap 15 auto-demotion, pick->publish, migrate_schema & Check 10 verified)."
     )
 
 

@@ -1133,10 +1133,11 @@ def verify_article_mutation(
         raise SchemaValidationError("'## Related Articles' must precede '## References' per Invariant 3.")
 
     after_links = extract_markdown_links(after_text)
-    if before_text is not None and enforce_link_retention and action in {"Simplified", "Updated"}:
+    dropped: list[str] = []
+    if before_text is not None:
         before_links = extract_markdown_links(before_text)
         dropped = sorted(before_links - after_links)
-        if dropped:
+        if enforce_link_retention and action in {"Simplified", "Updated"} and dropped:
             raise SchemaValidationError(
                 f"Zero-loss link retention violated ({action}): dropped links {dropped}"
             )
@@ -1146,7 +1147,7 @@ def verify_article_mutation(
         "date": after_date,
         "last_updated": after_last_updated,
         "retained_links_count": len(after_links),
-        "dropped_links": [],
+        "dropped_links": dropped,
     }
 
 
@@ -2133,6 +2134,12 @@ def _run_self_test() -> None:
         raise AssertionError("Expected SchemaValidationError when link was dropped")
     except SchemaValidationError:
         pass
+
+    # Audit check: enforce_link_retention=False must surface dropped URLs in dropped_links without raising
+    audit_gate = verify_article_mutation(before_md, dropped_link_md, "Updated", enforce_link_retention=False)
+    assert audit_gate["dropped_links"] == ["https://example.org/rfc9110"], (
+        f"Expected dropped URL in dropped_links audit field, got {audit_gate}"
+    )
 
     # Verify retirement schemas & verify_retirement_mutation()
     retire_audit_sample = {
