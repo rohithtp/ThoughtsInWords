@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Deterministic Control Planes for Local-First Knowledge Gardens](../articles/ai/deterministic-control-planes-knowledge-gardens.md) | `ai` | [Review Report](ai/deterministic-control-planes-knowledge-gardens-review.md) | `7.6` | `9.2` | `+1.6` | Dec 12, 2026 |
 | [Open-Source Alternatives to Taskade: Local-First Outliners, Self-Hosted Kanban, and Local AI Workspaces](../articles/tools/taskade-open-source-alternatives.md) | `tools` | [Review Report](tools/taskade-open-source-alternatives-review.md) | `1.7` | `9.3` | `+7.6` | Dec 9, 2026 |
 | [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](../articles/ai/open-source-agentic-design-to-code-workflows.md) | `ai` | [Review Report](ai/open-source-agentic-design-to-code-workflows-review.md) | `8.1` | `9.5` | `+1.4` | Dec 6, 2026 |
 | [Open-Source Markdown Authoring and Portable Document Publishing Workflows](../articles/tools/markdown-editors-for-scribd-upload.md) | `tools` | [Review Report](tools/markdown-editors-for-scribd-upload-review.md) | `8.2` | `9.3` | `+1.1` | Dec 7, 2026 |

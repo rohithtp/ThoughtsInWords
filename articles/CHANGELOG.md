@@ -21,6 +21,7 @@ This log permanently records additions, substantive updates, simplifications, an
 
 
 ### December 12, 2026
+* **Reviewed & Updated:** [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/ai/deterministic-control-planes-knowledge-gardens-review.md)). *(Retains active `[NEW]` badge.)*
 * **Added:** [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) — Initial publication of Deterministic Control Planes for Local-First Knowledge Gardens.
 * **Updated:** [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md) — Added reciprocal link to Deterministic Control Planes for Local-First Knowledge Gardens.
 * **Rotated (`[NEW]`):** [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](cloud-native/open-source-ephemeral-compute-sandboxes.md) rotated out of the 5-article `Recent Additions` cap.
