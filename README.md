@@ -62,30 +62,29 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 
 ## Explore the Digital Garden
 
-* **[Browse Full Article Index (121 Articles)](./articles/README.md)**
+* **[Browse Full Article Index (122 Articles)](./articles/README.md)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
 * **[Browse Retired & Archived Articles](./archive/README.md)**
 * **[Browse Idea Backlog & Curation Queue](./ideas/README.md)**
 * **[Browse Article Lifecycle Triage & Supersession Queue](./triage/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [Deterministic Control Planes for Local-First Knowledge Gardens](./articles/ai/deterministic-control-planes-knowledge-gardens.md) *(Dec 12, 2026)* `[NEW]`
   * [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](./articles/tools/open-source-cross-device-credential-sync.md) *(Dec 8, 2026)* `[NEW]`
   * [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](./articles/devops/open-source-autonomous-kubernetes-remediation.md) *(Dec 8, 2026)* `[NEW]`
   * [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](./articles/ai/open-source-agentic-design-to-code-workflows.md) *(Dec 6, 2026)* `[NEW]`
-  * [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](./articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) *(Dec 3, 2026)* `[NEW]`
-  * [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](./articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) *(Dec 3, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [File Over App: A Manifesto for Digital Longevity](./articles/philosophy/file-over-app-manifesto.md) *(Updated Dec 12, 2026 — Added reciprocal link to Deterministic Control Planes for Local-First Knowledge Gardens)* `[UPDATED]`
   * [Open-Source Alternatives to Taskade: Local-First Outliners, Self-Hosted Kanban, and Local AI Workspaces](./articles/tools/taskade-open-source-alternatives.md) *(Updated Dec 9, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
   * [Open-Source Markdown Authoring and Portable Document Publishing Workflows](./articles/tools/markdown-editors-for-scribd-upload.md) *(Updated Dec 7, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements. Note: per strict single-writer partitioning, repo-level indexes (README.md, articles/README.md, articles/CHANGELOG.md, reviews/README.md, and the review report) were left untouched for Stages 4-5)* `[UPDATED]`
   * [MCP: The Future of the Model Context Protocol and Its Alternatives](./articles/ai/mcp-future-and-alternatives.md) *(Updated Dec 6, 2026 — Removed retired Google Stitch workflow link in favor of Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents)* `[UPDATED]`
   * [Generative UI for Agents](./articles/ai/generative-ui-for-agents.md) *(Updated Dec 6, 2026 — Rewired related article link from retired Antigravity with Stitch article to Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents)* `[UPDATED]`
-  * [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](./articles/travel/irctc-prediction-apps-2026.md) *(Updated Dec 6, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
 
 ### Browse by Topic
 
 | Category | Count | Focus Areas |
 | :--- | :---: | :--- |
-| [AI](./articles/README.md#ai) | 16 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
+| [AI](./articles/README.md#ai) | 17 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
 | [Cloud Native](./articles/README.md#cloud-native) | 5 | Air-gapped workflows, multi-tenant isolation, ephemeral sandboxes |
 | [Design](./articles/README.md#design) | 10 | UI/UX evolution, national SSO, disposable cores, utility architecture |
 | [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 24 | API specs, OAuth/OIDC/ABAC, Git/JJ, observability, Kubernetes & scaling |

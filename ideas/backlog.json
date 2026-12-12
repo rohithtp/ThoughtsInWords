@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-05",
+  "updated_date": "2026-12-12",
   "ready_queue_cap": 15,
   "ideas": [
     {
@@ -130,10 +130,10 @@
       },
       "priority_score": 9.2,
       "effort": "standard-essay",
-      "status": "ready",
+      "status": "published",
       "created_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "published_article_path": null,
+      "last_updated": "2026-12-12",
+      "published_article_path": "articles/ai/deterministic-control-planes-knowledge-gardens.md",
       "disposition_reason": null,
       "brief_path": null
     },

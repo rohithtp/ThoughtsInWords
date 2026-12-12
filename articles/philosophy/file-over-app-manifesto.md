@@ -1,7 +1,7 @@
 # File Over App: A Manifesto for Digital Longevity
 
 **Date:** February 04, 2026
-**Last Updated:** November 29, 2026
+**Last Updated:** December 12, 2026
 
 ## Summary
 
@@ -41,6 +41,7 @@ The "File Over App" movement is a shift towards digital autonomy. It reminds us 
 
 ## Related Articles
 
+- [Deterministic Control Planes for Local-First Knowledge Gardens](../ai/deterministic-control-planes-knowledge-gardens.md) — translates File Over App principles into schema-validated, single-writer control planes for AI-assisted Markdown repositories.
 - [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](../design/local-first-zero-backend-utility-design.md) — translates the File Over App and local-first philosophy into concrete browser-native architectures using `localStorage`, IndexedDB, URL-state encoding, and portable file exports.
 - [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](vendor-lock-in-fable.md) — illustrates the long-term risks of surrendering primary data ownership to proprietary cloud silos.
 
@@ -52,5 +53,6 @@ The "File Over App" movement is a shift towards digital autonomy. It reminds us 
 
 ## Changelog
 
+- **Dec 12, 2026:** Added reciprocal link to Deterministic Control Planes for Local-First Knowledge Gardens.
 - **Nov 29, 2026:** Added `## Related Articles` cross-links to the Local-First & Zero-Backend Utility Design guide and Vendor Lock-in fable, plus revision tracking.
 - **Feb 04, 2026:** Initial publication.

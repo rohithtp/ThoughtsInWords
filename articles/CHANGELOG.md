@@ -19,6 +19,12 @@ This log permanently records additions, substantive updates, simplifications, an
 
 
 
+
+### December 12, 2026
+* **Added:** [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) — Initial publication of Deterministic Control Planes for Local-First Knowledge Gardens.
+* **Updated:** [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md) — Added reciprocal link to Deterministic Control Planes for Local-First Knowledge Gardens.
+* **Rotated (`[NEW]`):** [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](cloud-native/open-source-ephemeral-compute-sandboxes.md) rotated out of the 5-article `Recent Additions` cap.
+* **Rotated (`[NEW]`):** [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) rotated out of the 5-article `Recent Additions` cap.
 ### December 9, 2026
 * **Reviewed & Updated:** [Open-Source Alternatives to Taskade: Local-First Outliners, Self-Hosted Kanban, and Local AI Workspaces](tools/taskade-open-source-alternatives.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/tools/taskade-open-source-alternatives-review.md)).
 ### December 8, 2026

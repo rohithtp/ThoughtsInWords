@@ -18,7 +18,7 @@ Articles are organized by **topic** (domain folders) rather than chronologically
 articles/
 ├── README.md              # This index
 ├── CHANGELOG.md           # Chronological garden activity & revision log
-├── ai/                    # Artificial Intelligence & ML (16)
+├── ai/                    # Artificial Intelligence & ML (17)
 │   ├── Agents & Tooling
 │   └── Strategy & Impact
 ├── cloud-native/          # Cloud-native architecture & isolation (5)
@@ -62,11 +62,11 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (121 Articles)
+## Category Directory (122 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
-| [AI](#ai) | 16 | Agents & Tooling (7), Strategy & Impact (9) |
+| [AI](#ai) | 17 | Agents & Tooling (8), Strategy & Impact (9) |
 | [Cloud Native](#cloud-native) | 5 | — |
 | [Design](#design) | 10 | — |
 | [DevOps & Infrastructure](#devops--infrastructure) | 24 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (5) |
@@ -98,6 +98,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 #### Agents & Tooling
 
+- [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) [NEW]
 - [Generative UI for Agents](ai/generative-ui-for-agents.md) [UPDATED]
 - [Human in the Loop (HITL) AI](ai/human-in-the-loop.md)
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
@@ -123,7 +124,7 @@ Topics that span multiple folders can be explored through these curated paths:
 - [Air-Gapped Environment Development and Deployment: Data Isolation Behind the Wall](cloud-native/air-gapped-environment-development-deployment.md)
 - [Cloud-Native Applications: Architecture, Resilience, and Migration](cloud-native/cloud-native-applications.md)
 - [Data Isolation Strategies: Keeping Multi-Tenant and Multi-Stage Data in a Data Silo](cloud-native/data-isolation-multi-tenant-multi-stage.md)
-- [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](cloud-native/open-source-ephemeral-compute-sandboxes.md) [NEW]
+- [Open-Source Ephemeral Compute Sandboxes: MicroVMs, Isolation Boundaries, and Control Planes](cloud-native/open-source-ephemeral-compute-sandboxes.md)
 - [Sandbox and Ephemeral Identity Primitives](cloud-native/sandbox-ephemeral-identity-primitive.md)
 
 ### Design
@@ -216,7 +217,7 @@ Topics that span multiple folders can be explored through these curated paths:
 ### Licensing
 
 - [Comparison of The Unlicense and Creative Commons Zero (CC0) License](licensing/unlicense-vs-cc0-comparison.md)
-- [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) [NEW]
+- [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md)
 
 ### Philosophy
 
@@ -256,7 +257,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Ageless Programming: Timeless Software Design](philosophy/ageless-programming.md)
 - [Egoless Programming](philosophy/egoless-programming.md)
-- [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md)
+- [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md) [UPDATED]
 
 ### Testing
 
@@ -282,4 +283,4 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Glowmads & Wellness Retreats: The New Era of Travel](travel/glowmads-and-wellness-retreats.md)
 - [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md)
-- [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](travel/irctc-prediction-apps-2026.md) [UPDATED]
+- [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](travel/irctc-prediction-apps-2026.md)
