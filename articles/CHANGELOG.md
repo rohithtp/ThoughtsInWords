@@ -12,6 +12,8 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 13, 2026
+* **Reviewed & Updated:** [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/philosophy/file-over-app-manifesto-review.md)).
 ### December 12, 2026
 * **Reviewed & Updated:** [Human in the Loop (HITL) AI](ai/human-in-the-loop.md) — Rewrote stub into an evergreen architecture and socio-technical guide on HITL/HOTL/HIC oversight topologies, calibrated risk-tiered routing, durable TOCTOU-safe checkpointing, cognitive/organizational failure modes, and pure open-source primitives; added Mermaid diagrams, trade-off matrices, primary references, and cross-category links ([Review Report](../reviews/ai/human-in-the-loop-review.md)).
 * **Reviewed & Updated:** [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/ai/deterministic-control-planes-knowledge-gardens-review.md)). *(Retains active `[NEW]` badge.)*

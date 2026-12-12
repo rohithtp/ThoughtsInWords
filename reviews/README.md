@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [File Over App: A Manifesto for Digital Longevity](../articles/philosophy/file-over-app-manifesto.md) | `philosophy` | [Review Report](philosophy/file-over-app-manifesto-review.md) | `5.1` | `9.2` | `+4.1` | Dec 13, 2026 |
 | [Human in the Loop (HITL) AI](../articles/ai/human-in-the-loop.md) | `ai` | [Review Report](ai/human-in-the-loop-review.md) | `3.0` | `9.3` | `+6.3` | Dec 12, 2026 |
 | [Deterministic Control Planes for Local-First Knowledge Gardens](../articles/ai/deterministic-control-planes-knowledge-gardens.md) | `ai` | [Review Report](ai/deterministic-control-planes-knowledge-gardens-review.md) | `8.8` | `9.4` | `+0.6` | Dec 12, 2026 |
 | [Open-Source Alternatives to Taskade: Local-First Outliners, Self-Hosted Kanban, and Local AI Workspaces](../articles/tools/taskade-open-source-alternatives.md) | `tools` | [Review Report](tools/taskade-open-source-alternatives-review.md) | `1.7` | `9.3` | `+7.6` | Dec 9, 2026 |
