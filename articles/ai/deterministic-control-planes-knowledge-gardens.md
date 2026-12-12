@@ -10,12 +10,12 @@
 
 A plain-text Markdown knowledge garden begins as an antidote to software complexity: a folder of human-readable files tracked in version control. Yet once a repository grows past a few dozen interconnected essays, review reports, index pages, and changelogs, introducing AI agents via ad-hoc prompts creates a second kind of fragility. When language models directly mutate shared indexes, recalculate index status badges and rolling publication windows, or rewrite existing prose without mechanical guardrails, small probabilistic errors compound into broken relative links, silently altered publication dates, and stale counts.
 
-Drawing on lived architectural lessons from evolving a local-first [File Over App](../philosophy/file-over-app-manifesto.md) repository, this essay presents the **Pure Hybrid Control Plane** pattern. Instead of asking probabilistic models to behave like deterministic compilers, the architecture partitions **read-only semantic synthesis and critique** from **deterministic single-writer Python state machines** validated by [Draft-07 JSON Schema](https://json-schema.org/draft-07/schema) contracts, atomic filesystem writes, content-hash exemption memory, and pre-commit verification gates in [Jujutsu (`jj`)](https://jj-vcs.github.io/jj/latest/) or Git. The result preserves plain-text ownership while making common structural regressions mechanically catchable before commit.
+Drawing on lived architectural lessons from evolving a local-first [File Over App](../philosophy/file-over-app-manifesto.md) repository, this essay presents the **Pure Hybrid Control Plane** pattern. Instead of asking probabilistic models to behave like deterministic compilers, the architecture partitions **read-only semantic synthesis and critique** from **deterministic single-writer Python state machines** governed by [Draft-07 JSON Schema](https://json-schema.org/draft-07/schema) contracts and enforced through atomic filesystem writes, content-hash exemption memory, and pre-commit verification gates in [Jujutsu (`jj`)](https://jj-vcs.github.io/jj/latest/) or Git. The result preserves plain-text ownership while making common structural regressions mechanically catchable before commit.
 
 ## Key Points
 
 * **Prompt-Only Automation Fails at Scale:** Giving multiple LLM sessions unconstrained write access to shared Markdown indexes leads to write contention, silent arithmetic drift on category counts and rolling date windows, dropped cross-links during rewrites, and uncalibrated score inflation.
-* **Partition Reasoning from State Mutation:** A Pure Hybrid Control Plane confines language models to scoped content generation and read-only evaluation, while routing every shared-index, backlog, and ledger mutation through a single-writer deterministic Python engine guarded by advisory file locks (`fcntl.flock`).
+* **Partition Reasoning from State Mutation:** A Pure Hybrid Control Plane confines language models to scoped content generation and read-only evaluation, while routing every shared-index, backlog, and JSON triage ledger mutation through a single-writer deterministic Python engine guarded by advisory file locks (`fcntl.flock`).
 * **Schema Contracts Anchor the Boundary:** Structured handoff payloads validated against [Draft-07 JSON Schema](https://json-schema.org/draft-07/schema) turn fuzzy prose workflows into testable interfaces between AI workers and deterministic reconcilers.
 * **Mechanical Gates Enforce Invariants:** Zero-loss link-retention diffs, immutable header date checks, `SHA-256` content-hash exemption memory (to avoid re-flagging unchanged edge cases), and atomic `tempfile` + `os.fsync()` + `os.replace()` writes catch regressions before a commit lands.
 * **Human Judgment Remains Sovereign:** Deterministic pipelines eliminate clerical drift, not editorial responsibility—human-in-the-loop selection gates decide what enters the garden, what gets retired, and when a control plane is worth its socio-technical and maintenance cost.
@@ -58,7 +58,7 @@ flowchart LR
 | Dimension | Prompt-Only Markdown Automation | Pure Hybrid Control Plane |
 | :--- | :--- | :--- |
 | **Shared Index Ownership** | Any agent edits `README.md`, indexes, and changelogs directly | Strictly partitioned: only one deterministic Python reconciler mutates singleton indexes |
-| **Counts & Date Windows** | LLM estimates totals and rolling `[NEW]` / `[UPDATED]` cohorts | Python parses filesystem state and ISO/long dates using an explicit sentinel fallback date (such as `date.max` or `date.min`) so unparseable entries sort predictably instead of crashing |
+| **Counts & Date Windows** | LLM estimates totals and rolling `[NEW]` / `[UPDATED]` cohorts | Python counts files and parses dates deterministically with explicit sentinel bounds (`date.min`/`date.max`) for predictable sorting |
 | **Link & Header Safety** | Best-effort adherence to prose instructions | Mandatory pre/post diff gate rejects dropped links or altered `**Date:**` headers |
 | **Parallel Execution** | Unsafe on shared files; sequential bottlenecks or merge conflicts | Safe fan-out over disjoint target files; `fcntl.flock` + single-writer serialization at reconciliation |
 | **Reproducibility** | Varies across model runs and context compaction | Deterministic scripts (`--dry-run`, `--self-test`) behave identically offline |
@@ -76,7 +76,7 @@ Clear boundaries prevent both under-automation and runaway agency:
 
 ### Lifecycle State Machine for Triage & Curation
 
-Separating discovery from execution also requires an explicit state machine stored in plain-text JSON alongside rendered Markdown views. In a triage or idea-curation pipeline, static pre-scanners populate candidate records, read-only analysts classify them, and a human `pick` command bridges into authoring or retirement:
+Separating discovery from execution also requires an explicit state machine stored in plain-text JSON alongside rendered Markdown views. In a triage or idea-curation pipeline, static pre-scanners populate candidate records, read-only analysts classify them, and a human selection step (such as a CLI `pick` command) bridges into authoring or retirement:
 
 ```mermaid
 flowchart TD
@@ -147,11 +147,11 @@ The following minimal authoring-handoff schema illustrates a bounded contract fo
 }
 ```
 
-Here, `reciprocal_articles_touched` records the sibling essays whose `## Related Articles` footers were updated to maintain bidirectional links across the garden. Even with strict regex `pattern` guards on `article_path`, the handoff gate also performs a path-traversal defense using `Path.resolve().is_relative_to(repo_root)` before reading or writing any target file, blocking symlink escapes or `..` segments. Rejecting malformed handoffs at this boundary turns silent prose misunderstandings into explicit schema errors with zero collateral damage to repository indexes.
+Here, `reciprocal_articles_touched` records the sibling essays whose `## Related Articles` footers were updated to maintain bidirectional links across the garden. Even with strict regex `pattern` guards on `article_path`, the handoff gate also performs a path-traversal defense—rejecting NUL bytes and `is_absolute()` paths before joining onto `repo_root`, then verifying `target.resolve().is_relative_to(repo_root.resolve())` so symlinked workspace roots do not trigger false negatives while `..` and out-of-tree symlink escapes are blocked. Keeping handoff schemas flat with bounded `enum` fields—rather than deeply nested `oneOf` or `$ref` trees—also helps smaller local open-weight models maintain high first-pass schema compliance without exhausting bounded retries. Rejecting malformed handoffs at this boundary turns silent prose misunderstandings into explicit schema errors with zero collateral damage to repository indexes.
 
 ### 2. Zero-Loss Link Diffs, Immutable Headers & Atomic Writes
 
-When an agent updates or simplifies an article, a deterministic verification gate compares the file *before* and *after* the edit. Parsing Markdown links outside both backtick (`` ``` ``) and tilde (`~~~`) fenced code blocks and inline code spans ensures that existing citations and internal cross-links are never silently deleted—unless an operator explicitly passes an escape hatch such as `--allow-link-replacement` for deliberate link repairs or archival supersessions. Meanwhile, regex and `datetime.strptime()` checks enforce immutable `**Date:**` headers and bottom-section ordering (`## Related Articles` -> `## References` -> `## Changelog`):
+When an agent updates or simplifies an article, a deterministic verification gate compares the file *before* and *after* the edit. Parsing Markdown links outside line-anchored backtick (```` ``` ````) and tilde (`~~~`) fenced code blocks and inline code spans ensures that existing citations and internal cross-links are never silently deleted—unless an operator explicitly passes an escape hatch such as `--allow-link-replacement` for deliberate link repairs or archival supersessions. Meanwhile, regex and `datetime.strptime()` checks enforce immutable `**Date:**` headers and bottom-section ordering (`## Related Articles` -> `## References` -> `## Changelog`):
 
 ```python
 import os
@@ -164,11 +164,26 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 DATE_RE = re.compile(r"^\*\*Date:\*\*\s+([A-Z][a-z]+ \d{1,2}, \d{4})$", re.MULTILINE)
 
 
+def strip_fenced_code(markdown: str) -> str:
+    """Remove line-anchored backtick and tilde fenced code blocks."""
+    no_bt = re.sub(
+        r"^[ \t]*`{3,}[^\n]*\n.*?^[ \t]*`{3,}[ \t]*$",
+        "",
+        markdown,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    return re.sub(
+        r"^[ \t]*~{3,}[^\n]*\n.*?^[ \t]*~{3,}[ \t]*$",
+        "",
+        no_bt,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+
+
 def extract_links(markdown: str) -> set[str]:
     """Extract link targets outside backtick/tilde fences and inline code spans."""
-    no_bt = re.sub(r"`{3}.*?`{3}", "", markdown, flags=re.DOTALL)
-    no_tilde = re.sub(r"~{3}.*?~{3}", "", no_bt, flags=re.DOTALL)
-    without_inline = re.sub(r"`[^`\n]+`", "", no_tilde)
+    no_fences = strip_fenced_code(markdown)
+    without_inline = re.sub(r"`[^`\n]+`", "", no_fences)
     targets: set[str] = set()
     for raw in LINK_RE.findall(without_inline):
         # Strip optional CommonMark link title ("title" or 'title') and #fragment
@@ -201,6 +216,17 @@ def verify_immutable_header(before_text: str, after_text: str) -> None:
     datetime.strptime(after_match.group(1), "%B %d, %Y")
 
 
+def verify_bottom_section_order(markdown: str) -> None:
+    """Verify Related Articles -> optional References -> Changelog heading order."""
+    cleaned = strip_fenced_code(markdown)
+    headings = re.findall(
+        r"^## (Related Articles|References|Changelog)\s*$", cleaned, flags=re.MULTILINE
+    )
+    expected = [h for h in ("Related Articles", "References", "Changelog") if h in headings]
+    if "Related Articles" not in headings or "Changelog" not in headings or headings != expected:
+        raise ValueError("Bottom sections must follow: Related Articles -> References -> Changelog.")
+
+
 def atomic_write_text(target: Path, content: str) -> None:
     """Write via a same-directory temp file, fsync, and atomic os.replace()."""
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -226,9 +252,9 @@ def atomic_write_text(target: Path, content: str) -> None:
 ```
 
 Notice three deliberate boundaries in `extract_links()` and `atomic_write_text()`:
-* **Regex Parser Limits:** Splitting `#fragment` *before* checking `if target:` prevents intra-document `[label](#anchor)` links from injecting an empty string `""` into the set. Simple regex matching still assumes well-formed inline links without nested parentheses in URLs, includes `![alt](img)` image links (use `(?<!!)` negative lookbehind if images are tracked separately), and skips reference-style `[label][ref]` links—which require a full [CommonMark](https://spec.commonmark.org/) parser if your vault relies on them.
-* **Crash Atomicity vs. Power-Loss Durability:** Calling `fh.flush()` followed by `os.replace()` guarantees atomic directory-entry replacement on POSIX so a process crash never leaves a half-written `README.md` or truncated `queue.json` on disk. Adding `os.fsync(fh.fileno())` pushes file blocks to physical storage before the rename to protect against hardware power loss as well.
-* **Single-File Atomicity Is Not Concurrency Control:** `os.replace()` prevents torn writes on a single file, **not** lost-update races across concurrent readers/writers; multi-file synchronization requires advisory locking (covered in Section 5).
+* **Regex Parser Limits:** Line-anchored fence removal prevents inline `~~~` or ```` ``` ```` mentions in prose from swallowing intervening links, and splitting `#fragment` *before* checking `if target:` stops intra-document `[label](#anchor)` links from injecting an empty string `""` into the set. Simple regex matching still skips multi-backtick inline code spans (`` `` `code` `` ``) edge cases, assumes well-formed inline links without nested parentheses in URLs, includes `![alt](img)` image links (use `(?<!!)` negative lookbehind if images are tracked separately), and omits reference-style `[label][ref]` links—which require a full [CommonMark](https://spec.commonmark.org/) parser if your vault relies on them.
+* **Crash Atomicity vs. Power-Loss Durability:** Calling `fh.flush()` followed by `os.replace()` guarantees atomic directory-entry replacement on POSIX so a process crash never leaves a half-written `README.md` or truncated `queue.json` on disk. Calling `os.fsync(fh.fileno())` flushes the file's data blocks and metadata to storage before the rename, while full POSIX rename durability across sudden hardware power loss also requires opening and calling `os.fsync()` on the parent directory descriptor after `os.replace()`.
+* **Single-File Atomicity Is Not Multi-File Transactionality:** `os.replace()` prevents torn writes on one path, **not** lost-update races across concurrent writers or partial failure across multiple files. Reconcilers should validate and render all target buffers in memory before writing, serialize multi-file updates with advisory locking, and rely on VCS rollback (`jj undo`/`restore` or `git restore`) if a mid-flight error occurs (see Section 5).
 
 ### 3. Content-Hash (`SHA-256`) Exemption Memory
 
@@ -262,16 +288,42 @@ A single shell verification script—executed via [`uv`](https://docs.astral.sh/
 | :--- | :--- |
 | **Checks 1–4 (Graph & Hygiene)** | Every link in root/category indexes and changelogs resolves; zero orphan `.md` files; internal article cross-links resolve; zero empty folders and 100% lowercase `kebab-case.md` naming |
 | **Checks 5–7 (Cohorts & Reviews)** | Rolling 7-day `[NEW]` window parity (`min 3, max 5`), mutual exclusivity with `[UPDATED]` trails, `**Last Updated:**` + `## Changelog` parity, and bidirectional review report links with `0–10` scorecards |
-| **Checks 8–11 (Scripts, Archives & Ledgers)** | `py_compile` + PEP 723 compliance on control-plane scripts, Invariant 5 archive integrity, and Draft-07 validation of idea backlogs and triage ledgers |
+| **Checks 8–11 (Scripts, Archives & Ledgers)** | `py_compile` + PEP 723 compliance on control-plane scripts, archive lifecycle integrity (preserving original dates, retirement notices, and rewired inbound links), and Draft-07 validation of idea backlogs and triage ledgers |
+
+```text
+[Check 3] Broken internal link in articles/ai/example.md: ../design/old.md -> articles/design/old.md
+[Check 6] articles/ai/example.md has **Last Updated:** but is missing a '## Changelog' section.
+Gate failed (2 errors); push aborted. Fix reported paths or run `jj restore` before retrying.
+```
+
+Because local CLI hooks and wrapper scripts can still be bypassed via `git commit --no-verify` or browser-based web UI edits, pair local pre-commit wrappers with a **non-interactive server-side CI verification gate** running the exact same deterministic script on every pull request and push.
 
 ### 5. Concurrency Locking, Sanitization & Integrity Boundaries
 
 Hardening a control plane for production multi-step automation requires four additional boundaries beyond per-file schemas and diffs:
 
-* **Advisory File Locking Across Multi-File Writes:** Because `os.replace()` only replaces one path atomically, two concurrent reconcilers can still read stale state and overwrite each other across `README.md`, `articles/README.md`, and `articles/CHANGELOG.md` (split-brain indexes). Acquiring an exclusive POSIX advisory lock via `fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)` around the entire read-reconcile-write critical section serializes multi-file updates safely.
+| Boundary | Failure Mode Prevented | Deterministic Guard |
+| :--- | :--- | :--- |
+| **Advisory Write Lock** | Split-brain edits across shared indexes | `fcntl.flock(LOCK_EX)` on a dedicated, never-replaced lockfile |
+| **Referential Integrity** | Valid regex strings pointing nowhere | Check `target.exists()`, `datetime.strptime()`, duplicate slugs, and loops |
+| **Sanitization & Clamping** | Markdown/HTML injection & rubric drift | Strip control chars/HTML; clamp `0–10` scores (`post-edit <= pre-edit` when deferred) |
+| **Versioning & Observability** | Schema skew & silent rule drift | Migrate via `schema_version`, cap retries (`1–2`), log gate codes & retry counts |
+
+```python
+with open(lock_path, "a+", encoding="utf-8") as lock_fh:
+    fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+    try:
+        # Validate and render all shared index buffers in memory before writing
+        for path, rendered in planned_writes.items():
+            atomic_write_text(path, rendered)
+    finally:
+        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_UN)
+```
+
+* **Advisory File Locking & Operational Caveats:** Never place `fcntl.flock` directly on a target file (such as `README.md`) that gets replaced via `os.replace()`: replacing the target unlinks the locked inode, allowing a second opener to acquire a lock on the *new* inode and break mutual exclusion. Always lock a dedicated, never-replaced lockfile (for example, outside the repository tree or a gitignored `.garden.lock`). Three operational caveats also apply: (1) `fcntl.flock` is POSIX-only and advisory—it requires fallbacks on native Windows, behaves unreliably across network or cloud-sync filesystems, and does not pause external editors or Jujutsu's automatic `@` snapshotting mid-reconciliation; (2) `os.replace()` provides single-file atomicity rather than multi-file transactionality, so reconcilers should validate and render all target buffers in memory before writing and rely on `jj undo`/`restore` or `git restore` for mid-flight rollback; and (3) full POSIX power-loss durability for renames also entails calling `os.fsync()` on the parent directory descriptor after `os.replace()`.
 * **Syntactic Validation vs. Referential Integrity:** Passing a Draft-07 JSON Schema proves only that `"article_path"` matches a regex and `"date"` looks like a Month-Day-Year string. The mutation gate must also verify **referential integrity**: confirm the file exists on disk, parse dates with `datetime.strptime()` to reject impossible dates like `"February 31, 2026"`, and verify there are no duplicate slugs or self-referential loops.
-* **Prompt/Markdown Injection Sanitization & Score Clamping:** Strings coming from LLM payloads—especially `changelog_summary` or `title`—must be treated as untrusted input before being interpolated into Markdown indexes. Reject or strip embedded newlines, control characters, raw HTML tags, and unescaped Markdown link/heading tokens (`\n#`, `[...]`). Likewise, numeric evaluations (`0–10` quality or idea scores) must be weighted and clamped deterministically in Python—for example, enforcing `After <= Before` whenever high-priority review recommendations remain deferred.
-* **Schema Versioning & Bounded Retry Loops:** Include a `schema_version` field in every JSON ledger and write explicit forward migration helpers before validation so old ledgers upgrade cleanly. When a gate rejects an AI handoff, return structured error codes and field paths so a bounded retry-with-feedback loop (capped at 1–2 attempts) can repair the payload without infinite loops.
+* **Prompt/Markdown Injection Sanitization & Score Clamping:** Strings coming from LLM payloads—especially `changelog_summary` or `title`—must be treated as untrusted input before being interpolated into Markdown indexes. Reject or strip embedded newlines, control characters, raw HTML tags, and unescaped Markdown link/heading tokens (`\n#`, `[...]`). Likewise, numeric evaluations (`0–10` quality or idea scores) must be weighted and clamped deterministically in Python—for example, enforcing `post-edit (After) score <= pre-edit (Before) score` whenever high-priority review recommendations remain deferred.
+* **Schema Versioning, Bounded Retries & Deterministic Observability:** Include a `schema_version` field in every JSON ledger and write explicit forward migration helpers before validation so old ledgers upgrade cleanly. When a gate rejects an AI handoff, return structured error codes and field paths so a bounded retry-with-feedback loop (capped at 1–2 attempts) can repair the payload without infinite loops, and log gate failure codes alongside bounded-retry counts so maintainers spot brittle rules or prompt drift early.
 
 ---
 
@@ -292,6 +344,7 @@ Even technically sound control planes fail when engineers treat a human knowledg
 2. **Legacy Migration Cost:** Retrofitting an older, organically grown vault to strict `kebab-case.md` filenames, immutable `**Date:**` headers, and bidirectional footers demands substantial manual editorial cleanup before automated gates can even turn green.
 3. **Reviewer Decision Fatigue:** Automatically populating triage queues and review scorecards can lull maintainers into rubber-stamping AI-generated dispositions rather than exercising real editorial judgment.
 4. **Protect an Unvalidated Seedling Zone:** Never subject raw scratchpads or half-formed ideas to Draft-07 schemas or link-retention gates. Keep an explicit `scratch/` or `seedlings/` zone free of strict validation so ceremony never suppresses messy early thinking.
+5. **Guard Against Schema Ossification & Automation Theater:** Never treat green mechanical checks as proof of editorial value—or bend evolving human thinking to fit static schema enums. Revise schemas and categories whenever lived practice outgrows them.
 
 ### Incremental Adoption Ladder
 
@@ -321,14 +374,17 @@ By pairing scoped, read-only AI synthesis with [Draft-07 JSON Schema](https://js
 
 1. [JSON Schema Draft-07 Core/Validation Meta-Schema](https://json-schema.org/draft-07/schema)
 2. [JSON Schema Specification Hub](https://json-schema.org/specification)
-3. [Python Standard Library — `os.replace`, `tempfile`, and `fcntl`](https://docs.python.org/3/library/os.html#os.replace)
+3. Python Standard Library — [`os.replace`](https://docs.python.org/3/library/os.html#os.replace), [`os.fsync`](https://docs.python.org/3/library/os.html#os.fsync), [`tempfile`](https://docs.python.org/3/library/tempfile.html), and [`fcntl`](https://docs.python.org/3/library/fcntl.html)
 4. [CommonMark Specification](https://spec.commonmark.org/)
 5. [PEP 723 — Inline Script Metadata & `uv` Script Runner](https://peps.python.org/pep-0723/)
 6. [Jujutsu (`jj`) Version Control Documentation](https://jj-vcs.github.io/jj/latest/)
 7. [Steph Ango — File Over App](https://stephango.com/file-over-app)
 8. [Ink & Switch — Local-First Software](https://www.inkandswitch.com/local-first/)
+9. [`uv` — Python Package & Project Manager Documentation](https://docs.astral.sh/uv/)
+10. [`jsonschema` — Python Draft-07 JSON Schema Validator](https://pypi.org/project/jsonschema/)
 
 ## Changelog
 
+- **Dec 12, 2026:** Completed Pass 2 multi-persona review (Reader, SME, Technical Architect); hardened `extract_links()` fence anchoring, `safe_repo_path` resolution, dedicated-lockfile `fcntl.flock` concurrency guidance, CI gate & observability notes, schema-ossification safeguards, and stdlib/tooling references ([Review Report](../../reviews/ai/deterministic-control-planes-knowledge-gardens-review.md)).
 - **Dec 12, 2026:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../reviews/ai/deterministic-control-planes-knowledge-gardens-review.md)).
 - **Dec 12, 2026:** Initial publication.

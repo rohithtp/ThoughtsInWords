@@ -90,7 +90,7 @@ Topics that span multiple folders can be explored through these curated paths:
 * **Mental Models & Engineering Longevity:**
   [The Slow Navigator Framework](philosophy/the-slow-navigator-framework.md) → [Chasing Different Phantoms in Info Dev](philosophy/chasing-different-phantoms-in-information-development.md) → [Phantoms in Development & Debugging](philosophy/phantoms-in-development-and-debugging.md) → [Critical Thinking: Managing Emotions](philosophy/critical-thinking-managing-emotions.md) → [Ageless Programming](philosophy/ageless-programming.md) → [The Silent Architecture of Utility Modules](design/silent-architecture-of-utility-modules.md)
 * **Inner Architecture, Presence & Sovereign Systems:**
-  [The Split Inside the Human Mind](philosophy/the-split-inside-the-human-mind.md) → [Energy Resolving into Stillness](philosophy/energy-resolving-into-stillness.md) → [The Slow Navigator Framework](philosophy/the-slow-navigator-framework.md) → [Varying Goals and Actualities in Design](design/varying-goals-and-actualities-in-design.md) → [File Over App](philosophy/file-over-app-manifesto.md) → [Local-First & Zero-Backend Utility Design](design/local-first-zero-backend-utility-design.md) → [Calm Technology & Ambient Progress Indicators](design/calm-technology-ambient-progress-indicators.md) → [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT)](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md)
+  [The Split Inside the Human Mind](philosophy/the-split-inside-the-human-mind.md) → [Energy Resolving into Stillness](philosophy/energy-resolving-into-stillness.md) → [The Slow Navigator Framework](philosophy/the-slow-navigator-framework.md) → [Varying Goals and Actualities in Design](design/varying-goals-and-actualities-in-design.md) → [File Over App](philosophy/file-over-app-manifesto.md) → [Local-First & Zero-Backend Utility Design](design/local-first-zero-backend-utility-design.md) → [Calm Technology & Ambient Progress Indicators](design/calm-technology-ambient-progress-indicators.md) → [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT)](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) → [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md)
 
 ## Article Index
 
@@ -99,8 +99,8 @@ Topics that span multiple folders can be explored through these curated paths:
 #### Agents & Tooling
 
 - [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) [NEW]
-- [Generative UI for Agents](ai/generative-ui-for-agents.md) [UPDATED]
-- [Human in the Loop (HITL) AI](ai/human-in-the-loop.md)
+- [Generative UI for Agents](ai/generative-ui-for-agents.md)
+- [Human in the Loop (HITL) AI](ai/human-in-the-loop.md) [UPDATED]
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
 - [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md) [UPDATED]
 - [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md) [NEW]

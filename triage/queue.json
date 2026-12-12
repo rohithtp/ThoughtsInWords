@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-09",
+  "updated_date": "2026-12-12",
   "corpus_snapshot": {
     "active_articles": 122,
     "reviewed_articles": 17,
@@ -1315,12 +1315,12 @@
       "recommended_action": "Run review_article to deepen HITL engineering mechanics, edge cases (e.g., automation bias), and primary citations, and add the missing Invariant 3 ## Changelog section.",
       "recommended_replacement_slug": null,
       "target_skill": "review_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "4026274544631f293a9a6482f4d16b1d16681b8dc2cb1d412818cebd4c8f4ca0",
       "detected_date": "2026-12-06",
-      "last_updated": "2026-12-06",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-12",
+      "resolved_date": "2026-12-12",
+      "resolution_ref": "reviews/ai/human-in-the-loop-review.md",
       "disposition_reason": "Conceptual HITL AI overview contains no proprietary or commercial software recommendations (invariant1_oss_severity = 0.0; Scope & Licensing Note is not triggered without tooling coverage), but it is missing the Invariant 3 ## Changelog section and is a 372-word stub with zero external citations or failure-mode depth."
     },
     {
