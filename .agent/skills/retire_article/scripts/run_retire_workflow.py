@@ -67,6 +67,7 @@ from schemas import (  # noqa: E402
     build_python_cmd,
     ensure_dependencies,
     get_uv_env,
+    safe_repo_path,
     validate_against_schema,
     verify_article_mutation,
     verify_retirement_mutation,
@@ -102,7 +103,7 @@ def _resolve_repo_root(env: dict[str, Any]) -> Path:
 
 
 def _validate_active_article_path(raw_path: str, label: str = "article_path") -> tuple[str, str, str]:
-    rel_path = raw_path.strip().lstrip("./")
+    rel_path = raw_path.strip().removeprefix("./")
     m = ARTICLE_PATH_RE.match(rel_path)
     if not m:
         raise ValueError(f"{label} must match 'articles/<category>/<kebab-case>.md', got: {raw_path!r}")
@@ -175,7 +176,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     article_rel_path, category, slug = _validate_active_article_path(
         str(wf_args.get("article_path", "")), "article_path"
     )
-    abs_article_path = repo_root / article_rel_path
+    abs_article_path = safe_repo_path(repo_root, article_rel_path)
     if not abs_article_path.is_file():
         raise FileNotFoundError(f"Target article to retire does not exist on disk: {abs_article_path}")
 
@@ -191,6 +192,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         )
         if replacement_rel_path == article_rel_path:
             raise ValueError("replacement_path must differ from article_path.")
+        safe_repo_path(repo_root, replacement_rel_path)
 
     retirement_reason = str(
         wf_args.get("retirement_reason")
@@ -201,7 +203,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         )
     ).strip()
     archive_rel_path = f"archive/{category}/{slug}.md"
-    abs_archive_path = repo_root / archive_rel_path
+    abs_archive_path = safe_repo_path(repo_root, archive_rel_path)
     dry_run = bool(wf_args.get("dry_run", False))
     skip_verify = bool(wf_args.get("skip_verify", False))
     chain_review = bool(wf_args.get("chain_review", False))

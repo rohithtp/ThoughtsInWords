@@ -22,6 +22,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import glob
 import hashlib
 import json
@@ -49,6 +50,9 @@ from schemas import (  # noqa: E402
     atomic_write_text,
     compute_triage_score,
     extract_markdown_links,
+    repo_write_lock,
+    safe_repo_path,
+    sanitize_inline_markdown,
     validate_against_schema,
     validate_triage_item_invariants,
 )
@@ -181,12 +185,23 @@ def sha256_file(path: Path) -> str:
 
 
 def strip_code(text: str) -> str:
-    cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    cleaned = re.sub(
+        r"^[ \t]*`{3,}[^\n]*\n.*?^[ \t]*`{3,}[ \t]*$",
+        "",
+        text,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    cleaned = re.sub(
+        r"^[ \t]*~{3,}[^\n]*\n.*?^[ \t]*~{3,}[ \t]*$",
+        "",
+        cleaned,
+        flags=re.MULTILINE | re.DOTALL,
+    )
     return re.sub(r"`[^`\n]+`", "", cleaned)
 
 
 def _escape_cell(text: str) -> str:
-    return text.replace("|", "\\|").replace("\n", " ").strip()
+    return sanitize_inline_markdown(text).replace("|", "\\|")
 
 
 def _queue_paths(repo_root: Path) -> tuple[Path, Path]:
@@ -334,6 +349,17 @@ def scan_articles(
 ) -> dict[str, Any]:
     """Deterministically sweep articles/ and update triage/queue.json + triage/README.md."""
     today = _today_iso(today_iso)
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "triage-queue")
+    with lock_ctx:
+        return _scan_articles_locked(repo_root, today, force_rescan=force_rescan, dry_run=dry_run)
+
+
+def _scan_articles_locked(
+    repo_root: Path,
+    today: str,
+    force_rescan: bool = False,
+    dry_run: bool = False,
+) -> dict[str, Any]:
     queue = load_queue(repo_root, create_if_missing=True, today_iso=today)
 
     articles_dir = repo_root / "articles"
@@ -904,59 +930,61 @@ def apply_verdicts(
 ) -> dict[str, Any]:
     """Commit schema-validated analyst verdicts and deterministic compute_triage_score()."""
     today = _today_iso(today_iso)
-    queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
-    updated_ids: list[str] = []
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "triage-queue")
+    with lock_ctx:
+        queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
+        updated_ids: list[str] = []
 
-    for v in verdicts:
-        validate_against_schema(v, TRIAGE_VERDICT_SCHEMA, f"verdict[{v.get('triage_id', '?')}]")
-        item = _find_triage(queue, v["triage_id"])
-        if v["article_path"] != item["article_path"]:
-            raise SchemaValidationError(
-                f"{v['triage_id']}: verdict article_path {v['article_path']!r} != {item['article_path']!r}"
-            )
-        if item["status"] in {"resolved", "in_progress"}:
-            continue
+        for v in verdicts:
+            validate_against_schema(v, TRIAGE_VERDICT_SCHEMA, f"verdict[{v.get('triage_id', '?')}]")
+            item = _find_triage(queue, v["triage_id"])
+            if v["article_path"] != item["article_path"]:
+                raise SchemaValidationError(
+                    f"{v['triage_id']}: verdict article_path {v['article_path']!r} != {item['article_path']!r}"
+                )
+            if item["status"] in {"resolved", "in_progress"}:
+                continue
 
-        scores = dict(v["scores"])
-        urgency = compute_triage_score(scores)
-        disp = v["disposition"]
-        is_fp = bool(v.get("is_false_positive", False))
-        if is_fp and disp != "exempt":
-            disp = "exempt"
+            scores = dict(v["scores"])
+            urgency = compute_triage_score(scores)
+            disp = v["disposition"]
+            is_fp = bool(v.get("is_false_positive", False))
+            if is_fp and disp != "exempt":
+                disp = "exempt"
 
-        if disp == "exempt":
-            new_status = "exempt"
-            target_skill = None
-        else:
-            has_critical_signal = any(
-                s in {"oss_title_hit", "paid_tier_mention", "llm_chat_leak", "broken_or_missing_h1", "year_stamped_slug"}
-                for s in item["static_signals"]
-            )
-            new_status = "queued" if (urgency >= 5.0 or has_critical_signal or disp in {"supersede", "archive", "consolidate", "rewrite"}) else "triaged"
-            target_skill = DISPOSITION_TO_SKILL[disp]
+            if disp == "exempt":
+                new_status = "exempt"
+                target_skill = None
+            else:
+                has_critical_signal = any(
+                    s in {"oss_title_hit", "paid_tier_mention", "llm_chat_leak", "broken_or_missing_h1", "year_stamped_slug"}
+                    for s in item["static_signals"]
+                )
+                new_status = "queued" if (urgency >= 5.0 or has_critical_signal or disp in {"supersede", "archive", "consolidate", "rewrite"}) else "triaged"
+                target_skill = DISPOSITION_TO_SKILL[disp]
 
-        item["disposition"] = disp
-        item["scores"] = scores
-        item["urgency_score"] = urgency
-        item["recommended_action"] = v["recommended_action"].strip()
-        item["disposition_reason"] = v["disposition_reason"].strip()
-        item["recommended_replacement_slug"] = v.get("recommended_replacement_slug")
-        if "overlap_targets" in v:
-            item["overlap_targets"] = sorted(set(v["overlap_targets"]))
-        item["target_skill"] = target_skill
-        item["status"] = new_status
-        item["last_updated"] = today
+            item["disposition"] = disp
+            item["scores"] = scores
+            item["urgency_score"] = urgency
+            item["recommended_action"] = v["recommended_action"].strip()
+            item["disposition_reason"] = v["disposition_reason"].strip()
+            item["recommended_replacement_slug"] = v.get("recommended_replacement_slug")
+            if "overlap_targets" in v:
+                item["overlap_targets"] = sorted(set(v["overlap_targets"]))
+            item["target_skill"] = target_skill
+            item["status"] = new_status
+            item["last_updated"] = today
 
-        art_abs = repo_root / item["article_path"]
-        if art_abs.is_file():
-            item["content_sha256"] = sha256_file(art_abs)
+            art_abs = safe_repo_path(repo_root, item["article_path"])
+            if art_abs.is_file():
+                item["content_sha256"] = sha256_file(art_abs)
 
-        validate_triage_item_invariants(item, f"$.items[{item['id']}]")
-        updated_ids.append(item["id"])
+            validate_triage_item_invariants(item, f"$.items[{item['id']}]")
+            updated_ids.append(item["id"])
 
-    if updated_ids:
-        queue["updated_date"] = today
-    save_queue_and_render(repo_root, queue, dry_run=dry_run)
+        if updated_ids:
+            queue["updated_date"] = today
+        save_queue_and_render(repo_root, queue, dry_run=dry_run)
     return {"updated_count": len(updated_ids), "updated_ids": updated_ids}
 
 
@@ -1040,23 +1068,25 @@ def pick_triage_item(
 ) -> dict[str, Any]:
     """Explicit human pick gate: transitions queued -> in_progress and emits TRIAGE_PICK_HANDOFF_SCHEMA."""
     today = _today_iso(today_iso)
-    queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
-    item = _find_triage(queue, triage_id)
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "triage-queue")
+    with lock_ctx:
+        queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
+        item = _find_triage(queue, triage_id)
 
-    if item["disposition"] == "exempt" or item["status"] == "exempt":
-        raise ValueError(f"Cannot pick {triage_id}: item is marked 'exempt'.")
-    if item["status"] not in {"queued", "triaged"} and not (force and item["status"] == "in_progress"):
-        raise ValueError(
-            f"Cannot pick {triage_id}: expected status 'queued' (or 'in_progress' with --force), got {item['status']!r}"
-        )
+        if item["disposition"] == "exempt" or item["status"] == "exempt":
+            raise ValueError(f"Cannot pick {triage_id}: item is marked 'exempt'.")
+        if item["status"] not in {"queued", "triaged"} and not (force and item["status"] == "in_progress"):
+            raise ValueError(
+                f"Cannot pick {triage_id}: expected status 'queued' (or 'in_progress' with --force), got {item['status']!r}"
+            )
 
-    if item["status"] in {"queued", "triaged"}:
-        if not item.get("target_skill"):
-            item["target_skill"] = DISPOSITION_TO_SKILL.get(item["disposition"]) or "review_article"
-        item["status"] = "in_progress"
-        item["last_updated"] = today
-        queue["updated_date"] = today
-        save_queue_and_render(repo_root, queue, dry_run=dry_run)
+        if item["status"] in {"queued", "triaged"}:
+            if not item.get("target_skill"):
+                item["target_skill"] = DISPOSITION_TO_SKILL.get(item["disposition"]) or "review_article"
+            item["status"] = "in_progress"
+            item["last_updated"] = today
+            queue["updated_date"] = today
+            save_queue_and_render(repo_root, queue, dry_run=dry_run)
 
     handoff: dict[str, Any] = {
         "triage_id": item["id"],
@@ -1083,21 +1113,23 @@ def exempt_triage_item(
     if not reason.strip():
         raise ValueError("--exempt requires a non-empty --reason.")
     today = _today_iso(today_iso)
-    queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
-    item = _find_triage(queue, triage_id)
-    if item["status"] == "resolved":
-        raise ValueError(f"Cannot exempt resolved item {triage_id}.")
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "triage-queue")
+    with lock_ctx:
+        queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
+        item = _find_triage(queue, triage_id)
+        if item["status"] == "resolved":
+            raise ValueError(f"Cannot exempt resolved item {triage_id}.")
 
-    art_abs = repo_root / item["article_path"]
-    if art_abs.is_file():
-        item["content_sha256"] = sha256_file(art_abs)
-    item["disposition"] = "exempt"
-    item["target_skill"] = None
-    item["status"] = "exempt"
-    item["disposition_reason"] = reason.strip()
-    item["last_updated"] = today
-    queue["updated_date"] = today
-    save_queue_and_render(repo_root, queue, dry_run=dry_run)
+        art_abs = safe_repo_path(repo_root, item["article_path"])
+        if art_abs.is_file():
+            item["content_sha256"] = sha256_file(art_abs)
+        item["disposition"] = "exempt"
+        item["target_skill"] = None
+        item["status"] = "exempt"
+        item["disposition_reason"] = reason.strip()
+        item["last_updated"] = today
+        queue["updated_date"] = today
+        save_queue_and_render(repo_root, queue, dry_run=dry_run)
     return item
 
 
@@ -1111,21 +1143,23 @@ def defer_triage_item(
     if not reason.strip():
         raise ValueError("--defer requires a non-empty --reason.")
     today = _today_iso(today_iso)
-    queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
-    item = _find_triage(queue, triage_id)
-    if item["status"] == "resolved":
-        raise ValueError(f"Cannot defer resolved item {triage_id}.")
-    if item["disposition"] == "exempt":
-        raise ValueError(f"Cannot defer exempt item {triage_id}.")
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "triage-queue")
+    with lock_ctx:
+        queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
+        item = _find_triage(queue, triage_id)
+        if item["status"] == "resolved":
+            raise ValueError(f"Cannot defer resolved item {triage_id}.")
+        if item["disposition"] == "exempt":
+            raise ValueError(f"Cannot defer exempt item {triage_id}.")
 
-    art_abs = repo_root / item["article_path"]
-    if art_abs.is_file():
-        item["content_sha256"] = sha256_file(art_abs)
-    item["status"] = "deferred"
-    item["disposition_reason"] = reason.strip()
-    item["last_updated"] = today
-    queue["updated_date"] = today
-    save_queue_and_render(repo_root, queue, dry_run=dry_run)
+        art_abs = safe_repo_path(repo_root, item["article_path"])
+        if art_abs.is_file():
+            item["content_sha256"] = sha256_file(art_abs)
+        item["status"] = "deferred"
+        item["disposition_reason"] = reason.strip()
+        item["last_updated"] = today
+        queue["updated_date"] = today
+        save_queue_and_render(repo_root, queue, dry_run=dry_run)
     return item
 
 
@@ -1140,51 +1174,54 @@ def resolve_triage_item(
 ) -> dict[str, Any]:
     """Transition in_progress -> resolved after execution + reconcile_indexes + verify_links pass."""
     today = _today_iso(today_iso)
-    rel_ref = resolution_ref.strip().lstrip("./")
-    if not (repo_root / rel_ref).is_file():
-        raise FileNotFoundError(f"resolution_ref does not exist on disk: {repo_root / rel_ref}")
+    rel_ref = resolution_ref.strip().removeprefix("./")
+    abs_ref = safe_repo_path(repo_root, rel_ref)
+    if not abs_ref.is_file():
+        raise FileNotFoundError(f"resolution_ref does not exist on disk: {abs_ref}")
 
-    queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
-    item = _find_triage(queue, triage_id)
-    if item["status"] != "in_progress" and not (force and item["status"] in {"queued", "triaged", "resolved"}):
-        raise ValueError(
-            f"Cannot resolve {triage_id}: expected status 'in_progress' (or pass --force), got {item['status']!r}"
-        )
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "triage-queue")
+    with lock_ctx:
+        queue = load_queue(repo_root, create_if_missing=False, today_iso=today)
+        item = _find_triage(queue, triage_id)
+        if item["status"] != "in_progress" and not (force and item["status"] in {"queued", "triaged", "resolved"}):
+            raise ValueError(
+                f"Cannot resolve {triage_id}: expected status 'in_progress' (or pass --force), got {item['status']!r}"
+            )
 
-    item["status"] = "resolved"
-    item["resolved_date"] = today
-    item["last_updated"] = today
-    item["resolution_ref"] = rel_ref
-    if reason and reason.strip():
-        item["disposition_reason"] = reason.strip()
+        item["status"] = "resolved"
+        item["resolved_date"] = today
+        item["last_updated"] = today
+        item["resolution_ref"] = rel_ref
+        if reason and reason.strip():
+            item["disposition_reason"] = reason.strip()
 
-    # Sync matching related_articles_backlog entry
-    for entry in queue.get("related_articles_backlog", []):
-        if entry["article_path"] == item["article_path"]:
-            if rel_ref.startswith("archive/"):
-                entry["status"] = "archived"
-                entry["resolution_ref"] = rel_ref
-                entry["last_updated"] = today
-            else:
-                art_abs = repo_root / item["article_path"]
-                if art_abs.is_file() and re.search(
-                    r"^##\s+Related Articles\s*$",
-                    strip_code(art_abs.read_text(encoding="utf-8")),
-                    flags=re.MULTILINE,
-                ):
-                    entry["status"] = "resolved"
+        # Sync matching related_articles_backlog entry
+        for entry in queue.get("related_articles_backlog", []):
+            if entry["article_path"] == item["article_path"]:
+                if rel_ref.startswith("archive/"):
+                    entry["status"] = "archived"
                     entry["resolution_ref"] = rel_ref
                     entry["last_updated"] = today
+                else:
+                    art_abs = safe_repo_path(repo_root, item["article_path"])
+                    if art_abs.is_file() and re.search(
+                        r"^##\s+Related Articles\s*$",
+                        strip_code(art_abs.read_text(encoding="utf-8")),
+                        flags=re.MULTILINE,
+                    ):
+                        entry["status"] = "resolved"
+                        entry["resolution_ref"] = rel_ref
+                        entry["last_updated"] = today
 
-    if rel_ref.startswith("archive/"):
-        archived_path = item["article_path"]
-        for other in queue["items"]:
-            if other["status"] != "resolved" and archived_path in other.get("overlap_targets", []):
-                other["overlap_targets"] = [p for p in other["overlap_targets"] if p != archived_path]
-                other["last_updated"] = today
+        if rel_ref.startswith("archive/"):
+            archived_path = item["article_path"]
+            for other in queue["items"]:
+                if other["status"] != "resolved" and archived_path in other.get("overlap_targets", []):
+                    other["overlap_targets"] = [p for p in other["overlap_targets"] if p != archived_path]
+                    other["last_updated"] = today
 
-    queue["updated_date"] = today
-    save_queue_and_render(repo_root, queue, dry_run=dry_run)
+        queue["updated_date"] = today
+        save_queue_and_render(repo_root, queue, dry_run=dry_run)
     return item
 
 
@@ -1355,6 +1392,14 @@ def _run_self_test() -> None:
         readme_p.write_text(snap + "\nManual drift\n", encoding="utf-8")
         drift_errs = verify_triage_integrity(root)
         assert any("out of sync" in err for err in drift_errs), f"Expected drift error, got {drift_errs}"
+
+        # Sanitization & path traversal checks
+        assert _escape_cell("Note | Two\n## Evil <b>x</b>") == "Note \\| Two ## Evil x"
+        try:
+            resolve_triage_item(root, t_prop, "../../etc/passwd", today_iso="2026-12-06", force=True)
+            raise AssertionError("Expected SchemaValidationError on path traversal in resolve_triage_item")
+        except SchemaValidationError:
+            pass
 
     print(
         "✅ manage_triage.py self-test passed "

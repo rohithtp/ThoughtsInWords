@@ -234,11 +234,12 @@ Rules live in [`.agent/rules/AGENTS.md`](../rules/AGENTS.md); mutation gates in 
 
 ## 6. Architectural Plans & Roadmap (`plan/`)
 
-* **[Plans Index](../../plan/README.md):** Overview of Phases 1–8 and the Pure Hybrid Control Plane.
-* **[Plan 01 — Capability & Scale](../../plan/01-skills-capability-and-scale-assessment.md):** Prompt audit, 8-param scale evaluation, historical 10-skill scorecard.
-* **[Plan 02 — Skills-to-Agents](../../plan/02-skills-to-agents-evaluation-and-architecture.md):** Conversion ROI, Option A/B/H/C matrices, hybrid topology.
-* **[Plan 03 — Phased Migration](../../plan/03-phased-migration-execution-plan.md):** Phases 1–8 roadmap (1–7C & 8A–8C done; 7D deferred), Checks 1–11.
-* **[Plan 04 — Garden Revaluation](../../plan/04-garden-identity-evolution-and-revaluation-plan.md):** Drift audit, `<details>` baseline preservation, `revaluate_garden`.
-* **[Plan 05 — Idea Curation](../../plan/05-idea-curation-agent-and-skill-plan.md):** Phase 7A–7C `curate_ideas`, `ideas/` backlog, Check 10, `pick`.
-* **[Plan 06 — Article Triage](../../plan/06-article-lifecycle-triage-and-supersession-plan.md):** Phase 8A–8C `triage_articles`, `triage/` ledger, Check 11, `pick` → `--resolve`.
-* **[Plan 07 — Skills README Recalibration](../../plan/07-skills-readme-scale-recalibration-and-remediation-plan.md):** `< 5` scale audit, `.agent/` baseline, `HP-1`–`HP-4` & `MP-1`–`MP-4`.
+* **[Plans Index](../../plan/README.md):** Phases 1–9 overview & Pure Hybrid Control Plane.
+* **[Plan 01 — Capability & Scale](../../plan/01-skills-capability-and-scale-assessment.md):** Prompt audit, 8-param scale & 10-skill scorecard.
+* **[Plan 02 — Skills-to-Agents](../../plan/02-skills-to-agents-evaluation-and-architecture.md):** ROI, Option A/B/H/C matrices & hybrid topology.
+* **[Plan 03 — Phased Migration](../../plan/03-phased-migration-execution-plan.md):** Phases 1–9 (1–7C, 8A–8C, 9 W1 done), Checks 1–11.
+* **[Plan 04 — Garden Revaluation](../../plan/04-garden-identity-evolution-and-revaluation-plan.md):** Drift audit, `<details>` history, `revaluate_garden`.
+* **[Plan 05 — Idea Curation](../../plan/05-idea-curation-agent-and-skill-plan.md):** Phase 7A–7C `curate_ideas`, `ideas/`, Check 10, `pick`.
+* **[Plan 06 — Article Triage](../../plan/06-article-lifecycle-triage-and-supersession-plan.md):** Phase 8A–8C `triage_articles`, `triage/`, Check 11, `--resolve`.
+* **[Plan 07 — Scale Recalibration](../../plan/07-skills-readme-scale-recalibration-and-remediation-plan.md):** `< 5` audit, `.agent/` baseline, `HP-1`–`4` & `MP-1`–`4`.
+* **[Plan 08 — Control-Plane Hardening](../../plan/08-control-plane-hardening-and-correctness-plan.md):** Phase 9 `P0`–`P1` (`fsync`, `flock`, traversal, sanitization, Draft-07).

@@ -11,6 +11,8 @@ pipeline (Option B4 + Option A4 + uv/pip support).
 from __future__ import annotations
 
 import argparse
+import contextlib
+import hashlib
 import importlib.util
 import os
 import re
@@ -18,9 +20,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX fallback
+    fcntl = None  # type: ignore[assignment]
 
 
 def get_uv_env() -> dict[str, str]:
@@ -35,7 +43,7 @@ def get_uv_env() -> dict[str, str]:
 
 
 def atomic_write_text(path: Path | str, content: str, encoding: str = "utf-8") -> None:
-    """Atomically write text via a same-directory temp file and os.replace()."""
+    """Atomically write text via a same-directory temp file, fsync, and os.replace()."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp_path: str | None = None
@@ -48,9 +56,10 @@ def atomic_write_text(path: Path | str, content: str, encoding: str = "utf-8") -
             suffix=".tmp",
             delete=False,
         ) as fh:
+            tmp_path = fh.name
             fh.write(content)
             fh.flush()
-            tmp_path = fh.name
+            os.fsync(fh.fileno())
         os.replace(tmp_path, target)
     except Exception:
         if tmp_path and os.path.exists(tmp_path):
@@ -59,6 +68,49 @@ def atomic_write_text(path: Path | str, content: str, encoding: str = "utf-8") -
             except OSError:
                 pass
         raise
+
+
+@contextlib.contextmanager
+def repo_write_lock(repo_root: Path | str, name: str = "control-plane") -> Iterator[Path]:
+    """Acquire an exclusive POSIX advisory lock (fcntl.flock) outside the repo working tree."""
+    lock_dir = Path(tempfile.gettempdir()) / "thoughtsinwords-locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    root_digest = hashlib.sha256(str(Path(repo_root).resolve()).encode("utf-8")).hexdigest()[:16]
+    safe_name = re.sub(r"[^a-zA-Z0-9._-]+", "-", name).strip("-") or "control-plane"
+    lock_path = lock_dir / f"{safe_name}-{root_digest}.lock"
+    with open(lock_path, "a+", encoding="utf-8") as lock_fh:
+        if fcntl is not None:
+            fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+        try:
+            yield lock_path
+        finally:
+            if fcntl is not None:
+                fcntl.flock(lock_fh.fileno(), fcntl.LOCK_UN)
+
+
+def safe_repo_path(repo_root: Path | str, rel_path: str) -> Path:
+    """Resolve rel_path under repo_root, blocking absolute paths, NUL bytes, and symlink/.. escapes."""
+    if not isinstance(rel_path, str) or not rel_path.strip() or "\x00" in rel_path:
+        raise SchemaValidationError(f"Invalid repository-relative path: {rel_path!r}")
+    candidate_rel = Path(rel_path.strip())
+    if candidate_rel.is_absolute():
+        raise SchemaValidationError(f"Absolute paths are forbidden in repository handoffs: {rel_path!r}")
+    root_resolved = Path(repo_root).resolve()
+    resolved = (root_resolved / candidate_rel).resolve()
+    if not resolved.is_relative_to(root_resolved):
+        raise SchemaValidationError(
+            f"Path traversal or out-of-repo symlink blocked: {rel_path!r} -> {resolved}"
+        )
+    return resolved
+
+
+def sanitize_inline_markdown(text: str) -> str:
+    """Strip control chars, embedded newlines, and raw HTML tags from inline Markdown strings."""
+    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", str(text))
+    cleaned = re.sub(r"[\r\n\t]+", " ", cleaned)
+    cleaned = re.sub(r"</?[A-Za-z][^>]*>", "", cleaned)
+    cleaned = re.sub(r" {2,}", " ", cleaned)
+    return cleaned.strip()
 
 
 def ensure_dependencies(packages: list[str] | tuple[str, ...] = ()) -> None:
@@ -279,7 +331,9 @@ AFTER_SCORECARD_SCHEMA: dict[str, Any] = {
 INDEX_HANDOFF_SCHEMA: dict[str, Any] = {
     "type": "object",
     "required": ["action", "article_path", "title", "date", "changelog_summary"],
+    "additionalProperties": False,
     "properties": {
+        "schema_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
         "action": {
             "type": "string",
             "enum": ["Added", "Updated", "Simplified", "Reviewed & Updated", "Retired"],
@@ -288,16 +342,16 @@ INDEX_HANDOFF_SCHEMA: dict[str, Any] = {
             "type": "string",
             "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
         },
-        "title": {"type": "string"},
-        "date": {"type": "string"},
-        "last_updated": {"type": "string"},
-        "changelog_summary": {"type": "string"},
+        "title": {"type": "string", "minLength": 1},
+        "date": {"type": "string", "minLength": 1},
+        "last_updated": {"type": "string", "minLength": 1},
+        "changelog_summary": {"type": "string", "minLength": 1},
         "archive_path": {
             "type": "string",
             "pattern": "^archive/[a-z0-9-]+/[a-z0-9-]+\\.md$",
         },
-        "retired_date": {"type": "string"},
-        "retirement_reason": {"type": "string"},
+        "retired_date": {"type": "string", "minLength": 1},
+        "retirement_reason": {"type": "string", "minLength": 1},
         "superseded_by": {
             "type": "string",
             "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
@@ -308,6 +362,7 @@ INDEX_HANDOFF_SCHEMA: dict[str, Any] = {
         },
         "review_move": {
             "type": "object",
+            "additionalProperties": False,
             "required": [
                 "report_path",
                 "before_score",
@@ -322,14 +377,26 @@ INDEX_HANDOFF_SCHEMA: dict[str, Any] = {
                 },
                 "before_score": {"type": "number", "minimum": 0.0, "maximum": 10.0},
                 "after_score": {"type": "number", "minimum": 0.0, "maximum": 10.0},
-                "delta": {"type": "string"},
-                "review_date": {"type": "string"},
+                "delta": {"type": "string", "minLength": 1},
+                "review_date": {"type": "string", "minLength": 1},
             },
         },
         "reciprocal_articles_touched": {
             "type": "array",
             "items": {"type": "string"},
         },
+    },
+    "if": {
+        "required": ["action"],
+        "properties": {
+            "action": {
+                "type": "string",
+                "enum": ["Updated", "Simplified", "Reviewed & Updated"],
+            },
+        },
+    },
+    "then": {
+        "required": ["last_updated"],
     },
 }
 
@@ -429,7 +496,9 @@ RETIREMENT_RESULT_SCHEMA: dict[str, Any] = {
 CONTENT_MUTATION_RESULT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "required": ["action", "article_path", "title", "date", "changelog_summary"],
+    "additionalProperties": False,
     "properties": {
+        "schema_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
         "action": {
             "type": "string",
             "enum": ["Added", "Updated", "Simplified"],
@@ -438,10 +507,10 @@ CONTENT_MUTATION_RESULT_SCHEMA: dict[str, Any] = {
             "type": "string",
             "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
         },
-        "title": {"type": "string"},
-        "date": {"type": "string"},
-        "last_updated": {"type": "string"},
-        "changelog_summary": {"type": "string"},
+        "title": {"type": "string", "minLength": 1},
+        "date": {"type": "string", "minLength": 1},
+        "last_updated": {"type": "string", "minLength": 1},
+        "changelog_summary": {"type": "string", "minLength": 1},
         "reciprocal_articles_touched": {
             "type": "array",
             "items": {
@@ -950,13 +1019,30 @@ class SchemaValidationError(ValueError):
     """Raised when a payload violates its JSON Schema contract."""
 
 
+def _strip_code_blocks(markdown_text: str) -> str:
+    """Strip line-anchored backtick and tilde fenced code blocks before regex scanning."""
+    cleaned = re.sub(
+        r"^[ \t]*`{3,}[^\n]*\n.*?^[ \t]*`{3,}[ \t]*$",
+        "",
+        markdown_text,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    return re.sub(
+        r"^[ \t]*~{3,}[^\n]*\n.*?^[ \t]*~{3,}[ \t]*$",
+        "",
+        cleaned,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+
+
 def extract_markdown_links(markdown_text: str) -> set[str]:
     """Return all non-empty Markdown link targets outside fenced and inline code blocks."""
-    cleaned = re.sub(r"```.*?```", "", markdown_text, flags=re.DOTALL)
+    cleaned = _strip_code_blocks(markdown_text)
     cleaned = re.sub(r"`[^`\n]+`", "", cleaned)
     links: set[str] = set()
     for raw in re.findall(r"\[[^\]]*\]\(([^)]+)\)", cleaned):
-        target = raw.strip()
+        without_title = re.sub(r"""\s+(?:"[^"]*"|'[^']*')\s*$""", "", raw.strip())
+        target = without_title.split("#", 1)[0].strip()
         if target:
             links.add(target)
     return links
@@ -1022,7 +1108,7 @@ def verify_article_mutation(
             )
 
     # Verify Invariant 3 bottom section ordering outside fenced code blocks.
-    cleaned_for_headings = re.sub(r"```.*?```", "", after_text, flags=re.DOTALL)
+    cleaned_for_headings = _strip_code_blocks(after_text)
     cl_m = re.search(r"^## Changelog\s*$", cleaned_for_headings, flags=re.MULTILINE)
     if not cl_m:
         raise SchemaValidationError("Article is missing required '## Changelog' section at the bottom.")
@@ -1159,7 +1245,7 @@ def verify_retirement_mutation(
             raise SchemaValidationError(
                 f"'**Superseded By:**' target does not exist on disk: {superseded_link} -> {resolved_sup}"
             )
-        if repo_root is not None and os.path.abspath(resolved_sup) != os.path.abspath(expected_sup):
+        if repo_root is not None and os.path.realpath(resolved_sup) != os.path.realpath(expected_sup):
             raise SchemaValidationError(
                 f"'**Superseded By:**' resolves to {resolved_sup}, expected {expected_sup}"
             )
@@ -1169,7 +1255,7 @@ def verify_retirement_mutation(
             "Archived article must include an archival notice blockquote ('> **Archived:** ...') beneath the header."
         )
 
-    cleaned_for_headings = re.sub(r"```.*?```", "", archived_text, flags=re.DOTALL)
+    cleaned_for_headings = _strip_code_blocks(archived_text)
     cl_m = re.search(r"^## Changelog\s*$", cleaned_for_headings, flags=re.MULTILINE)
     if not cl_m:
         raise SchemaValidationError("Archived article is missing required '## Changelog' section at the bottom.")
@@ -1227,12 +1313,39 @@ def _resolve_union_type(value: Any, allowed_types: list[str], path: str) -> str:
     raise SchemaValidationError(f"{path}: value of type {type(value).__name__} does not match {allowed_types}")
 
 
+SUPPORTED_SCHEMA_KEYWORDS: frozenset[str] = frozenset(
+    {
+        "$schema",
+        "type",
+        "required",
+        "properties",
+        "additionalProperties",
+        "items",
+        "minItems",
+        "maxItems",
+        "minLength",
+        "enum",
+        "pattern",
+        "minimum",
+        "maximum",
+        "if",
+        "then",
+    }
+)
+
+
 def validate_against_schema(
     value: Any,
     schema: dict[str, Any],
     path: str = "$",
 ) -> None:
-    """Validate a Python object against a Draft-07 JSON Schema subset."""
+    """Validate a Python object against a strict Draft-07 JSON Schema subset."""
+    unknown_kw = set(schema.keys()) - SUPPORTED_SCHEMA_KEYWORDS
+    if unknown_kw:
+        raise SchemaValidationError(
+            f"{path}: unsupported schema keyword(s): {sorted(unknown_kw)}"
+        )
+
     expected_type = schema.get("type")
     if isinstance(expected_type, list):
         expected_type = _resolve_union_type(value, expected_type, path)
@@ -1243,16 +1356,34 @@ def validate_against_schema(
             raise SchemaValidationError(f"{path}: expected null, got {type(value).__name__}")
         return
 
-    if expected_type == "object":
+    if expected_type == "object" or (
+        expected_type is None
+        and isinstance(value, dict)
+        and any(k in schema for k in ("required", "properties", "additionalProperties", "if"))
+    ):
         if not isinstance(value, dict):
             raise SchemaValidationError(f"{path}: expected object, got {type(value).__name__}")
         for req in schema.get("required", []):
             if req not in value:
                 raise SchemaValidationError(f"{path}: missing required key '{req}'")
         props = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            extra_keys = sorted(set(value.keys()) - set(props.keys()))
+            if extra_keys:
+                raise SchemaValidationError(
+                    f"{path}: unexpected additional property/properties: {extra_keys}"
+                )
         for key, prop_schema in props.items():
             if key in value:
                 validate_against_schema(value[key], prop_schema, f"{path}.{key}")
+        if "if" in schema and "then" in schema:
+            if_matched = True
+            try:
+                validate_against_schema(value, schema["if"], path)
+            except SchemaValidationError:
+                if_matched = False
+            if if_matched:
+                validate_against_schema(value, schema["then"], path)
     elif expected_type == "array":
         if not isinstance(value, list):
             raise SchemaValidationError(f"{path}: expected array, got {type(value).__name__}")
@@ -1294,6 +1425,9 @@ def validate_against_schema(
     elif expected_type == "boolean":
         if not isinstance(value, bool):
             raise SchemaValidationError(f"{path}: expected boolean, got {type(value).__name__}")
+
+    if "enum" in schema and value not in schema["enum"]:
+        raise SchemaValidationError(f"{path}: value {value!r} not in {schema['enum']}")
 
 
 def compute_idea_score(scores: dict[str, Any]) -> float:
@@ -2324,18 +2458,104 @@ def _run_self_test() -> None:
     except SchemaValidationError:
         pass
 
-    # Verify atomic_write_text writes/overwrites cleanly without leftover temp files
+    # Verify atomic_write_text writes/overwrites cleanly, fsyncs, and cleans up temp files on error
     with tempfile.TemporaryDirectory() as atomic_tmp:
-        atomic_target = Path(atomic_tmp) / "nested" / "atomic-check.txt"
+        atomic_root = Path(atomic_tmp)
+        atomic_target = atomic_root / "nested" / "atomic-check.txt"
         atomic_write_text(atomic_target, "first\n")
         assert atomic_target.read_text(encoding="utf-8") == "first\n"
         atomic_write_text(atomic_target, "second\n")
         assert atomic_target.read_text(encoding="utf-8") == "second\n"
         assert [p.name for p in atomic_target.parent.iterdir()] == ["atomic-check.txt"]
 
+        # Simulated write failure must remove temp file rather than leaking .tmp
+        try:
+            atomic_write_text(atomic_target, 12345)  # type: ignore[arg-type]
+            raise AssertionError("Expected TypeError on non-str atomic write")
+        except TypeError:
+            pass
+        assert [p.name for p in atomic_target.parent.iterdir()] == ["atomic-check.txt"]
+
+        # Verify repo_write_lock places locks outside repo_root and releases cleanly
+        with repo_write_lock(atomic_root, "self-test-lock") as lock_file:
+            assert lock_file.is_file()
+            assert not lock_file.resolve().is_relative_to(atomic_root.resolve())
+
+        # Verify safe_repo_path accepts valid paths and blocks traversal/symlinks
+        ok_path = safe_repo_path(atomic_root, "nested/atomic-check.txt")
+        assert ok_path == atomic_target.resolve()
+        for bad_rel in ("", "/etc/passwd", "../escape.md", "nested/../../escape.md", "a\x00b"):
+            try:
+                safe_repo_path(atomic_root, bad_rel)
+                raise AssertionError(f"Expected SchemaValidationError for unsafe path: {bad_rel!r}")
+            except SchemaValidationError:
+                pass
+        outside_file = Path(tempfile.gettempdir()) / "tiw_symlink_escape_test.txt"
+        outside_file.write_text("x", encoding="utf-8")
+        symlink_path = atomic_root / "nested" / "escape-link.md"
+        try:
+            symlink_path.symlink_to(outside_file)
+            try:
+                safe_repo_path(atomic_root, "nested/escape-link.md")
+                raise AssertionError("Expected SchemaValidationError for out-of-repo symlink")
+            except SchemaValidationError:
+                pass
+        finally:
+            symlink_path.unlink(missing_ok=True)
+            outside_file.unlink(missing_ok=True)
+
+    # Verify sanitize_inline_markdown strips newlines, control chars, and raw HTML
+    dirty = "Fixed <script>alert(1)</script> bug\n## Injected\tline\x07"
+    assert sanitize_inline_markdown(dirty) == "Fixed alert(1) bug ## Injected line"
+
+    # Verify extract_markdown_links ignores tilde fences, strips titles, and drops #fragment-only anchors,
+    # while inline `~~~` and ```` ``` ```` spans do not swallow headings or links between lines.
+    fenced_md = (
+        "Valid [Spec](https://example.org/spec \"Spec Title\") and [Anchor](#sec) and "
+        "[Doc](sibling.md#part 'Part').\n"
+        "Mentioning `~~~` and ```` ``` ```` inline must not start a fence.\n"
+        "## Section Between Inline Fences\n"
+        "[Kept](kept.md) after inline mention of `~~~`.\n"
+        "~~~\n[IgnoredTilde](https://ignored.example/tilde)\n~~~\n"
+        "```\n[IgnoredBacktick](https://ignored.example/backtick)\n```\n"
+    )
+    assert "## Section Between Inline Fences" in _strip_code_blocks(fenced_md)
+    assert extract_markdown_links(fenced_md) == {"https://example.org/spec", "sibling.md", "kept.md"}
+
+    # Verify strict Draft-07 subset checks: unsupported keyword, additionalProperties, and if/then
+    try:
+        validate_against_schema({"a": 1}, {"type": "object", "allOf": []}, "bad_kw")
+        raise AssertionError("Expected SchemaValidationError for unsupported keyword")
+    except SchemaValidationError:
+        pass
+    try:
+        validate_against_schema(
+            dict(handoff_sample, unexpected_key="oops"),
+            INDEX_HANDOFF_SCHEMA,
+            "handoff_extra",
+        )
+        raise AssertionError("Expected SchemaValidationError for additionalProperties=False")
+    except SchemaValidationError:
+        pass
+    try:
+        validate_against_schema(
+            {
+                "action": "Updated",
+                "article_path": "articles/devops/sample-article.md",
+                "title": "Sample",
+                "date": "November 18, 2026",
+                "changelog_summary": "Updated without last_updated.",
+            },
+            INDEX_HANDOFF_SCHEMA,
+            "handoff_missing_lu",
+        )
+        raise AssertionError("Expected SchemaValidationError when Updated handoff lacks last_updated")
+    except SchemaValidationError:
+        pass
+
     print(
         "✅ schemas.py self-test passed (17 schemas, Invariant 3 & Invariant 5 mutation gates, "
-        "Phase 7 idea & Phase 8 triage scoring/invariants, uv/pip helpers, anti-inflation clamp, math & Check 7 renderer verified)."
+        "Phase 7 idea & Phase 8 triage scoring/invariants, locking/traversal/sanitization, anti-inflation clamp, math & Check 7 renderer verified)."
     )
 
 

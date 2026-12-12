@@ -16,6 +16,7 @@ Usage (via uv/pip wrapper or direct python3):
 from __future__ import annotations
 
 import argparse
+import contextlib
 import glob
 import json
 import os
@@ -31,7 +32,15 @@ SCHEMAS_DIR = Path(__file__).resolve().parents[2] / "review_article" / "scripts"
 if str(SCHEMAS_DIR) not in sys.path:
     sys.path.insert(0, str(SCHEMAS_DIR))
 
-from schemas import INDEX_HANDOFF_SCHEMA, atomic_write_text, get_uv_env, validate_against_schema  # noqa: E402
+from schemas import (  # noqa: E402
+    INDEX_HANDOFF_SCHEMA,
+    atomic_write_text,
+    get_uv_env,
+    repo_write_lock,
+    safe_repo_path,
+    sanitize_inline_markdown,
+    validate_against_schema,
+)
 
 CATEGORY_CONFIG: dict[str, dict[str, Any]] = {
     "ai": {
@@ -472,7 +481,7 @@ def reconcile_articles_readme(
                 badge = " [NEW]"
             elif norm_full in updated_set:
                 badge = " [UPDATED]"
-            display_title = handoff_titles.get(norm_full, title)
+            display_title = sanitize_inline_markdown(handoff_titles.get(norm_full, title))
             updated_index_lines.append(f"{prefix}{display_title}{mid}{target_rel}{close_paren}{badge}")
             continue
 
@@ -515,7 +524,7 @@ def reconcile_articles_readme(
 
                     for meta in missing_by_cat[cat]:
                         rp = meta["rel_path"]
-                        title = handoff_titles.get(rp, meta["title"])
+                        title = sanitize_inline_markdown(handoff_titles.get(rp, meta["title"]))
                         badge = " [NEW]" if rp in new_set else (" [UPDATED]" if rp in updated_set else "")
                         block_bullets.append(f"- [{title}]({meta['articles_rel_path']}){badge}")
 
@@ -642,7 +651,7 @@ def reconcile_root_readme(
     # Build Recent Additions block
     new_bullets: list[str] = []
     for rp in cohorts["new_cohort_list"]:
-        title = final_titles.get(rp, articles[rp]["title"])
+        title = sanitize_inline_markdown(final_titles.get(rp, articles[rp]["title"]))
         short_dt = format_short_date(articles[rp]["date"])
         new_bullets.append(f"  * [{title}](./{rp}) *({short_dt})* `[NEW]`")
 
@@ -650,7 +659,7 @@ def reconcile_root_readme(
     updated_bullets: list[str] = []
     existing_summaries = existing_state["root_updated_summaries"]
     for rp in cohorts["updated_cohort_list"]:
-        title = final_titles.get(rp, articles[rp]["title"])
+        title = sanitize_inline_markdown(final_titles.get(rp, articles[rp]["title"]))
         short_dt = format_short_date(articles[rp]["last_updated"])
         summary = (
             handoff_summaries.get(rp)
@@ -660,7 +669,7 @@ def reconcile_root_readme(
         )
         summary = re.sub(r"\s*\(\[[^\]]+\]\((?!https?://|mailto:)[^)]+\.md(?:#[^)]*)?\)\)", "", summary)
         summary = re.sub(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]+\.md(?:#[^)]*)?\)", r"\1", summary)
-        summary = summary.rstrip(".")
+        summary = sanitize_inline_markdown(summary).rstrip(".")
         updated_bullets.append(f"  * [{title}](./{rp}) *(Updated {short_dt} — {summary})* `[UPDATED]`")
 
     out: list[str] = []
@@ -931,15 +940,16 @@ def reconcile_changelog(
     for h in handoffs:
         ap = h["article_path"]
         action = h["action"]
-        raw_summary = h["changelog_summary"].strip().rstrip(".")
+        raw_summary = sanitize_inline_markdown(h["changelog_summary"]).rstrip(".")
         # Strip embedded review report links or article-local relative .md links so CHANGELOG.md never breaks Check 1c
         summary = re.sub(r"\s*\(\[Review Report\]\([^)]+\)\)", "", raw_summary)
-        summary = re.sub(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]+\.md(?:#[^)]*)?\)", r"\1", summary).strip().rstrip(".")
+        summary = re.sub(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]+\.md(?:#[^)]*)?\)", r"\1", summary)
+        summary = sanitize_inline_markdown(summary).rstrip(".")
 
         if action == "Retired":
             archive_path = h.get("archive_path") or f"archive/{ap[len('articles/'):]}"
             archive_rel = f"../{archive_path}"
-            title = h["title"]
+            title = sanitize_inline_markdown(h["title"])
             raw_date = h.get("retired_date") or h.get("last_updated") or h["date"]
             ev_date = parse_long_date(raw_date) or cohorts["latest_date"]
             if latest_handoff_date is None or ev_date > latest_handoff_date:
@@ -962,7 +972,7 @@ def reconcile_changelog(
         if not meta:
             continue
         art_rel = meta["articles_rel_path"]
-        title = final_titles.get(ap, h["title"])
+        title = sanitize_inline_markdown(final_titles.get(ap, h["title"]))
 
         raw_date = h.get("last_updated") or h["date"]
         ev_date = parse_long_date(raw_date) or cohorts["latest_date"]
@@ -1019,6 +1029,13 @@ def reconcile_changelog(
             lines[insert_at:insert_at] = ["", month_header]
 
         month_idx = lines.index(month_header)
+        # Collapse any redundant blank lines directly after month_header
+        while (
+            month_idx + 2 < len(lines)
+            and lines[month_idx + 1].strip() == ""
+            and lines[month_idx + 2].strip() == ""
+        ):
+            del lines[month_idx + 1]
 
         # Ensure day header exists in reverse chronological position inside month section
         if day_header not in lines:
@@ -1033,7 +1050,10 @@ def reconcile_changelog(
                     if existing_dt and existing_dt < ev_date:
                         break
                 insert_idx += 1
-            lines[insert_idx:insert_idx] = ["", day_header]
+            if insert_idx > 0 and lines[insert_idx - 1].strip() == "":
+                lines[insert_idx:insert_idx] = [day_header]
+            else:
+                lines[insert_idx:insert_idx] = ["", day_header]
 
         day_idx = lines.index(day_header)
         # Collect existing bullets under this day_header for idempotency
@@ -1253,7 +1273,7 @@ def _run_self_test() -> None:
     assert "[New One](../articles/devops/new-one.md)" in arch_readme
 
     changelog_sample = (
-        "# Changelog\n\n---\n\n## November 2026\n\n### November 18, 2026\n\n"
+        "# Changelog\n\n---\n\n## November 2026\n\n### November 18, 2026\n"
         "* **Added:** [Legacy One](devops/legacy-one.md) — Old entry.\n"
         "* **Added:** [New Three](devops/new-three.md) — Initial.\n"
     )
@@ -1269,6 +1289,26 @@ def _run_self_test() -> None:
     assert "* **Updated:** [Reciprocal Target](devops/recip-target.md)" in cl_out
     assert "* **Retired:** [Legacy One](../archive/devops/legacy-one.md)" in cl_out
     assert "* **Added:** [Legacy One](../archive/devops/legacy-one.md)" in cl_out
+
+    # Verify repeated multi-day insertions never accumulate blank lines & sanitize injected newlines/HTML
+    dirty_handoff = [
+        {
+            "action": "Added",
+            "article_path": "articles/devops/new-two.md",
+            "title": "New Two",
+            "date": "November 22, 2026",
+            "changelog_summary": "Safe note <script>x</script>\n## Injected Heading",
+        }
+    ]
+    cl_out_2 = reconcile_changelog(
+        cl_out,
+        synthetic_articles,
+        cohorts,
+        dirty_handoff,
+        {p: meta["title"] for p, meta in synthetic_articles.items()},
+    )
+    assert "\n\n\n" not in cl_out_2, f"Accumulated blank lines in changelog:\n{cl_out_2}"
+    assert "<script>" not in cl_out_2 and "\n## Injected Heading" not in cl_out_2
 
     try:
         expand_reciprocal_handoffs(
@@ -1306,80 +1346,91 @@ def main() -> int:
         return 0
 
     handoffs = load_handoffs(args.handoff, args.handoff_file)
-    articles = scan_articles(REPO_ROOT)
-    archived_articles = scan_archived_articles(REPO_ROOT)
-    handoffs = expand_reciprocal_handoffs(handoffs, articles)
+    for h in handoffs:
+        for key in ("article_path", "archive_path", "superseded_by", "archived_review_path"):
+            if h.get(key):
+                safe_repo_path(REPO_ROOT, h[key])
+        if h.get("review_move", {}).get("report_path"):
+            safe_repo_path(REPO_ROOT, h["review_move"]["report_path"])
+        for recip in h.get("reciprocal_articles_touched") or []:
+            safe_repo_path(REPO_ROOT, recip)
 
-    root_readme_path = REPO_ROOT / "README.md"
-    articles_readme_path = REPO_ROOT / "articles" / "README.md"
-    changelog_path = REPO_ROOT / "articles" / "CHANGELOG.md"
-    reviews_readme_path = REPO_ROOT / "reviews" / "README.md"
-    archive_readme_path = REPO_ROOT / "archive" / "README.md"
+    lock_ctx = contextlib.nullcontext() if args.dry_run else repo_write_lock(REPO_ROOT, "reconcile-indexes")
+    with lock_ctx:
+        articles = scan_articles(REPO_ROOT)
+        archived_articles = scan_archived_articles(REPO_ROOT)
+        handoffs = expand_reciprocal_handoffs(handoffs, articles)
 
-    root_readme_orig = root_readme_path.read_text(encoding="utf-8")
-    articles_readme_orig = articles_readme_path.read_text(encoding="utf-8")
-    changelog_orig = changelog_path.read_text(encoding="utf-8")
-    reviews_readme_orig = reviews_readme_path.read_text(encoding="utf-8")
+        root_readme_path = REPO_ROOT / "README.md"
+        articles_readme_path = REPO_ROOT / "articles" / "README.md"
+        changelog_path = REPO_ROOT / "articles" / "CHANGELOG.md"
+        reviews_readme_path = REPO_ROOT / "reviews" / "README.md"
+        archive_readme_path = REPO_ROOT / "archive" / "README.md"
 
-    existing_state = parse_existing_badges_and_titles(root_readme_orig, articles_readme_orig)
-    cohorts = compute_badge_cohorts(articles, existing_state, handoffs)
+        root_readme_orig = root_readme_path.read_text(encoding="utf-8")
+        articles_readme_orig = articles_readme_path.read_text(encoding="utf-8")
+        changelog_orig = changelog_path.read_text(encoding="utf-8")
+        reviews_readme_orig = reviews_readme_path.read_text(encoding="utf-8")
 
-    handoff_titles = {h["article_path"]: h["title"] for h in handoffs}
-    handoff_summaries = {
-        h["article_path"]: h["changelog_summary"]
-        for h in handoffs
-        if h["action"] in {"Updated", "Simplified", "Reviewed & Updated"}
-    }
-    retired_handoffs = [h for h in handoffs if h["action"] == "Retired"]
-    has_archive = bool(archived_articles) or archive_readme_path.exists()
+        existing_state = parse_existing_badges_and_titles(root_readme_orig, articles_readme_orig)
+        cohorts = compute_badge_cohorts(articles, existing_state, handoffs)
 
-    articles_readme_new, final_titles = reconcile_articles_readme(
-        articles_readme_orig,
-        articles,
-        cohorts,
-        handoff_titles,
-        retired_handoffs=retired_handoffs,
-        archived_articles=archived_articles,
-    )
-    root_readme_new = reconcile_root_readme(
-        root_readme_orig,
-        articles,
-        cohorts,
-        final_titles,
-        existing_state,
-        handoff_summaries,
-        has_archive=has_archive,
-    )
-    reviews_readme_new = reconcile_reviews_readme(
-        reviews_readme_orig,
-        REPO_ROOT,
-        handoffs,
-        final_titles,
-    )
-    changelog_new = reconcile_changelog(
-        changelog_orig,
-        articles,
-        cohorts,
-        handoffs,
-        final_titles,
-        archived_articles=archived_articles,
-    )
+        handoff_titles = {h["article_path"]: h["title"] for h in handoffs}
+        handoff_summaries = {
+            h["article_path"]: h["changelog_summary"]
+            for h in handoffs
+            if h["action"] in {"Updated", "Simplified", "Reviewed & Updated"}
+        }
+        retired_handoffs = [h for h in handoffs if h["action"] == "Retired"]
+        has_archive = bool(archived_articles) or archive_readme_path.exists()
 
-    changed = False
-    changed |= write_if_changed(articles_readme_path, articles_readme_new, args.dry_run)
-    changed |= write_if_changed(root_readme_path, root_readme_new, args.dry_run)
-    changed |= write_if_changed(reviews_readme_path, reviews_readme_new, args.dry_run)
-    changed |= write_if_changed(changelog_path, changelog_new, args.dry_run)
-    if has_archive:
-        archive_readme_new = reconcile_archive_readme(archived_articles, articles, final_titles)
-        changed |= write_if_changed(archive_readme_path, archive_readme_new, args.dry_run)
-
-    if not changed:
-        print(
-            f"ℹ️ No index/changelog drift detected ({len(articles)} articles, "
-            f"{len(cohorts['new_cohort_list'])}/{cohorts['expected_new_count']} [NEW], "
-            f"{len(cohorts['updated_cohort_list'])}/5 [UPDATED])."
+        articles_readme_new, final_titles = reconcile_articles_readme(
+            articles_readme_orig,
+            articles,
+            cohorts,
+            handoff_titles,
+            retired_handoffs=retired_handoffs,
+            archived_articles=archived_articles,
         )
+        root_readme_new = reconcile_root_readme(
+            root_readme_orig,
+            articles,
+            cohorts,
+            final_titles,
+            existing_state,
+            handoff_summaries,
+            has_archive=has_archive,
+        )
+        reviews_readme_new = reconcile_reviews_readme(
+            reviews_readme_orig,
+            REPO_ROOT,
+            handoffs,
+            final_titles,
+        )
+        changelog_new = reconcile_changelog(
+            changelog_orig,
+            articles,
+            cohorts,
+            handoffs,
+            final_titles,
+            archived_articles=archived_articles,
+        )
+
+        changed = False
+        changed |= write_if_changed(articles_readme_path, articles_readme_new, args.dry_run)
+        changed |= write_if_changed(root_readme_path, root_readme_new, args.dry_run)
+        changed |= write_if_changed(reviews_readme_path, reviews_readme_new, args.dry_run)
+        changed |= write_if_changed(changelog_path, changelog_new, args.dry_run)
+        if has_archive:
+            archive_readme_new = reconcile_archive_readme(archived_articles, articles, final_titles)
+            changed |= write_if_changed(archive_readme_path, archive_readme_new, args.dry_run)
+
+        if not changed:
+            print(
+                f"ℹ️ No index/changelog drift detected ({len(articles)} articles, "
+                f"{len(cohorts['new_cohort_list'])}/{cohorts['expected_new_count']} [NEW], "
+                f"{len(cohorts['updated_cohort_list'])}/5 [UPDATED])."
+            )
 
     if not args.dry_run and not args.skip_verify:
         proc = subprocess.run(["bash", "verify_links.sh"], cwd=str(REPO_ROOT), env=get_uv_env(), check=False)

@@ -63,6 +63,7 @@ from schemas import (  # noqa: E402
     ensure_dependencies,
     extract_markdown_links,
     get_uv_env,
+    safe_repo_path,
     validate_against_schema,
     verify_article_mutation,
 )
@@ -218,11 +219,12 @@ def _normalize_items(
             if not item.get("source_url") and not wf_args.get("source_url") and brief.get("source_urls"):
                 item["source_url"] = brief["source_urls"][0]
 
-        rel_path = str(item["article_path"]).strip().lstrip("./")
+        rel_path = str(item["article_path"]).strip().removeprefix("./")
         if not ARTICLE_PATH_RE.match(rel_path):
             raise ValueError(
                 f"article_path must match 'articles/<category>/<kebab-case>.md', got: {item['article_path']!r}"
             )
+        safe_repo_path(effective_root, rel_path)
         if rel_path in seen:
             raise ValueError(f"Duplicate target article_path in batch: {rel_path!r}")
         seen.add(rel_path)
@@ -375,7 +377,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     baselines: dict[str, dict[str, Any]] = {}
     for item in items:
         rel_path = item["article_path"]
-        abs_path = repo_root / rel_path
+        abs_path = safe_repo_path(repo_root, rel_path)
         if mode == "create":
             if abs_path.exists():
                 raise FileExistsError(f"Target article already exists for mode='create': {abs_path}")
@@ -473,7 +475,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 f"Subagent returned mismatched action {result['action']!r}; expected {action!r}."
             )
 
-        abs_path = repo_root / rel_path
+        abs_path = safe_repo_path(repo_root, rel_path)
         if not abs_path.is_file():
             raise FileNotFoundError(f"Expected article was not written to disk: {abs_path}")
         after_text = abs_path.read_text(encoding="utf-8")

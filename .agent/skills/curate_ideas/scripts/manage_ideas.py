@@ -20,6 +20,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import difflib
 import glob
 import json
@@ -50,6 +51,9 @@ from schemas import (  # noqa: E402
     atomic_write_text,
     compute_idea_score,
     extract_markdown_links,
+    repo_write_lock,
+    safe_repo_path,
+    sanitize_inline_markdown,
     validate_against_schema,
     validate_idea_item_invariants,
 )
@@ -96,7 +100,7 @@ def slugify(text: str) -> str:
 
 
 def _escape_cell(text: str) -> str:
-    return text.replace("|", "\\|").replace("\n", " ").strip()
+    return sanitize_inline_markdown(text).replace("|", "\\|")
 
 
 def _tokenize(text: str) -> set[str]:
@@ -562,12 +566,23 @@ def verify_backlog_integrity(repo_root: Path) -> list[str]:
                 )
 
         for rel in item.get("related_articles", []):
-            if not (repo_root / rel).is_file():
+            try:
+                rel_abs = safe_repo_path(repo_root, rel)
+            except SchemaValidationError as exc:
+                errors.append(f"[Check 10] {iid}: {exc}")
+                continue
+            if not rel_abs.is_file():
                 errors.append(f"[Check 10] {iid}: related_articles target does not exist on disk: {rel}")
 
         brief_path = item.get("brief_path")
-        if brief_path and not (repo_root / brief_path).is_file():
-            errors.append(f"[Check 10] {iid}: brief_path does not exist on disk: {brief_path}")
+        if brief_path:
+            try:
+                brief_abs = safe_repo_path(repo_root, brief_path)
+            except SchemaValidationError as exc:
+                errors.append(f"[Check 10] {iid}: {exc}")
+            else:
+                if not brief_abs.is_file():
+                    errors.append(f"[Check 10] {iid}: brief_path does not exist on disk: {brief_path}")
 
         pub_path = item.get("published_article_path")
         if pub_path and not (repo_root / pub_path).is_file():
@@ -663,7 +678,7 @@ def build_idea_record(
         "origin": origin,
         "source_urls": [str(u).strip() for u in (payload.get("source_urls") or []) if str(u).strip()],
         "outline_points": [str(o).strip() for o in (payload.get("outline_points") or []) if str(o).strip()],
-        "related_articles": [str(r).strip().lstrip("./") for r in (payload.get("related_articles") or []) if str(r).strip()],
+        "related_articles": [str(r).strip().removeprefix("./") for r in (payload.get("related_articles") or []) if str(r).strip()],
         "requires_oss_mandate": requires_oss,
         "oss_compliance_status": oss_status,
         "garden_pillars": pillars,
@@ -690,34 +705,36 @@ def capture_idea(
 ) -> dict[str, Any]:
     """Capture a new idea into ideas/backlog.json after duplicate & collision checks."""
     today = _today_iso(today_iso)
-    backlog = load_backlog(repo_root, create_if_missing=True, today_iso=today)
-    title = str(payload.get("title", "")).strip()
-    if len(title) < 3:
-        raise ValueError("Idea title must be at least 3 characters.")
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "ideas-backlog")
+    with lock_ctx:
+        backlog = load_backlog(repo_root, create_if_missing=True, today_iso=today)
+        title = str(payload.get("title", "")).strip()
+        if len(title) < 3:
+            raise ValueError("Idea title must be at least 3 characters.")
 
-    proposed_slug = str(payload.get("proposed_slug") or slugify(title)).strip()
-    if not KEBAB_SLUG_RE.match(proposed_slug):
-        proposed_slug = slugify(proposed_slug)
-    proposed_category = str(payload.get("proposed_category") or "philosophy").strip()
+        proposed_slug = str(payload.get("proposed_slug") or slugify(title)).strip()
+        if not KEBAB_SLUG_RE.match(proposed_slug):
+            proposed_slug = slugify(proposed_slug)
+        proposed_category = str(payload.get("proposed_category") or "philosophy").strip()
 
-    dedup = check_duplicates(repo_root, backlog, title, proposed_slug, proposed_category)
-    if dedup["has_slug_collision"]:
-        raise ValueError(
-            f"Slug collision for {proposed_slug!r}: {dedup['exact_matches']} "
-            f"(recommended: {dedup['recommended_action']})"
-        )
-    if dedup["has_high_overlap"] and not allow_overlap:
-        raise ValueError(
-            f"High overlap detected for {title!r}: {dedup['similar_matches']} "
-            "(pass --allow-overlap or merge/update existing target)"
-        )
+        dedup = check_duplicates(repo_root, backlog, title, proposed_slug, proposed_category)
+        if dedup["has_slug_collision"]:
+            raise ValueError(
+                f"Slug collision for {proposed_slug!r}: {dedup['exact_matches']} "
+                f"(recommended: {dedup['recommended_action']})"
+            )
+        if dedup["has_high_overlap"] and not allow_overlap:
+            raise ValueError(
+                f"High overlap detected for {title!r}: {dedup['similar_matches']} "
+                "(pass --allow-overlap or merge/update existing target)"
+            )
 
-    idea_id = _next_idea_id(backlog)
-    record = build_idea_record(idea_id, {**payload, "proposed_slug": proposed_slug}, today)
-    backlog["ideas"].append(record)
-    backlog["updated_date"] = today
-    demoted = enforce_ready_queue_cap(backlog, today)
-    save_backlog_and_render(repo_root, backlog, dry_run=dry_run)
+        idea_id = _next_idea_id(backlog)
+        record = build_idea_record(idea_id, {**payload, "proposed_slug": proposed_slug}, today)
+        backlog["ideas"].append(record)
+        backlog["updated_date"] = today
+        demoted = enforce_ready_queue_cap(backlog, today)
+        save_backlog_and_render(repo_root, backlog, dry_run=dry_run)
     return {"captured": record, "dedup": dedup, "demoted_ids": demoted}
 
 
@@ -729,33 +746,35 @@ def ingest_candidates(
 ) -> dict[str, Any]:
     """Deduplicate and ingest scout candidates into inbox."""
     today = _today_iso(today_iso)
-    backlog = load_backlog(repo_root, create_if_missing=True, today_iso=today)
-    added: list[dict[str, Any]] = []
-    skipped: list[dict[str, Any]] = []
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "ideas-backlog")
+    with lock_ctx:
+        backlog = load_backlog(repo_root, create_if_missing=True, today_iso=today)
+        added: list[dict[str, Any]] = []
+        skipped: list[dict[str, Any]] = []
 
-    for cand in candidates:
-        title = str(cand.get("title", "")).strip()
-        slug = str(cand.get("proposed_slug") or slugify(title)).strip()
-        cat = str(cand.get("proposed_category") or "philosophy").strip()
-        dedup = check_duplicates(repo_root, backlog, title, slug, cat)
-        if dedup["has_slug_collision"] or dedup["has_high_overlap"]:
-            skipped.append({"title": title, "proposed_slug": slug, "dedup": dedup})
-            continue
+        for cand in candidates:
+            title = str(cand.get("title", "")).strip()
+            slug = str(cand.get("proposed_slug") or slugify(title)).strip()
+            cat = str(cand.get("proposed_category") or "philosophy").strip()
+            dedup = check_duplicates(repo_root, backlog, title, slug, cat)
+            if dedup["has_slug_collision"] or dedup["has_high_overlap"]:
+                skipped.append({"title": title, "proposed_slug": slug, "dedup": dedup})
+                continue
 
-        # Filter related_articles to existing disk files only
-        valid_rel = [r for r in cand.get("related_articles", []) if (repo_root / r).is_file()]
-        cand_payload = dict(cand)
-        cand_payload["related_articles"] = valid_rel
-        cand_payload["status"] = "inbox"
+            # Filter related_articles to existing disk files only
+            valid_rel = [r for r in cand.get("related_articles", []) if (repo_root / r).is_file()]
+            cand_payload = dict(cand)
+            cand_payload["related_articles"] = valid_rel
+            cand_payload["status"] = "inbox"
 
-        idea_id = _next_idea_id(backlog)
-        record = build_idea_record(idea_id, cand_payload, today)
-        backlog["ideas"].append(record)
-        added.append(record)
+            idea_id = _next_idea_id(backlog)
+            record = build_idea_record(idea_id, cand_payload, today)
+            backlog["ideas"].append(record)
+            added.append(record)
 
-    if added:
-        backlog["updated_date"] = today
-        save_backlog_and_render(repo_root, backlog, dry_run=dry_run)
+        if added:
+            backlog["updated_date"] = today
+            save_backlog_and_render(repo_root, backlog, dry_run=dry_run)
 
     return {"added_count": len(added), "skipped_count": len(skipped), "added": added, "skipped": skipped}
 
@@ -776,54 +795,57 @@ def update_idea(
 ) -> dict[str, Any]:
     """Update an existing idea record, recompute score, enforce Invariant 1 & queue cap."""
     today = _today_iso(today_iso)
-    backlog = load_backlog(repo_root, create_if_missing=False, today_iso=today)
-    existing = _find_idea(backlog, idea_id)
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "ideas-backlog")
+    with lock_ctx:
+        backlog = load_backlog(repo_root, create_if_missing=False, today_iso=today)
+        existing = _find_idea(backlog, idea_id)
 
-    merged = dict(existing)
-    for k, v in updates.items():
-        if k in {"id", "created_date"}:
-            continue
-        merged[k] = v
+        merged = dict(existing)
+        for k, v in updates.items():
+            if k in {"id", "created_date"}:
+                continue
+            merged[k] = v
 
-    old_status = existing["status"]
-    new_status = str(merged["status"])
-    if new_status not in ALLOWED_TRANSITIONS.get(old_status, set()):
-        raise ValueError(f"Invalid lifecycle transition for {idea_id}: {old_status!r} -> {new_status!r}")
+        old_status = existing["status"]
+        new_status = str(merged["status"])
+        if new_status not in ALLOWED_TRANSITIONS.get(old_status, set()):
+            raise ValueError(f"Invalid lifecycle transition for {idea_id}: {old_status!r} -> {new_status!r}")
 
-    if merged.get("scores"):
-        merged["priority_score"] = compute_idea_score(merged["scores"])
-    elif "scores" in updates and not updates["scores"]:
-        merged["priority_score"] = None
+        if merged.get("scores"):
+            merged["priority_score"] = compute_idea_score(merged["scores"])
+        elif "scores" in updates and not updates["scores"]:
+            merged["priority_score"] = None
 
-    # Invariant 1 automatic guard when blocked_proprietary is detected
-    if merged.get("oss_compliance_status") == "blocked_proprietary" and new_status in {"ready", "in_progress"}:
-        raise SchemaValidationError(
-            f"{idea_id}: cannot enter {new_status!r} with oss_compliance_status='blocked_proprietary' (Invariant 1)"
-        )
-
-    merged["last_updated"] = str(updates.get("last_updated") or today)
-    validate_idea_item_invariants(merged, f"$.ideas[{idea_id}]")
-
-    if merged["status"] in {"inbox", "incubating", "ready"}:
-        dedup = check_duplicates(
-            repo_root,
-            backlog,
-            merged["title"],
-            merged["proposed_slug"],
-            merged["proposed_category"],
-            exclude_id=idea_id,
-        )
-        if dedup["has_slug_collision"]:
-            raise ValueError(
-                f"Updated slug {merged['proposed_slug']!r} collides with existing artifact: {dedup['exact_matches']}"
+        # Invariant 1 automatic guard when blocked_proprietary is detected
+        if merged.get("oss_compliance_status") == "blocked_proprietary" and new_status in {"ready", "in_progress"}:
+            raise SchemaValidationError(
+                f"{idea_id}: cannot enter {new_status!r} with oss_compliance_status='blocked_proprietary' (Invariant 1)"
             )
 
-    idx = next(i for i, it in enumerate(backlog["ideas"]) if it["id"] == idea_id)
-    backlog["ideas"][idx] = merged
-    backlog["updated_date"] = today
-    demoted = enforce_ready_queue_cap(backlog, today)
-    save_backlog_and_render(repo_root, backlog, dry_run=dry_run)
-    return {"updated": backlog["ideas"][idx], "demoted_ids": demoted}
+        merged["last_updated"] = str(updates.get("last_updated") or today)
+        validate_idea_item_invariants(merged, f"$.ideas[{idea_id}]")
+
+        if merged["status"] in {"inbox", "incubating", "ready"}:
+            dedup = check_duplicates(
+                repo_root,
+                backlog,
+                merged["title"],
+                merged["proposed_slug"],
+                merged["proposed_category"],
+                exclude_id=idea_id,
+            )
+            if dedup["has_slug_collision"]:
+                raise ValueError(
+                    f"Updated slug {merged['proposed_slug']!r} collides with existing artifact: {dedup['exact_matches']}"
+                )
+
+        idx = next(i for i, it in enumerate(backlog["ideas"]) if it["id"] == idea_id)
+        backlog["ideas"][idx] = merged
+        backlog["updated_date"] = today
+        demoted = enforce_ready_queue_cap(backlog, today)
+        save_backlog_and_render(repo_root, backlog, dry_run=dry_run)
+        updated_record = backlog["ideas"][idx]
+    return {"updated": updated_record, "demoted_ids": demoted}
 
 
 def pick_idea(
@@ -835,20 +857,22 @@ def pick_idea(
 ) -> dict[str, Any]:
     """Explicit human pick gate: transitions ready -> in_progress and emits IDEA_PICK_HANDOFF_SCHEMA."""
     today = _today_iso(today_iso)
-    backlog = load_backlog(repo_root, create_if_missing=False, today_iso=today)
-    item = _find_idea(backlog, idea_id)
+    lock_ctx = contextlib.nullcontext() if dry_run else repo_write_lock(repo_root, "ideas-backlog")
+    with lock_ctx:
+        backlog = load_backlog(repo_root, create_if_missing=False, today_iso=today)
+        item = _find_idea(backlog, idea_id)
 
-    if item["status"] != "ready" and not (force and item["status"] == "in_progress"):
-        raise ValueError(
-            f"Cannot pick {idea_id}: expected status 'ready' (or 'in_progress' with --force), got {item['status']!r}"
-        )
+        if item["status"] != "ready" and not (force and item["status"] == "in_progress"):
+            raise ValueError(
+                f"Cannot pick {idea_id}: expected status 'ready' (or 'in_progress' with --force), got {item['status']!r}"
+            )
 
-    validate_idea_item_invariants(item, f"$.ideas[{idea_id}]")
-    if item["status"] == "ready":
-        item["status"] = "in_progress"
-        item["last_updated"] = today
-        backlog["updated_date"] = today
-        save_backlog_and_render(repo_root, backlog, dry_run=dry_run)
+        validate_idea_item_invariants(item, f"$.ideas[{idea_id}]")
+        if item["status"] == "ready":
+            item["status"] = "in_progress"
+            item["last_updated"] = today
+            backlog["updated_date"] = today
+            save_backlog_and_render(repo_root, backlog, dry_run=dry_run)
 
     handoff: dict[str, Any] = {
         "idea_id": item["id"],
@@ -876,9 +900,10 @@ def mark_published(
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Transition in_progress -> published after create_article + reconcile_indexes pass."""
-    rel_path = article_path.strip().lstrip("./")
-    if not (repo_root / rel_path).is_file():
-        raise FileNotFoundError(f"Published article does not exist on disk: {repo_root / rel_path}")
+    rel_path = article_path.strip().removeprefix("./")
+    abs_article = safe_repo_path(repo_root, rel_path)
+    if not abs_article.is_file():
+        raise FileNotFoundError(f"Published article does not exist on disk: {abs_article}")
     return update_idea(
         repo_root,
         idea_id,
@@ -1149,6 +1174,14 @@ def _run_self_test() -> None:
         readme_p.write_text(readme_p.read_text(encoding="utf-8") + "\nManual drift\n", encoding="utf-8")
         drift_errs = verify_backlog_integrity(root)
         assert any("out of sync" in err for err in drift_errs), f"Expected drift error, got {drift_errs}"
+
+        # 9. Sanitization & traversal checks
+        assert _escape_cell("Title | One\n## Bad <script>x</script>") == "Title \\| One ## Bad x"
+        try:
+            mark_published(root, "IDEA-001", "../../etc/passwd", today_iso="2026-12-05")
+            raise AssertionError("Expected SchemaValidationError on path traversal in mark_published")
+        except SchemaValidationError:
+            pass
 
     print(
         "✅ manage_ideas.py self-test passed (capture, active/archive dedup, >60d staleness, "

@@ -12,14 +12,6 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
-
-
-
-
-
-
-
-
 ### December 12, 2026
 * **Reviewed & Updated:** [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/ai/deterministic-control-planes-knowledge-gardens-review.md)). *(Retains active `[NEW]` badge.)*
 * **Added:** [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) — Initial publication of Deterministic Control Planes for Local-First Knowledge Gardens.

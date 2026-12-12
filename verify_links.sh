@@ -29,8 +29,19 @@ from datetime import datetime
 errors = []
 
 def strip_fenced_code(text: str) -> str:
-    # Remove fenced code blocks so example snippets are ignored while keeping inline `[NEW]` badges
-    return re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    # Remove line-anchored backtick and tilde fenced code blocks so inline `~~~` spans never swallow headings
+    cleaned = re.sub(
+        r"^[ \t]*`{3,}[^\n]*\n.*?^[ \t]*`{3,}[ \t]*$",
+        "",
+        text,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    return re.sub(
+        r"^[ \t]*~{3,}[^\n]*\n.*?^[ \t]*~{3,}[ \t]*$",
+        "",
+        cleaned,
+        flags=re.MULTILINE | re.DOTALL,
+    )
 
 def strip_code(text: str) -> str:
     # Remove fenced code blocks and inline code spans so example snippets are ignored
@@ -42,7 +53,8 @@ def extract_md_links(text: str):
     cleaned = strip_code(text)
     links = []
     for raw in re.findall(r"\[[^\]]*\]\(([^)]+)\)", cleaned):
-        target = raw.split("#", 1)[0].strip()
+        without_title = re.sub(r"""\s+(?:"[^"]*"|'[^']*')\s*$""", "", raw.strip())
+        target = without_title.split("#", 1)[0].strip()
         if not target or target.startswith(("http://", "https://", "mailto:")):
             continue
         if target.endswith(".md"):

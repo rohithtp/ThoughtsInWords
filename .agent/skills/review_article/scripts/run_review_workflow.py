@@ -55,6 +55,7 @@ from schemas import (  # noqa: E402
     ensure_dependencies,
     get_uv_env,
     render_review_report,
+    safe_repo_path,
     validate_against_schema,
     verify_article_mutation,
 )
@@ -87,13 +88,13 @@ def _resolve_repo_root(env: dict[str, Any]) -> Path:
 
 
 def _validate_article_path(raw_path: str, repo_root: Path) -> tuple[Path, str, str, str]:
-    rel_path = raw_path.strip().lstrip("./")
+    rel_path = raw_path.strip().removeprefix("./")
     m = re.match(r"^articles/([a-z0-9-]+)/([a-z0-9-]+)\.md$", rel_path)
     if not m:
         raise ValueError(
             f"article_path must match 'articles/<category>/<kebab-case>.md', got: {raw_path!r}"
         )
-    abs_path = repo_root / rel_path
+    abs_path = safe_repo_path(repo_root, rel_path)
     if not abs_path.is_file():
         raise FileNotFoundError(f"Target article does not exist on disk: {abs_path}")
     return abs_path, rel_path, m.group(1), m.group(2)
