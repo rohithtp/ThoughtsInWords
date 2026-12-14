@@ -1,6 +1,11 @@
 # Adding Search to a Markdown-Backed GitHub Pages Site: Open Source & Free Libraries
 
 **Date:** July 29, 2026
+**Status:** Retired (Superseded)
+**Retired:** December 14, 2026
+**Superseded By:** [Adding Search to Your Static Site: Open Source & Free Libraries](../../articles/frontend/static-site-search-open-source.md)
+
+> **Archived:** This article was retired on December 14, 2026 because it was consolidated into the canonical open-source static-site search guide to eliminate same-day duplication (TRIAGE-008 / TRIAGE-009). It is superseded by [Adding Search to Your Static Site: Open Source & Free Libraries](../../articles/frontend/static-site-search-open-source.md).
 
 GitHub Pages is one of the most popular and frictionless ways to host a static site, especially when driven entirely by a repository of Markdown files. By default, GitHub Pages uses Jekyll behind the scenes to convert your Markdown into HTML. 
 
@@ -63,5 +68,12 @@ By leveraging these open-source tools, your Markdown-backed GitHub Pages site ca
 
 ## Related Articles
 
-- [Adding Search to Your Static Site: Open Source & Free Libraries](static-site-search-open-source.md) — deeper comparison of Pagefind, Fuse.js, Lunr.js, FlexSearch, and Orama.
-- [File Over App: A Manifesto for Digital Longevity](../philosophy/file-over-app-manifesto.md) — why plain Markdown files remain durable across platforms and tools.
+- [Adding Search to Your Static Site: Open Source & Free Libraries](../../articles/frontend/static-site-search-open-source.md) — deeper comparison of Pagefind, Fuse.js, Lunr.js, FlexSearch, and Orama.
+- [File Over App: A Manifesto for Digital Longevity](../../articles/philosophy/file-over-app-manifesto.md) — why plain Markdown files remain durable across platforms and tools.
+
+---
+
+## Changelog
+
+- **Dec 14, 2026:** Retired and archived (superseded by [Adding Search to Your Static Site: Open Source & Free Libraries](../../articles/frontend/static-site-search-open-source.md)); consolidated into the canonical open-source static-site search guide to eliminate same-day duplication (TRIAGE-008 / TRIAGE-009).
+- **Jul 29, 2026:** Initial publication.

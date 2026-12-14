@@ -31,7 +31,7 @@ articles/
 │   └── Platform & Scaling
 ├── distributed-systems/   # Distributed systems & messaging (5)
 ├── environment/           # Climate & planetary systems (2)
-├── frontend/              # Web development, mobile & frameworks (17)
+├── frontend/              # Web development, mobile & frameworks (16)
 ├── licensing/             # Open source licensing (2)
 ├── philosophy/            # Tech philosophy, thinking & wellness (23)
 │   ├── Career & Growth
@@ -63,7 +63,7 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (122 Articles)
+## Category Directory (121 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
@@ -73,7 +73,7 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 | [DevOps & Infrastructure](#devops--infrastructure) | 24 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (5) |
 | [Distributed Systems](#distributed-systems) | 5 | — |
 | [Environment](#environment) | 2 | — |
-| [Frontend](#frontend) | 17 | — |
+| [Frontend](#frontend) | 16 | — |
 | [Licensing](#licensing) | 2 | — |
 | [Philosophy](#philosophy) | 23 | Career (4), Critical Thinking (6), Info & Thought (6), Wellness (4), Programming (3) |
 | [Testing](#testing) | 2 | — |
@@ -101,7 +101,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) [NEW]
 - [Generative UI for Agents](ai/generative-ui-for-agents.md)
-- [Human in the Loop (HITL) AI](ai/human-in-the-loop.md) [UPDATED]
+- [Human in the Loop (HITL) AI](ai/human-in-the-loop.md)
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
 - [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md)
 - [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md) [NEW]
@@ -197,8 +197,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 ### Frontend
 
-- [Adding Search to a Markdown-Backed GitHub Pages Site: Open Source & Free Libraries](frontend/github-pages-markdown-search.md)
-- [Adding Search to Your Static Site: Open Source & Free Libraries](frontend/static-site-search-open-source.md)
+- [Adding Search to Your Static Site: Open Source & Free Libraries](frontend/static-site-search-open-source.md) [UPDATED]
 - [Airgapped Production Font Deployment Guide: Auditing, Migrating, and Isolating Google Fonts in React](frontend/airgapped-production-font-deployment.md)
 - [Architectural Risk Assessment: Public Font CDNs in Airgapped Environments](frontend/airgapped-font-cdn-anti-pattern.md)
 - [Basecoat Alternatives: Framework-Agnostic Component Libraries](frontend/basecoat-alternatives.md)
@@ -241,7 +240,7 @@ Topics that span multiple folders can be explored through these curated paths:
 #### Information & Thought
 
 - [Chasing Different Phantoms in Information Development: A Taxonomy](philosophy/chasing-different-phantoms-in-information-development.md)
-- [Chasing the Phantom in Information Development](philosophy/chasing-the-phantom-in-information-development.md)
+- [Chasing the Phantom in Information Development](philosophy/chasing-the-phantom-in-information-development.md) [UPDATED]
 - [Nautical Task Organization for Exploration](philosophy/nautical-task-organization.md)
 - [Organizing Thoughts: Different Approaches to Clarity and Structure](philosophy/organizing-thoughts-different-approaches.md)
 - [Phantoms in Development and Debugging: A Guide to Elusive Problems in Information Development](philosophy/phantoms-in-development-and-debugging.md)
@@ -258,7 +257,7 @@ Topics that span multiple folders can be explored through these curated paths:
 
 - [Ageless Programming: Timeless Software Design](philosophy/ageless-programming.md)
 - [Egoless Programming](philosophy/egoless-programming.md)
-- [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md) [UPDATED]
+- [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md)
 
 ### Testing
 

@@ -1,6 +1,7 @@
 # Chasing the Phantom in Information Development
 
 **Date:** March 3, 2026
+**Last Updated:** December 14, 2026
 
 ---
 
@@ -135,3 +136,10 @@ That is not failure. That is craft.
 - [The Diataxis Framework](https://diataxis.fr/) - A systematic approach to technical documentation
 - [Every Page is Page One](https://everypageispageone.com/) - Mark Baker's ideas on topic-based authoring
 - [The Value of Technical Writing](https://idratherbewriting.com/) - Tom Johnson's blog on technical communication
+
+---
+
+## Changelog
+
+- **Dec 14, 2026:** Added repository-standard `**Last Updated:**` header and `## Changelog` metadata hygiene while affirming this essay as Part 1 of the 3-part Phantom arc.
+- **Mar 3, 2026:** Initial publication.

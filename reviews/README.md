@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Adding Search to Your Static Site: Open Source & Free Libraries](../articles/frontend/static-site-search-open-source.md) | `frontend` | [Review Report](frontend/static-site-search-open-source-review.md) | `7.2` | `9.2` | `+2.0` | Dec 14, 2026 |
 | [Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives](../articles/tools/notepad-progression-and-alternatives.md) | `tools` | [Review Report](tools/notepad-progression-and-alternatives-review.md) | `8.5` | `9.4` | `+0.9` | Dec 14, 2026 |
 | [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](../articles/tools/decoupling-modern-code-editor.md) | `tools` | [Review Report](tools/decoupling-modern-code-editor-review.md) | `2.8` | `9.4` | `+6.6` | Dec 13, 2026 |
 | [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](../articles/philosophy/vendor-lock-in-fable.md) | `philosophy` | [Review Report](philosophy/vendor-lock-in-fable-review.md) | `2.7` | `9.4` | `+6.7` | Dec 13, 2026 |

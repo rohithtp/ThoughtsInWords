@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-13",
+  "updated_date": "2026-12-14",
   "corpus_snapshot": {
     "active_articles": 122,
     "reviewed_articles": 17,
@@ -302,12 +302,12 @@
       "recommended_action": "Fold Jekyll Liquid / GitHub Actions search recipes into static-site-search-open-source.md via update_article, then supersede this duplicate via retire_article.",
       "recommended_replacement_slug": "static-site-search-open-source",
       "target_skill": "update_article + retire_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "30cbcdc7ca0623602b266ef2ce45c128659cd5aea0023c9b67742c8264e7ab6c",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-14",
+      "resolved_date": "2026-12-14",
+      "resolution_ref": "archive/frontend/github-pages-markdown-search.md",
       "disposition_reason": "Published same day (July 29, 2026) as static-site-search-open-source.md covering the same OSS search engines (Pagefind, Lunr.js, Fuse.js, Orama)."
     },
     {
@@ -325,9 +325,7 @@
         "same_day_duplicate",
         "zero_external_refs"
       ],
-      "overlap_targets": [
-        "articles/frontend/github-pages-markdown-search.md"
-      ],
+      "overlap_targets": [],
       "scores": {
         "invariant1_oss_severity": 3.0,
         "structural_metadata_severity": 3.0,
@@ -339,12 +337,12 @@
       "recommended_action": "Designate as canonical consolidation target: absorb Liquid/GitHub Actions patterns from TRIAGE-008, add Scope & Licensing Note, and run review_article.",
       "recommended_replacement_slug": null,
       "target_skill": "update_article + retire_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "110da33fd2962654b1e144a7ef7bb96dab729d60e7db662bf91c99b10b9d24fd",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-14",
+      "resolved_date": "2026-12-14",
+      "resolution_ref": "reviews/frontend/static-site-search-open-source-review.md",
       "disposition_reason": "Same-day companion to github-pages-markdown-search.md (750w); best kept as canonical static-site search guide once merged and audited."
     },
     {
@@ -354,7 +352,7 @@
       "category": "philosophy",
       "word_count": 1129,
       "inbound_links": 2,
-      "disposition": "consolidate",
+      "disposition": "exempt",
       "static_signals": [
         "missing_changelog",
         "missing_scope_note",
@@ -373,14 +371,14 @@
       "urgency_score": 3.4,
       "recommended_action": "Editorial decision: either exempt as an intentional 2-part arc with chasing-different-phantoms (adding ## Related Articles cross-links) or fold into the 1913w taxonomy.",
       "recommended_replacement_slug": "chasing-different-phantoms-in-information-development",
-      "target_skill": "update_article + retire_article",
-      "status": "queued",
-      "content_sha256": "9939079e85165393684b6e740f68705b26562e55507598c6623298a4dec60142",
+      "target_skill": null,
+      "status": "exempt",
+      "content_sha256": "13a4a12f73f1e3f6c81bae2a29a510562890d6aff3141a6b69b13c89d6cdc72c",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
+      "last_updated": "2026-12-14",
       "resolved_date": null,
       "resolution_ref": null,
-      "disposition_reason": "Published same day (March 3, 2026) as chasing-different-phantoms-in-information-development.md (1913w); requires explicit keep-as-arc (exempt) vs. consolidate decision."
+      "disposition_reason": "Intentional Part 1 of the 3-part 'Chasing Phantoms Honestly' arc featured in README.md (alongside chasing-different-phantoms-in-information-development.md and phantoms-in-development-and-debugging.md); reciprocal Related Articles links and Invariant 3 Changelog metadata verified."
     },
     {
       "id": "TRIAGE-011",

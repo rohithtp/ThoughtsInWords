@@ -62,7 +62,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 
 ## Explore the Digital Garden
 
-* **[Browse Full Article Index (122 Articles)](./articles/README.md)**
+* **[Browse Full Article Index (121 Articles)](./articles/README.md)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
 * **[Browse Retired & Archived Articles](./archive/README.md)**
@@ -74,11 +74,11 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
   * [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](./articles/devops/open-source-autonomous-kubernetes-remediation.md) *(Dec 8, 2026)* `[NEW]`
   * [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](./articles/ai/open-source-agentic-design-to-code-workflows.md) *(Dec 6, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [Chasing the Phantom in Information Development](./articles/philosophy/chasing-the-phantom-in-information-development.md) *(Updated Dec 14, 2026 — Added repository-standard **Last Updated:** header and ## Changelog metadata hygiene while affirming this essay as Part 1 of the 3-part Phantom arc)* `[UPDATED]`
+  * [Adding Search to Your Static Site: Open Source & Free Libraries](./articles/frontend/static-site-search-open-source.md) *(Updated Dec 14, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
   * [Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives](./articles/tools/notepad-progression-and-alternatives.md) *(Updated Dec 14, 2026 — Expanded huge-file and server-log handling (100 MB to 100+ GB) and completed follow-up multi-persona review (Reader, SME, Technical Architect); refined editor hardening flags, `lnav`/`klogg`/`less --follow-name`/streaming CLI failure modes, matrix readability, SPDX annotations, and primary references)* `[UPDATED]`
   * [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](./articles/tools/decoupling-modern-code-editor.md) *(Updated Dec 13, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
   * [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](./articles/philosophy/vendor-lock-in-fable.md) *(Updated Dec 13, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
-  * [File Over App: A Manifesto for Digital Longevity](./articles/philosophy/file-over-app-manifesto.md) *(Updated Dec 13, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
-  * [Human in the Loop (HITL) AI](./articles/ai/human-in-the-loop.md) *(Updated Dec 12, 2026 — Rewrote stub into an evergreen architecture and socio-technical guide on HITL/HOTL/HIC oversight topologies, calibrated risk-tiered routing, durable TOCTOU-safe checkpointing, cognitive/organizational failure modes, and pure open-source primitives; added Mermaid diagrams, trade-off matrices, primary references, and cross-category links)* `[UPDATED]`
 
 ### Browse by Topic
 
@@ -90,7 +90,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 | [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 24 | API specs, OAuth/OIDC/ABAC, Git/JJ, observability, Kubernetes & scaling |
 | [Distributed Systems](./articles/README.md#distributed-systems) | 5 | Distributed locks, Kafka alternatives, MITM mitigation, Sagas |
 | [Environment](./articles/README.md#environment) | 2 | Atmospheric water generation and planetary magnetospheres |
-| [Frontend](./articles/README.md#frontend) | 17 | React, Expo, static search, air-gapped fonts, TypeScript, UI frameworks |
+| [Frontend](./articles/README.md#frontend) | 16 | React, Expo, static search, air-gapped fonts, TypeScript, UI frameworks |
 | [Licensing](./articles/README.md#licensing) | 2 | Dual-asset licensing (CC BY 4.0 + MIT), Unlicense vs. CC0 |
 | [Philosophy](./articles/README.md#philosophy) | 23 | Career growth, critical thinking, information development, programming philosophy |
 | [Testing](./articles/README.md#testing) | 2 | Self-healing tests and reuse vs. functional steps |

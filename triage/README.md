@@ -6,7 +6,7 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 
 ---
 
-## Queue Summary (Synced `2026-12-13` | 50 Findings + 69 `## Related Articles` Backfill Targets)
+## Queue Summary (Synced `2026-12-14` | 50 Findings + 69 `## Related Articles` Backfill Targets)
 
 ### Status Breakdown
 
@@ -14,10 +14,10 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | :--- | :---: | :--- |
 | **Detected (`detected`)** | 0 | Flagged by static pre-scanner, awaiting read-only semantic analysis |
 | **Triaged (`triaged`)** | 5 | Scored below critical auto-queue threshold or awaiting review |
-| **Queued (`queued`)** | 30 | Verified findings awaiting explicit human `pick` into an execution skill |
+| **Queued (`queued`)** | 27 | Verified findings awaiting explicit human `pick` into an execution skill |
 | **In Progress (`in_progress`)** | 0 | Explicitly picked and currently executing (`retire` / `review` / `update`) |
-| **Resolved (`resolved`)** | 12 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
-| **Exempt (`exempt`)** | 3 | Valid false-positive / intentional format locked via `content_sha256` |
+| **Resolved (`resolved`)** | 14 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
+| **Exempt (`exempt`)** | 4 | Valid false-positive / intentional format locked via `content_sha256` |
 | **Deferred (`deferred`)** | 0 | Intentionally parked for a later maintenance wave |
 
 ### Disposition Bucket Progress
@@ -26,10 +26,10 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | [1. Supersede (Pure-OSS Replacement)](#1-supersede-pure-oss-replacement) | 4 | 4 | 0 | 0 | `retire_article` (`mode="supersede"`) |
 | [2. Archive Outright (Retire Without Replacement)](#2-archive-outright-retire-without-replacement) | 0 | 0 | 0 | 0 | `retire_article` (`mode="archive"`) |
-| [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 3 | 0 | 3 | 0 | `update_article` + `retire_article` |
+| [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 2 | 2 | 0 | 0 | `update_article` + `retire_article` |
 | [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 7 | 16 | 0 | `review_article` |
 | [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 1 | 16 | 0 | `update_article` / `simplify_article` |
-| [Exemption Registry](#exemption-registry) | 3 | 0 | 0 | 3 | — |
+| [Exemption Registry](#exemption-registry) | 4 | 0 | 0 | 4 | — |
 | [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-9--69-complete) | 69 | 9 | 60 | 0 | `update_article` |
 
 ---
@@ -61,9 +61,8 @@ Same-day redundant guides or overlapping arcs requiring consolidation into a sin
 
 | ID | Article | Category | Words | Urgency | Status | Target Skill | Verified Evidence & Recommended Action |
 | :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| `TRIAGE-008` | [Adding Search to a Markdown-Backed GitHub Pages Site: Open Source & Free Libraries](../articles/frontend/github-pages-markdown-search.md) | `frontend` | 688 | `4.7` | `queued` | `update_article + retire_article` | Published same day (July 29, 2026) as static-site-search-open-source.md covering the same OSS search engines (Pagefind, Lunr.js, Fuse.js, Orama). **Next:** Fold Jekyll Liquid / GitHub Actions search recipes into static-site-search-open-source.md via update_article, then supersede this duplicate via retire_article. |
-| `TRIAGE-009` | [Adding Search to Your Static Site: Open Source & Free Libraries](../articles/frontend/static-site-search-open-source.md) | `frontend` | 750 | `4.7` | `queued` | `update_article + retire_article` | Same-day companion to github-pages-markdown-search.md (750w); best kept as canonical static-site search guide once merged and audited. **Next:** Designate as canonical consolidation target: absorb Liquid/GitHub Actions patterns from TRIAGE-008, add Scope & Licensing Note, and run review_article. |
-| `TRIAGE-010` | [Chasing the Phantom in Information Development](../articles/philosophy/chasing-the-phantom-in-information-development.md) | `philosophy` | 1129 | `3.4` | `queued` | `update_article + retire_article` | Published same day (March 3, 2026) as chasing-different-phantoms-in-information-development.md (1913w); requires explicit keep-as-arc (exempt) vs. consolidate decision. **Next:** Editorial decision: either exempt as an intentional 2-part arc with chasing-different-phantoms (adding ## Related Articles cross-links) or fold into the 1913w taxonomy. |
+| `TRIAGE-008` | [Adding Search to a Markdown-Backed GitHub Pages Site: Open Source & Free Libraries](../archive/frontend/github-pages-markdown-search.md) | `frontend` | 688 | `4.7` | `resolved` | `update_article + retire_article` | Published same day (July 29, 2026) as static-site-search-open-source.md covering the same OSS search engines (Pagefind, Lunr.js, Fuse.js, Orama). **Resolved:** [github-pages-markdown-search.md](../archive/frontend/github-pages-markdown-search.md) |
+| `TRIAGE-009` | [Adding Search to Your Static Site: Open Source & Free Libraries](../articles/frontend/static-site-search-open-source.md) | `frontend` | 750 | `4.7` | `resolved` | `update_article + retire_article` | Same-day companion to github-pages-markdown-search.md (750w); best kept as canonical static-site search guide once merged and audited. **Resolved:** [static-site-search-open-source-review.md](../reviews/frontend/static-site-search-open-source-review.md) |
 
 ---
 
@@ -131,6 +130,7 @@ Articles verified as intentional prose or valid lock-in critiques are locked by 
 
 | ID | Article | Category | Status | `content_sha256` (Prefix) | Exemption Rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TRIAGE-010` | [Chasing the Phantom in Information Development](../articles/philosophy/chasing-the-phantom-in-information-development.md) | `philosophy` | `exempt` | `13a4a12f73f1` | Intentional Part 1 of the 3-part 'Chasing Phantoms Honestly' arc featured in README.md (alongside chasing-different-phantoms-in-information-development.md and phantoms-in-development-and-debugging.md); reciprocal Related Articles links and Invariant 3 Changelog metadata verified. |
 | `TRIAGE-035` | [File Over App: A Manifesto for Digital Longevity](../articles/philosophy/file-over-app-manifesto.md) | `philosophy` | `exempt` | `3300542f7474` | References proprietary apps strictly to critique vendor lock-in and advocate durable plain-text files; aligned with ThoughtsInWords Pillar 4 & Reading Trail. |
 | `TRIAGE-045` | [Navigating Layoff: A Strategic Guide](../articles/philosophy/navigating-layoff-strategic-guide.md) | `philosophy` | `exempt` | `5b02e60482ce` | False positive: Pillar 4 career-resilience guide under articles/philosophy/ containing no software tooling recommendations (single passing reference to updating a LinkedIn profile is practical job-search context, not tooling advocacy), and already holds complete Invariant 3 metadata (**Date:**, **Last Updated:**, ## Related Articles, and ## Changelog). |
 | `TRIAGE-048` | [Wake Up Naturally Without Alarms](../articles/philosophy/wake-up-naturally.md) | `philosophy` | `exempt` | `ef6661608984` | False positive: paid_tier_mention triggered on explicit anti-proprietary phrasing ('without requiring apps or cloud subscriptions', 'no proprietary tracking apps or subscription wearables needed'). Already multi-persona reviewed on Dec 5, 2026 with full Invariant 3 compliance, 7 peer-reviewed citations, and zero software tooling violations. |
