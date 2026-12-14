@@ -13,6 +13,7 @@ This log permanently records additions, substantive updates, simplifications, an
 ## December 2026
 
 ### December 13, 2026
+* **Reviewed & Updated:** [Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives](tools/notepad-progression-and-alternatives.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/tools/notepad-progression-and-alternatives-review.md)).
 * **Reviewed & Updated:** [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](tools/decoupling-modern-code-editor.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/tools/decoupling-modern-code-editor-review.md)).
 * **Reviewed & Updated:** [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/philosophy/vendor-lock-in-fable-review.md)).
 * **Reviewed & Updated:** [File Over App: A Manifesto for Digital Longevity](philosophy/file-over-app-manifesto.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/philosophy/file-over-app-manifesto-review.md)).

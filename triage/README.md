@@ -14,9 +14,9 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | :--- | :---: | :--- |
 | **Detected (`detected`)** | 0 | Flagged by static pre-scanner, awaiting read-only semantic analysis |
 | **Triaged (`triaged`)** | 5 | Scored below critical auto-queue threshold or awaiting review |
-| **Queued (`queued`)** | 31 | Verified findings awaiting explicit human `pick` into an execution skill |
+| **Queued (`queued`)** | 30 | Verified findings awaiting explicit human `pick` into an execution skill |
 | **In Progress (`in_progress`)** | 0 | Explicitly picked and currently executing (`retire` / `review` / `update`) |
-| **Resolved (`resolved`)** | 11 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
+| **Resolved (`resolved`)** | 12 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
 | **Exempt (`exempt`)** | 3 | Valid false-positive / intentional format locked via `content_sha256` |
 | **Deferred (`deferred`)** | 0 | Intentionally parked for a later maintenance wave |
 
@@ -27,10 +27,10 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | [1. Supersede (Pure-OSS Replacement)](#1-supersede-pure-oss-replacement) | 4 | 4 | 0 | 0 | `retire_article` (`mode="supersede"`) |
 | [2. Archive Outright (Retire Without Replacement)](#2-archive-outright-retire-without-replacement) | 0 | 0 | 0 | 0 | `retire_article` (`mode="archive"`) |
 | [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 3 | 0 | 3 | 0 | `update_article` + `retire_article` |
-| [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 6 | 17 | 0 | `review_article` |
+| [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 7 | 16 | 0 | `review_article` |
 | [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 1 | 16 | 0 | `update_article` / `simplify_article` |
 | [Exemption Registry](#exemption-registry) | 3 | 0 | 0 | 3 | — |
-| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-8--69-complete) | 69 | 8 | 61 | 0 | `update_article` |
+| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-9--69-complete) | 69 | 9 | 60 | 0 | `update_article` |
 
 ---
 
@@ -83,7 +83,7 @@ Substantive slugs degraded by partial Invariant 1 violations (paid/open-core tie
 | `TRIAGE-012` | [Burp Proxy Alternatives: Open Source and Free Libraries](../articles/tools/burp-proxy-alternatives.md) | `tools` | 597 | `4.7` | `queued` | `review_article` | Invariant 1 partial violation: recommends Caido (closed/freemium premium tiers) alongside pure-OSS proxies; lacks Scope & Licensing Note and ## Related Articles. **Next:** Remediate via review_article: remove paid/freemium Caido section, verify pure-OSS licenses (OWASP ZAP, mitmproxy, Hetty), add Scope & Licensing Note and ## Related Articles. |
 | `TRIAGE-018` | [Microsoft Open Sources XAML Studio: Empowering Rapid Prototyping for the WinUI Community](../articles/frontend/xaml-studio-open-source-summary.md) | `frontend` | 371 | `4.6` | `queued` | `review_article` | 371w news summary with malformed '# ## Microsoft Open Sources XAML Studio...' H1, 0 H2s, missing **Date:** and ## Related Articles. **Next:** Remediate via review_article (or evaluate archive): fix malformed '# ##' H1, add **Date:**, verify MIT/.NET Foundation license scope, and deepen beyond release-note summary. |
 | `TRIAGE-007` | [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](../articles/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) | `travel` | 3387 | `4.5` | `resolved` | `review_article` | Editorial override: keep slug and transform raw 264w 2026 chat paste into an evergreen Singapore tourist & business visa architecture guide separating durable ICA process rules from volatile fee/policy parameters. **Resolved:** [singapore-tourist-business-visa-guide-for-indian-citizens-2026-review.md](../reviews/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026-review.md) |
-| `TRIAGE-015` | [Alternatives and Progression of NotePad in Windows Environment and Open Source Alternatives](../articles/tools/notepad-progression-and-alternatives.md) | `tools` | 435 | `4.5` | `queued` | `review_article` | 435w Jan 27, 2026 seedling focused on proprietary Windows Notepad + binary VS Code; lacks Scope & Licensing Note, citations, and ## Related Articles. **Next:** Deep rewrite via review_article: reframe around pure open-source plaintext/code editors (Notepad++, Kate, VSCodium, Neovim), add Scope & Licensing Note and architectural trade-offs. |
+| `TRIAGE-015` | [Alternatives and Progression of NotePad in Windows Environment and Open Source Alternatives](../articles/tools/notepad-progression-and-alternatives.md) | `tools` | 435 | `4.5` | `resolved` | `review_article` | 435w Jan 27, 2026 seedling focused on proprietary Windows Notepad + binary VS Code; lacks Scope & Licensing Note, citations, and ## Related Articles. **Resolved:** [notepad-progression-and-alternatives-review.md](../reviews/tools/notepad-progression-and-alternatives-review.md) |
 | `TRIAGE-042` | [Open-Source React Native Wallets for Verifiable Credentials](../articles/frontend/open-source-react-native-vc-wallets.md) | `frontend` | 1538 | `4.2` | `queued` | `review_article` | Explicitly focuses on open-source VC wallet SDKs (Bifold/Credo TS, Procivis One Core, Sphereon), but flags Procivis 'commercial services' and 'dual-licensed' status without verifying pure-OSS boundaries, lacks the mandatory Scope & Licensing Note, has zero clickable https:// reference URLs, and lacks ## Related Articles and ## Changelog. **Next:** Run review_article to verify Procivis One Core licensing compliance under Invariant 1, add the mandatory Scope & Licensing Note, add clickable GitHub/spec URLs under ## References, and add ## Related Articles (linking expo-dev-builds-for-vc-wallets.md) and ## Changelog. |
 | `TRIAGE-014` | [Sarvam AI Models: A Comprehensive Guide to India's Sovereign AI Stack](../articles/ai/sarvam-ai-models-guide.md) | `ai` | 1991 | `4.1` | `queued` | `review_article` | Invariant 1 partial violation: 1991w technical guide mixes self-hostable open-weight models (Sarvam-105B/30B/Translate) with API-only closed Saaras V3, Bulbul V3, and Sarvam Vision. **Next:** Remediate via review_article: scope around open-weight self-hostable models (or explicitly isolate/omit API-only Saaras/Bulbul/Vision), verify OSI/open-weight licensing, add Scope & Licensing Note. |
 | `TRIAGE-017` | [Git Worktree Vs Branches](../articles/devops/git-worktree-vs-branches.md) | `devops` | 550 | `4.1` | `queued` | `review_article` | Missing H1 and **Date:**, contains literal LLM chat leak at line 54 ('Would you like me to show you...'), missing ## Related Articles. **Next:** Remediate via review_article: add H1 title and **Date:**, remove line 54 LLM follow-up leak, add Scope & Licensing Note (Git GPL-2.0) and failure-mode/bare-repo trade-offs. |
@@ -137,12 +137,12 @@ Articles verified as intentional prose or valid lock-in critiques are locked by 
 
 ---
 
-## Batch `## Related Articles` Backfill Tracker (8 / 69 Complete)
+## Batch `## Related Articles` Backfill Tracker (9 / 69 Complete)
 
-All **69** active articles tracked for `## Related Articles` backfill are listed below (`61` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
+All **69** active articles tracked for `## Related Articles` backfill are listed below (`60` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
 
 <details>
-<summary>View all 69 articles tracked for ## Related Articles (8 / 69 complete)</summary>
+<summary>View all 69 articles tracked for ## Related Articles (9 / 69 complete)</summary>
 
 | # | Article | Category | Primary Triage ID | Status |
 | :-: | :--- | :--- | :--- | :--- |
@@ -209,7 +209,7 @@ All **69** active articles tracked for `## Related Articles` backfill are listed
 | 61 | [Mac OS Shells: A Dive into Open Source Power](../articles/tools/mac-os-shells-open-source.md) | `tools` | — | `pending` |
 | 62 | [Open-Source Markdown Authoring and Portable Document Publishing Workflows](../articles/tools/markdown-editors-for-scribd-upload.md) | `tools` | `TRIAGE-005` | `resolved` |
 | 63 | [Why Neovim is the Future of Text Editing](../articles/tools/neovim-guide.md) | `tools` | `TRIAGE-026` | `pending` |
-| 64 | [Alternatives and Progression of NotePad in Windows Environment and Open Source Alternatives](../articles/tools/notepad-progression-and-alternatives.md) | `tools` | `TRIAGE-015` | `pending` |
+| 64 | [Alternatives and Progression of NotePad in Windows Environment and Open Source Alternatives](../articles/tools/notepad-progression-and-alternatives.md) | `tools` | `TRIAGE-015` | `resolved` |
 | 65 | [PodPDF: Free & Open Source PDF Generator](../articles/tools/podpdf-usage-guide.md) | `tools` | `TRIAGE-022` | `pending` |
 | 66 | [Compare Open source alternauves to taskade](../articles/tools/taskade-open-source-alternatives.md) | `tools` | `TRIAGE-011` | `resolved` |
 | 67 | [Glowmads & Wellness Retreats: The New Era of Travel](../articles/travel/glowmads-and-wellness-retreats.md) | `travel` | `TRIAGE-050` | `pending` |
