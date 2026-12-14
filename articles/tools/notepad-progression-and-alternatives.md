@@ -1,7 +1,7 @@
 # Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives
 
 **Date:** January 27, 2026
-**Last Updated:** December 13, 2026
+**Last Updated:** December 14, 2026
 **Review:** [Expert & Architecture Review Report](../../reviews/tools/notepad-progression-and-alternatives-review.md)
 
 > **Scope & Licensing Note:** This article strictly covers pure open-source systems. Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.
@@ -10,12 +10,13 @@
 
 A plain-text editor is supposed to fulfill a simple contract: open immediately, preserve every byte and line ending you hand it, stay responsive on large logs, and never stand between your thoughts and a durable file on disk. Over four decades, Windows Notepad's evolution—from a 16-bit, 64 KB Fixedsys scratchpad into a modern system app bundled with cloud-tied AI Rewrite features and account hooks—illustrates why proprietary OS defaults cannot be relied upon to stay minimal.
 
-Instead of treating proprietary defaults or vendor-packaged binaries like Microsoft VS Code as evergreen recommendations, engineers can choose from a mature ecosystem of **pure OSI-approved open-source editors** across native desktop and terminal tiers—including **Notepad++** (`GPL-3.0-or-later`), **NotepadNext** (`GPL-3.0`), **Kate** (`LGPL-2.0-or-later` / `GPL-2.0-or-later`), **Geany** (`GPL-2.0-or-later`), **GNOME Text Editor** (`GPL-3.0-or-later`), **VSCodium** (`MIT` + **Open VSX Registry** `EPL-2.0`), **Neovim** (`Apache-2.0`), **Helix** (`MPL-2.0`), **GNU Emacs** (`GPL-3.0-or-later`), and **GNU nano** (`GPL-3.0-or-later`). Understanding what sits under their hoods—text buffer data structures, large-file memory amplification, UTF-8/UTF-16 encoding fidelity, crash-safe unsaved buffers, cold-start latency, and plugin supply-chain boundaries—makes it clear which lightweight editor fits local plain-text work and when to graduate to a decoupled three-plane IDE or CLI stream pipeline.
+Instead of treating proprietary defaults or vendor-packaged binaries like Microsoft VS Code as evergreen recommendations, engineers can rely on a mature ecosystem of **pure OSI-approved open-source editors** across three tiers: native desktop scratchpads (**Notepad++**, **NotepadNext**, **Kate**, **Geany**, **GNOME Text Editor**), an extensible GUI workbench (**VSCodium** paired with the **Open VSX Registry**), and durable terminal/modal editors (**Neovim**, **Helix**, **GNU Emacs**, **GNU nano**)—detailed with full SPDX licensing in [Pure Open-Source Editor Tiers and Comparison Matrix](#pure-open-source-editor-tiers-and-comparison-matrix). Understanding what sits under their hoods—text buffer engines, large-file memory amplification, hardened huge-file modes alongside indexed log viewers (**`lnav`**, **`klogg`**) and slice-then-edit CLI pipelines, encoding fidelity, crash recovery, cold-start latency, and plugin supply-chain boundaries—makes it clear when a lightweight editor fits and when to graduate to a decoupled three-plane IDE or dedicated log forensics stack.
 
 ## Key Points
 
 * **The Scratchpad Contract vs. Bloat:** Minimal local editors exist for sub-100 ms startup, zero telemetry, and predictable plain-text editing; Windows Notepad's arc from a 64 KB `EDIT` control to AI-augmented bloat is cautionary history, not a template to emulate.
 * **Buffer Data Structures Dictate Scale Limits:** **Gap buffers** (`GNU Emacs`), **piece trees** (`VSCodium` / `Code-OSS`), **ropes** (`Helix` via `ropey`), **Scintilla split-buffers with line partitioning** (`Notepad++`, `NotepadNext`, `Geany`), and **chunked block or disk-backed `memline` trees** (`Kate`, `Neovim`) each trade off edit speed, memory amplification on 100 MB–2 GB logs, and long-line rendering cliffs.
+* **Huge Server Logs Need Tiered Handling:** Once logs cross hundreds of megabytes or rotate live under `logrotate`, disable syntax/wrap/swap in hardened editors (`nvim -R -u NONE -n -i NONE`, 64-bit Notepad++ *Large File Restriction*, Helix `:set-language text`, Emacs `vlf`), or switch to read-only viewers (**`klogg`**, **`lnav`**, GNU **`less -nS --follow-name +F`**) and slice-then-edit CLI pipelines (**`ripgrep`**, **`sed`**, **`jq`**).
 * **Byte & Line-Ending Fidelity Prevents Silent Corruption:** Mismanaged `UTF-8` Byte Order Marks (BOM), lossy invalid-byte replacement, and `CRLF` (`\r\n`) vs. `LF` (`\n`) mismatches routinely break POSIX shebangs, corrupt binary-adjacent data, and pollute `git diff` history.
 * **Crash Recovery Has a Security Shadow:** Periodic unsaved-tab snapshots (`Notepad++`, `GNOME Text Editor`) protect fleeting notes across reboots, but unencrypted scratch caches risk persisting pasted secrets in plaintext—unlike explicit `.swp` lock/recovery files (`Neovim`) or opt-in auto-save.
 * **Pure Open-Source Tiers Cover Every Workflow:** Replace proprietary binaries (including Microsoft's VS Code distribution) with **VSCodium** (`MIT`) + **Open VSX** (`EPL-2.0`) when you need a full GUI workbench, choose native C++/GTK/Qt editors for instant scratchpad speed, and use **Helix**, **Neovim**, **GNU Emacs**, or **GNU nano** for terminal durability.
@@ -44,7 +45,7 @@ Every text editor looks identical on a 200-line configuration file. The architec
 * **Gap Buffer (`GNU Emacs`):** Stores the document as a single contiguous byte/character array containing a movable empty "gap" positioned at the cursor (`point`). Typing or deleting at the cursor is $O(1)$ because it merely grows or shrinks the gap. Moving the cursor across the file shifts bytes across the gap ($O(n)$ worst case), though human edit locality keeps real-world jumps fast.
 * **Piece Table / Piece Tree (`VSCodium` / `Code-OSS`):** Treats the original file on disk as immutable and records every new insertion in a separate append-only buffer. A balanced red-black tree (**Piece Tree**) indexes spans ("pieces") pointing to either the original buffer or the add buffer, along with newline offsets. File open avoids allocating per-line JS objects, keeping memory overhead low while resolving line lookups in $O(\log p)$ time.
 * **Rope (`Helix` via `ropey`, `MIT`):** Breaks UTF-8 text into a B-tree of small leaf chunks (typically a few hundred bytes to ~1 KB each), storing byte, character, and newline counts in internal nodes. Insertions, deletions, and line-to-byte conversions run in $O(\log n)$ with structural sharing for cheap immutable snapshots and undo history.
-* **Scintilla `SplitVector` + `Partitioning` (`Notepad++`, `NotepadNext`, `Geany`):** Uses Scintilla's `CellBuffer`, pairing a gap-buffered character array (`SplitVector`) with per-character styling bytes and a `Partitioning` B-tree-like line-start index. Edits near the caret and line lookups are very fast, though storing character + style bytes increases memory amplification on huge files unless lexing and folding are bypassed.
+* **Scintilla `SplitVector` + `Partitioning` (`Notepad++`, `NotepadNext`, `Geany`):** Uses Scintilla's `CellBuffer`, pairing a gap-buffered character array (`SplitVector`) with per-character styling bytes and a `Partitioning` B-tree-like line-start index. Edits near the caret and line lookups are very fast, though storing character + style bytes increases memory amplification on huge files unless lexing and folding (syntax coloring and code-block collapsing) are bypassed.
 * **Chunked Block Buffers & Disk-Backed `memline` (`Kate`, `Neovim`):**
   * **Kate (`KTextEditor` / `KatePart`):** Splits documents into chunked `TextBlock` line groups rather than one giant contiguous array, bounding edit memory copies while pairing with configurable safety caps.
   * **Neovim (`memline.c`):** Organizes buffer lines in a tree of fixed-size memory blocks (`memfile`) synchronized with an on-disk `.swp` swap file so large buffers can page cleanly and survive crashes.
@@ -66,12 +67,78 @@ flowchart LR
 | Buffer Architecture | Representative Pure-OSS Editors | Edit at Cursor | Random Jump / Line Seek | Memory Amplification on Large Logs | Long-Line Pathological Behavior |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Gap Buffer** | **GNU Emacs** | $O(1)$ amortized | $O(n)$ gap shift + $O(n)$ line scan without cache | ~1×–1.5× (plus gap overhead) | Font-lock, bidi, and line-number wrapping stall unless built-in **`so-long-mode`** disables heavy modes |
-| **Piece Tree** | **VSCodium** (`Code-OSS`) | $O(\log p)$ | $O(\log p)$ tree lookup | Low (~1×–1.3× base + piece nodes; Electron baseline RAM still applies) | Tokenizer skips lines >20K chars by default; very large files (>50 MB) disable extensions/sync |
+| **Piece Tree** | **VSCodium** (`Code-OSS`) | $O(\log p)$ | $O(\log p)$ tree lookup | Low (~1×–1.3× base + piece nodes; Electron baseline RAM still applies) | Tokenizer skips lines >20K chars by default; `editor.largeFileOptimizations` triggers at >20 MB or >300K lines; extension-host sync halts >50 MB |
 | **Rope (`ropey`)** | **Helix** | $O(\log n)$ | $O(\log n)$ char/line index | ~1.1×–1.4× UTF-8 chunks + B-tree metadata | Tree-sitter highlighters throttle on massive single lines; buffer ops remain bounded |
 | **Scintilla `SplitVector` + `Partitioning`** | **Notepad++**, **NotepadNext**, **Geany** | $O(1)$ at split point | $O(\log L)$ line lookup via `Partitioning` | ~2×+ when 1-byte style cells are allocated per char; 32-bit builds hit ~2 GB ceiling | Word-wrap and lexer scanning over single megabyte-long lines cause UI stalls |
 | **Chunked `TextBlock` / `memline`** | **Kate** (`TextBlock`), **Neovim** (`memline.c` + `.swp`) | $O(1)$ within block / $O(\log n)$ | $O(\log B)$ block traversal | Moderate; Neovim pages blocks to `.swp` on disk | **Kate** enforces a configurable **Line Length Limit** (opening giant lines read-only by default to prevent UI freezes) |
 
 > **Practical Rule on Pathological Lines:** Minified JavaScript, single-line SQL dumps, or compact JSON logs often break editors *faster* than a 500 MB multi-line file. Syntax lexers, regex highlighters, and dynamic word-wrap engines scale poorly per line. Verify that your editor either guards long lines automatically (**GNU Emacs** `so-long-mode`, **Kate** Line Length Limit) or offers a "disable syntax/wrap for large files" toggle.
+
+---
+
+## Handling Huge Files and Server Logs (100 MB to 100+ GB)
+
+Production incident response rarely hands you a tidy 50 KB configuration file. It hands you a 1.8 GB Nginx access log, a compressed `.json.zst` application trace, or an actively appending `/var/log/` file rotating under `logrotate`. Trying to double-click those artifacts into a general-purpose text editor exposes the gap between *interactive editing* and *read-only log forensics*.
+
+### Why Server Logs Break Interactive Editors
+
+1. **Memory Amplification & Undo Duplication:** Editors designed for source code allocate per-character styling cells, UTF-16 internal arrays, line-offset tables, and undo deltas. A 1 GB ASCII log can easily expand to **2–6 GB of resident RAM (RSS)**—and a naive global search-and-replace can double that footprint mid-operation, triggering OOM kills (Out-Of-Memory process terminations) or heavy swap thrashing.
+2. **Eager Line-Wrap & Line-Count Indexing:** Turning on soft word-wrap forces the GUI layout engine to measure glyph widths across millions of lines before rendering the viewport. Even counting newlines eagerly on startup stalls the UI thread for tens of seconds.
+3. **Syntax Lexer & Regex Backtracking Stalls:** Multi-line Java stack traces, embedded base64 payloads, and single-line JSON events push regex-based syntax highlighters into catastrophic backtracking or multi-second frame freezes.
+4. **Live-Write, `logrotate`, and Disk-Exhaustion Races:** Opening an active log inside a mutable editor risks holding a stale unlinked inode (holding an old deleted file handle while new writes go to a rotated file) after `logrotate` renames and recreates the file (or reading torn lines under `copytruncate`), accidentally clobbering active writes if you save, or exhausting `/` or `/var` when the editor duplicates a multi-gigabyte `.swp` or snapshot backup file.
+
+### Tiered Pure-OSS Strategy by File Size
+
+| Log Size / Workload | Recommended Pure-OSS Tier | Concrete Tooling & Behavior | Why It Works |
+| :--- | :--- | :--- | :--- |
+| **< 50 MB** (configs, small dumps) | Standard interactive editor | Any pure-OSS editor (**Notepad++**, **Kate**, **Helix**, **Neovim**, **VSCodium**) with syntax & wrap enabled | Fits comfortably in RAM with negligible lexer latency |
+| **50 MB – 500 MB** (medium app logs) | Hardened lightweight editor or indexed viewer | **64-bit Notepad++** (*Large File Restriction*), **Neovim** (`-u NONE -n`), **Helix** (`:set-language text`), **VSCodium** (`largeFileOptimizations`), or **`klogg`** / **`lnav`** | Disabling lexing, folding, and wrap cuts RAM amplification and first-paint lag |
+| **500 MB – 5 GB** (production server logs; *see local-snapshot edit exception below*) | Read-only log viewer or slice-then-edit (*or hardened local editor up to ~2 GB for static edits*) | **`klogg`** (`GPL-3.0-or-later`), **`lnav`** (`BSD-2-Clause`), GNU **`less -nS`** (`GPL-3.0-or-later` / `BSD-2-Clause`), or **`rg`** + **`sed`** slice | In-memory byte-offset indexes and streaming pagers avoid loading the full file into mutable editor RAM |
+| **> 5 GB**, `.gz`/`.zst` archives, or live rotating logs | Streaming CLI pipeline or live log navigator | **`ripgrep`** (`rg -z`, `MIT` / `Unlicense`), GNU **`tail -F`** (`coreutils`, `GPL-3.0-or-later`), **`lnav`** (`BSD-2-Clause`), **`jq --stream`** (`MIT`), GNU **`gawk`** / **`sed`** / **`split -C`** (`GPL-3.0-or-later`), **`zstdcat`** (`BSD-3-Clause` / `GPL-2.0-only`) | Bounded memory ($O(1)$ stream buffers), zero disk `.swp` bloat, safe across `logrotate` |
+
+### Hardening Lightweight Editors for 100 MB – 2 GB Interactive Work
+
+While read-only viewers and CLI pipelines are the default choice above 500 MB, there is a narrow overlap between **500 MB and 2 GB**: a **static, already-rotated local snapshot** where you genuinely need interactive cursor navigation, column selection, or surgical redactions/edits. In that window, strip away every feature that amplifies RAM, writes unencrypted journals, or blocks the UI thread:
+
+* **Neovim (`Apache-2.0`):** Launch in bare read-only mode with startup scripts, swap, `shada`, modelines, backup writes, persistent undo, and line-wrapping disabled:
+  ```bash
+  nvim -R -u NONE -n -i NONE --cmd "set nomodeline nowrap nowritebackup noundofile nobackup" large-server.log
+  ```
+  Note that `-u NONE` already skips `init.lua`, plugins, filetype detection, and syntax loading, while `-n` already disables `.swp` swapfiles (`noswapfile`). Adding `-i NONE` avoids writing `shada` state, `nomodeline` prevents embedded modeline execution in untrusted logs, and `nowritebackup noundofile nobackup` stops temporary backup or undo writes if you ever force `:w!`.
+* **Notepad++ (`GPL-3.0-or-later`, 64-bit):** Always use the **64-bit** build for logs above a few hundred megabytes (32-bit builds hit a hard ~2 GB virtual address-space wall regardless of system RAM). Under *Settings → Preferences → Performance*, enable **Large File Restriction** to turn off syntax highlighting, auto-completion, smart highlighting, brace matching, clickable URLs, and (optionally) global word wrap—and configure *Suppress warning when opening >= 2GB files* if working near the 2 GB boundary. **Crucial caveat:** Large File Restriction does *not* disable periodic session backups automatically; uncheck *Enable session snapshot and periodic backup* separately under *Settings → Preferences → Backup* so multi-hundred-MB logs or embedded secrets are not persisted in plaintext to `%APPDATA%\Notepad++\backup`.
+* **Kate (`LGPL-2.0-or-later` / `GPL-2.0-or-later`):** Rely on `KatePart`'s built-in **Line Length Limit** safeguard (which opens pathological minified lines read-only) and toggle off dynamic word wrap and highlighting for multi-hundred-megabyte logs.
+* **VSCodium (`MIT`):** Keep `editor.largeFileOptimizations` enabled—at **20 MB or 300,000 lines**, `Code-OSS` automatically disables tokenization, word wrap, code folding, code lens, and sticky scroll. Separately, `Code-OSS` enforces a **50 MB** extension-host synchronization cutoff so giant buffers are not copied over IPC to extensions, though Chromium's per-renderer memory ceiling (~2–4 GB depending on platform/Electron limits) still caps total file size.
+* **Helix (`MPL-2.0`):** Its Rust **`ropey`** (`MIT`) Rope buffer keeps edits and seeks $O(\log n)$ with modest RAM overhead (~1.1×–1.4×), no `.swp` journal bloat, and soft-wrap disabled by default. Because Helix does not automatically disable Tree-sitter past a global file-size threshold, run `:set-language text` immediately after opening large or single-line logs to drop syntax parsing and keep scrolling instant.
+* **GNU Emacs (`GPL-3.0-or-later`):** Pair built-in `so-long-mode` (or `M-x fundamental-mode`) with the optional GNU ELPA **`vlf`** (*View Large Files*, `GPL-3.0-or-later`) package and `(require 'vlf-setup)` in your init file. Unlike built-in `so-long-mode`, `vlf` must be installed separately and streams multi-gigabyte files in fixed-size chunks rather than mapping the entire file into one contiguous Gap Buffer.
+
+### Dedicated Pure-OSS Log Viewers & Slice-Then-Edit Pipelines
+
+For multi-gigabyte logs, actively rotating files, or compressed archives, replace "open everything in an editor" with two pure open-source patterns—keeping their specific failure boundaries in mind:
+
+1. **Read-Only Log Viewers & Indexed Navigators:**
+   * **`lnav` (`BSD-2-Clause`):** A terminal log file navigator that automatically detects syslog, Apache/Nginx, and JSON-lines formats, interleaves rotated or compressed (`.gz`, `.bz2`, `.xz`) files chronologically, tails live streams, and lets you query log fields with embedded SQLite without mutating source files. *Boundary:* `lnav` unpacks compressed archives via `libarchive` into a temporary disk workspace (risking `/tmp` exhaustion on multi-GB `.zst`/`.gz` archives unless pre-filtered), and multi-dozen-GB unstructured or single-line logs can drive significant index/cache RAM growth.
+   * **`klogg` (`GPL-3.0-or-later`):** A cross-platform Qt/C++ GUI log explorer (the actively maintained fork of `glogg`) built for multi-gigabyte files. Rather than storing a separate index file on disk, `klogg` reads raw log bytes directly from disk and maintains a lightweight line byte-offset index **in memory** (updating incrementally on file append), pairing it with multi-threaded regex search in a split filter pane. *Boundary:* random-seek indexing breaks down over high-latency `NFS`/`SSHFS` mounts or files being actively truncated in place.
+   * **GNU `less` (`GPL-3.0-or-later` / `BSD-2-Clause`):** Run `less -nS server.log` (`-n` suppresses eager line-number pre-scanning across gigabytes; `-S` chops long lines instead of wrapping). For live logs under `logrotate`, use **`less -nS --follow-name +F`** rather than plain `less +F`: `+F` alone stays pinned to the rotated file descriptor's inode, whereas `--follow-name` periodically re-opens by filename across rotations.
+2. **The Slice-Then-Edit Pattern (CLI Stream → Lightweight Editor):**
+   Use **`ripgrep`** (`MIT` / `Unlicense`), **`zstdcat`** (`BSD-3-Clause` / `GPL-2.0-only`), GNU **`sed`**, **`gawk`**, or **`split`** (`coreutils`, `GPL-3.0-or-later`), and **`jq`** (`MIT`) to filter compressed or multi-gigabyte logs into a compact, bounded excerpt, then inspect or edit that small slice in a lightweight editor:
+   ```bash
+   # 1. Search compressed single-file logs directly (requires gzip/zstd/bzip2/xz on PATH; not .tar/.zip trees)
+   rg -z -n --max-columns=300 "ERROR|502 Bad Gateway" /var/log/nginx/access.log.*.gz
+
+   # 2. Extract a bounded line window into a scratch file (note: under `set -o pipefail`, `sed ...q` triggers SIGPIPE 141 on zstdcat)
+   zstdcat app-2026-12-14.log.zst | sed -n '1450000,1452000p;1452001q' > /tmp/incident-slice.log
+
+   # 3. Inspect read-only in less, or edit the compact slice safely in a lightweight editor
+   less -nS /tmp/incident-slice.log
+   nvim -R -u NONE -n -i NONE /tmp/incident-slice.log   # or kate / notepad++ on a desktop workstation
+   ```
+   *CLI Pipeline Blast-Radius Boundaries:* On multi-GB JSON-lines or giant single-document JSON dumps, running `jq` without `--stream` (or passing `-s` slurp) buffers the entire parsed AST in RAM and can trigger an OOM kill. When chunking multi-gigabyte text logs for parallel review, always prefer line-boundary splitting (`split -C 100M` or `split -l 500000`) over raw byte splitting (`split -b`), which severs log lines mid-record.
+
+> **Production Log Hygiene (`logrotate`, Bastion Constraints & Swap Safety):**
+> - **Disk, `tmpfs` & `Ctrl+S` Hazards:** Never open live `/var/log/*` files inside an editor that writes `.swp` files or unencrypted session backups onto the same root/log volume, watch `tmpfs`-backed `/tmp` partitions so large extracted slices do not consume RAM, and never press `Ctrl+S` on an actively appended log (risking accidental file-save clobbering in GUI editors or XOFF flow-control terminal freezes).
+> - **`tail -F` vs. `tail -f` & `copytruncate`:** When tailing live services across `logrotate`, use GNU `tail -F` (`coreutils`, `GPL-3.0-or-later`) or `less -nS --follow-name +F` (which follow the *filename* across inode replacements) instead of `tail -f` or `less +F` (which stay pinned to the stale unlinked inode). Note that `logrotate`'s `copytruncate` option still carries a brief race window where bytes written between copy and truncate are lost.
+> - **Minimal Bastions & Data-Residency Boundaries:** Hardened production containers and jump hosts often omit `lnav` and `klogg`, requiring fallback to POSIX/GNU `less`, `sed`, `gawk`, `tail`, and `split -C`. Furthermore, copying raw `/var/log/` slices off-host to a laptop can violate PII, PCI, or GDPR data-residency boundaries unless logs are redacted or analyzed directly on-bastion.
+> - **Calm Triage Under Incident Pressure:** Disciplined slice-first filtering protects both server stability and operator judgment during 3 AM outages, aligning with [The Slow Navigator Framework](../philosophy/the-slow-navigator-framework.md) guardrails against cognitive swerves.
 
 ---
 
@@ -132,18 +199,18 @@ Every editor below uses a verified **OSI-approved open-source license** and runs
 
 ### Pure Open-Source Lightweight Editor Comparison Matrix
 
-| Editor | OSI License | Tier & UI Toolkit | Buffer Engine | Cold Start / RAM Tier | Large-File & Long-Line Handling | Encoding & Line-Ending Control | Session Safety | Plugin Attack Surface |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Notepad++** | `GPL-3.0-or-later` | Desktop (Win32 C++ / Scintilla) | Scintilla `SplitVector` + `Partitioning` | Instant (<50 ms) / Low (~15–40 MB) | Fast up to ~100–300 MB; disable lexer/wrap for huge/long lines | Explicit UTF-8 (no BOM), UTF-16LE/BE, CRLF/LF toggle | Periodic unsaved-tab snapshots (plaintext risk) | Unsandboxed native Win32 C++ DLLs |
-| **NotepadNext** | `GPL-3.0` | Desktop (Qt C++ / Scintilla) | Scintilla `SplitVector` + `Partitioning` | Fast (<100 ms) / Low (~30–60 MB) | Similar Scintilla bounds; cross-platform | Explicit encoding & EOL menu controls | Session snapshot persistence | Minimal; built-in Lua scripting, no broad DLL zoo |
-| **Kate** | `LGPL-2.0-or-later` / `GPL-2.0-or-later` | Desktop (Qt / KDE Frameworks) | Chunked `TextBlock` buffer | Fast (~100 ms) / Moderate (~40–90 MB) | Strong: automatic read-only **Line Length Limit** safeguard | Full encoding switcher, BOM toggle, CRLF/LF | Named sessions + swap/backup options | C++ KParts + built-in LSP (distro-vetted) |
-| **Geany** | `GPL-2.0-or-later` | Desktop (GTK / Scintilla) | Scintilla `SplitVector` + `Partitioning` | Instant (<50 ms) / Very Low (~15–35 MB) | Snappy on source files; large single lines slow Scintilla lexers | Status-bar encoding & LF/CRLF/CR controls | Reloads open file list; minimal scratch cache | Optional C/GTK plugins (distro-packaged) |
-| **GNOME Text Editor** | `GPL-3.0-or-later` | Desktop (GTK4 / `libadwaita`) | `GtkTextBuffer` (B-tree line/segment) | Instant (<50 ms) / Low (~25–50 MB) | Designed for normal notes/configs; heavy multi-100 MB logs lag | Clean UTF-8 / EOL selector in save/status UI | Automatic draft session recovery | Zero third-party plugin surface (minimalist) |
-| **VSCodium** | `MIT` (+ **Open VSX** `EPL-2.0`) | Desktop GUI (Electron / Chromium) | **Piece Tree** (`TextBuffer`) | Slow (0.5–1.5 s) / High (250+ MB) | Very good Piece Tree scaling; auto-disables extensions >50 MB | Status-bar encoding, BOM, CRLF/LF + `.editorconfig` | Hot-exit dirty buffer cache | Broad Node.js extension host via **Open VSX** |
-| **Neovim** | `Apache-2.0` (+ legacy `Vim`) | Terminal TUI (+ RPC GUIs) | `memline` B-tree + disk `.swp` | Instant (<30 ms bare) / Very Low (~10–40 MB) | Strong block paging; set `syntax off` / `nowrap` for 1 GB logs | `fileencoding`, `bomb`, `fileformat` (`unix`/`dos`) | `.swp` crash recovery + `shada` | Lua/Vimscript plugins (user-curated) |
-| **Helix** | `MPL-2.0` | Terminal TUI (Rust) | **Rope** (`ropey`, `MIT`) | Instant (<25 ms) / Very Low (~15–40 MB) | $O(\log n)$ Rope scales smoothly on multi-100 MB files | Explicit encoding & line-ending commands | Standard file-write discipline (minimal swap) | **Zero external plugins** (built-in Tree-sitter & LSP) |
-| **GNU Emacs** | `GPL-3.0-or-later` | Desktop GUI or Terminal TUI | **Gap Buffer** | Slow cold (~0.5 s); instant via `emacsclient` / Moderate | `so-long-mode` auto-protects against minified lines; large-file warnings | Deep MULE encoding system (`utf-8-unix`, etc.) | `#autosave#` + `.#lock` + desktop-save | Full Emacs Lisp runtime (audit packages) |
-| **GNU nano** | `GPL-3.0-or-later` | Terminal TUI (C / ncurses) | Doubly-linked line list | Instant (<10 ms) / Tiny (<5 MB) | Adequate for small-to-medium configs; slow on giant files | UTF-8 default; `M-D` / `M-M` DOS/Mac EOL toggles | Optional `--backup` / emergency `.save` dump | Zero plugin surface |
+| Editor | OSI License | Tier, Cold Start & RAM | Buffer Engine | Large-File & Long-Line Behavior | Encoding & Session Safety | Plugin Surface |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Notepad++** | `GPL-3.0-or-later` | Desktop (Win32) • <50 ms / ~15–40 MB | Scintilla `SplitVector` + `Partitioning` | 64-bit *Large File Restriction* disables lexing/wrap; 32-bit caps at ~2 GB | Explicit UTF-8 (no BOM), UTF-16, CRLF/LF; separate plaintext backup toggle | Unsandboxed Win32 C++ DLLs |
+| **NotepadNext** | `GPL-3.0` | Desktop (Qt) • <100 ms / ~30–60 MB | Scintilla `SplitVector` + `Partitioning` | Similar Scintilla bounds; cross-platform | Explicit encoding/EOL controls; session snapshots | Minimal (built-in Lua only) |
+| **Kate** | `LGPL-2.0-or-later` / `GPL-2.0-or-later` | Desktop (Qt/KDE) • ~100 ms / ~40–90 MB | Chunked `TextBlock` | Automatic read-only **Line Length Limit** safeguard | Full encoding/BOM/EOL controls; named sessions + swap | Distro-vetted C++ KParts + built-in LSP |
+| **Geany** | `GPL-2.0-or-later` | Desktop (GTK) • <50 ms / ~15–35 MB | Scintilla `SplitVector` + `Partitioning` | Fast on source; giant single lines stall lexers | Status-bar encoding & EOL; reloads file list | Distro-packaged C/GTK plugins |
+| **GNOME Text Editor** | `GPL-3.0-or-later` | Desktop (GTK4) • <50 ms / ~25–50 MB | `GtkTextBuffer` (B-tree) | Built for notes/configs; multi-100 MB logs lag | Clean UTF-8/EOL UI; automatic draft recovery | Zero third-party plugin surface |
+| **VSCodium** | `MIT` (+ Open VSX `EPL-2.0`) | Desktop (Electron) • 0.5–1.5 s / 250+ MB | **Piece Tree** | `largeFileOptimizations` >20 MB / 300K lines; ext-host sync halts >50 MB | Status-bar encoding/BOM/EOL + `.editorconfig`; hot-exit cache | Node.js extension host via **Open VSX** |
+| **Neovim** | `Apache-2.0` (+ `Vim`) | Terminal TUI • <30 ms bare / ~10–40 MB | `memline` + `.swp` | Strong paging; `-u NONE -n -i NONE` + `nomodeline` for 1 GB logs | `fileencoding`, `bomb`, `fileformat`; `.swp` + `shada` | User-curated Lua/Vimscript |
+| **Helix** | `MPL-2.0` | Terminal TUI (Rust) • <25 ms / ~15–40 MB | **Rope** (`ropey`, `MIT`) | $O(\log n)$ scaling; run `:set-language text` to drop Tree-sitter | Explicit encoding/EOL commands; minimal swap | **Zero external plugins** (built-in LSP/Tree-sitter) |
+| **GNU Emacs** | `GPL-3.0-or-later` | GUI / TUI • ~0.5 s cold (<15 ms daemon) | **Gap Buffer** | Built-in `so-long-mode`; optional GNU ELPA `vlf` for chunked multi-GB | MULE encodings (`utf-8-unix`); `#autosave#` + `.#lock` | Full Elisp runtime (audit packages) |
+| **GNU nano** | `GPL-3.0-or-later` | Terminal TUI • <10 ms / <5 MB | Linked line list | Snappy on small configs; slow on huge files | UTF-8 default; `M-D`/`M-M` EOL toggles; optional `--backup` | Zero plugin surface |
 
 ---
 
@@ -155,10 +222,11 @@ Choosing an editor is an architectural trade-off across latency, isolation, exte
 flowchart TD
     Start["Need to inspect or edit text?"] --> Untrusted{"Untrusted repo, remote build,<br/>or multi-container toolchain?"}
     Untrusted -->|"Yes"| Decoupled["Use 3-Plane Decoupled IDE<br/>(VSCodium + Open Remote-SSH / Podman / MicroVM)"]
-    Untrusted -->|"No (Local Trusted Files)"| Size{"File > 500 MB or<br/>structured binary/JSON query?"}
+    Untrusted -->|"No (Local Trusted Files)"| Size{"Workload & Size Tier?"}
 
-    Size -->|"Yes (Forensics / Batch)"| CLI["Use Streaming CLI Tools<br/>(ripgrep, less, jq, sed, hexyl)"]
-    Size -->|"No (Interactive Editing)"| Mode{"Preferred Ergonomics"}
+    Size -->|"Forensics, > 2 GB, rotating logs,<br/>or structured JSON/binary query"| CLI["Use Log Viewers & Streaming CLI<br/>(lnav, klogg, less -nS --follow-name, ripgrep, jq --stream, sed, hexyl)"]
+    Size -->|"100 MB - 2 GB static snapshot<br/>(surgical edit only)"| Hardened["Use Hardened Lightweight Editor<br/>(nvim -u NONE -n -i NONE, 64-bit Notepad++, Kate, Helix, Emacs + vlf)"]
+    Size -->|"< 100 MB (or < 500 MB general edit)"| Mode{"Preferred Ergonomics"}
 
     Mode -->|"Zero-config scratchpad / GUI"| Desktop{"Host OS?"}
     Desktop -->|"Windows"| Win["Notepad++ (GPL-3.0-or-later) or NotepadNext"]
@@ -175,7 +243,7 @@ flowchart TD
 
 * **Remote, Containerized, or Untrusted Repositories:** Opening an untrusted pull request or running polyglot language servers directly in a local editor exposes `$HOME`, SSH keys, and local credentials to build hooks and rogue extensions. Graduate to a three-plane architecture—UI/Source, Protocol/Transport, and isolated Sandbox/Execution—as detailed in [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](decoupling-modern-code-editor.md).
 * **Full-Time Modal IDE Engineering:** If you want project-wide semantic refactoring, custom Lua keymaps, asynchronous diagnostics, and DAP debugging inside a modal environment, follow a dedicated workbench architecture like [Why Neovim is the Future of Text Editing](neovim-guide.md) rather than stretching a minimal scratchpad beyond its design envelope.
-* **Multi-Gigabyte Log Forensics and Binary Dumps:** Interactive GUI editors that load entire styled buffers into RAM stall or crash on 4 GB access logs or raw binaries. Stream with `ripgrep` (`MIT`), `less`, `jq` (`MIT`), `sed`, or inspect bytes in `hexyl` (`MIT` / `Apache-2.0`).
+* **Multi-Gigabyte Log Forensics, Live Rotating Logs, and Binary Dumps:** Interactive GUI editors that load entire styled buffers into RAM stall or crash on 4 GB access logs or raw binaries. Stream or index them with **`lnav`** (`BSD-2-Clause`, avoiding multi-dozen-GB unstructured logs or un-filtered archive unpacking into `/tmp`), **`klogg`** (`GPL-3.0-or-later`, avoiding high-latency `NFS`/`SSHFS` mounts or actively truncated files), GNU **`less -nS --follow-name +F`** (`GPL-3.0-or-later` / `BSD-2-Clause`), **`ripgrep`** (`MIT` / `Unlicense`), **`jq --stream`** (`MIT`, avoiding unstreamed or `-s` slurp OOMs), GNU **`sed`** / **`split -C`** (`GPL-3.0-or-later`), or inspect raw bytes in **`hexyl`** (`MIT` / `Apache-2.0`).
 * **Concurrent Multi-Writer State or Relational Queries:** Flat plain-text files lack atomic transactions and row-level concurrency control. When multiple processes or collaborators write simultaneously, use an ACID embedded engine (SQLite) or a CRDT-backed store rather than forcing a text buffer to act as a database.
 
 ---
@@ -189,6 +257,7 @@ At the same time, real-world engineering constraints regularly override purely t
 1. **Corporate Endpoint Allowlists & Security Review Friction:** On locked-down enterprise Windows or Linux workstations, installing unsigned binaries or compiling plugins from source may be blocked. Choosing widely vetted distribution packages (**Kate**, **GNOME Text Editor**, **GNU nano**) or signed, allowlisted builds (**Notepad++** without unapproved third-party DLLs, or **Helix** with zero external plugins) avoids weeks of security exception paperwork.
 2. **Accessibility, Screen Readers, and Input Method Editors (IMEs):** Terminal editors running over nested multiplexers sometimes drop complex CJK/Indic IME composition states, mouse-assistive workflows, or screen-reader ARIA trees. Native toolkit editors (**GNOME Text Editor** on GTK4, **Kate** and **NotepadNext** on Qt, or **VSCodium**) remain essential for accessible workflows.
 3. **The Configuration & Maintenance Tax:** A hyper-customized modal editor with 80 plugins can become a second full-time hobby whenever upstream APIs break. Keep one zero-configuration lightweight fallback (**GNU nano**, **GNOME Text Editor**, **Helix**, or **NotepadNext**) ready on every machine so a broken dotfiles update never blocks an urgent production fix.
+4. **Incident Triage Discipline on Minimal Bastions:** Treat "pure open-source craft" pragmatically during a 3 AM outage. Minimal hardened production containers and bastions rarely ship `lnav` or `klogg`, so fluency with POSIX/GNU `less`, `sed`, `gawk`, `tail -F`, and `split -C` matters more than bespoke desktop setups—and casually copying raw `/var/log/` excerpts off-host risks breaching PII/PCI/GDPR data-residency boundaries. Practicing Calm Agency and [The Slow Navigator Framework](../philosophy/the-slow-navigator-framework.md) guardrails ensures you slice, redact, and verify before mutating state.
 
 ---
 
@@ -225,8 +294,20 @@ The forty-year arc from a 64 KB `Fixedsys` utility to AI-bundled OS defaults pro
 - [GNU Emacs Manual — So Long Mode for Excessive Line Lengths (`GPL-3.0-or-later`)](https://www.gnu.org/software/emacs/manual/html_node/emacs/Long-Lines.html)
 - [Neovim Source & Documentation — `memline` & Recovery (`Apache-2.0` / `Vim`)](https://neovim.io/doc/user/recover.html)
 - [GNU nano Official Documentation (`GPL-3.0-or-later`)](https://www.nano-editor.org/docs.php)
+- [lnav — The Log File Navigator (`BSD-2-Clause`)](https://lnav.org/)
+- [klogg — Multi-Platform GUI Log Explorer (`GPL-3.0-or-later`)](https://github.com/variar/klogg)
+- [ripgrep — Line-Oriented Recursive Search Tool (`MIT` / `Unlicense`)](https://github.com/BurntSushi/ripgrep)
+- [GNU `less` Official Documentation (`GPL-3.0-or-later` / `BSD-2-Clause`)](https://www.greenwoodsoftware.com/less/)
+- [`jq` — Command-Line JSON Processor (`MIT`)](https://jqlang.org/)
+- [GNU Emacs `vlf` (View Large Files) Package (`GPL-3.0-or-later`)](https://elpa.gnu.org/packages/vlf.html)
+- [`hexyl` — Command-Line Hex Viewer (`MIT` / `Apache-2.0`)](https://github.com/sharkdp/hexyl)
+- [Zstandard (`zstd` / `zstdcat`) Compression Format & Tools (`BSD-3-Clause` / `GPL-2.0-only`)](https://facebook.github.io/zstd/)
+- [GNU `coreutils` (`split`, `tail`, `GPL-3.0-or-later`)](https://www.gnu.org/software/coreutils/)
+- [GNU `sed` Stream Editor (`GPL-3.0-or-later`)](https://www.gnu.org/software/sed/)
+- [GNU `gawk` Pattern Scanning & Processing Language (`GPL-3.0-or-later`)](https://www.gnu.org/software/gawk/)
 
 ## Changelog
 
+- **Dec 14, 2026:** Expanded huge-file and server-log handling (100 MB to 100+ GB) and completed follow-up multi-persona review (Reader, SME, Technical Architect); refined editor hardening flags, `lnav`/`klogg`/`less --follow-name`/streaming CLI failure modes, matrix readability, SPDX annotations, and primary references ([Review Report](../../reviews/tools/notepad-progression-and-alternatives-review.md)).
 - **Dec 13, 2026:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../reviews/tools/notepad-progression-and-alternatives-review.md)).
 - **Jan 27, 2026:** Initial publication.
