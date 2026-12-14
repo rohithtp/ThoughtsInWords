@@ -2,7 +2,7 @@
 
 Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../../articles/README.md) | [Ideas](../../ideas/README.md) | [Triage](../../triage/README.md) | [Reviews](../../reviews/README.md) | [Archive](../../archive/README.md) | [Changelog](../../articles/CHANGELOG.md) | [Rules](../rules/AGENTS.md)).
 
-`.agent/skills/` houses **10 skills** governed by [`.agent/rules/AGENTS.md`](../rules/AGENTS.md) (Invariants 1–5), typed via [`pyrightconfig.json`](../../pyrightconfig.json), and managed via [`pyproject.toml`](../../pyproject.toml) / [`requirements.txt`](../../requirements.txt): thin `SKILL.md` routers, `run_workflow` subagents, **17 JSON schemas** in [`schemas.py`](./review_article/scripts/schemas.py), Python engines via [`run_python.sh`](./organize_readme/scripts/run_python.sh), and [`verify_links.sh`](../../verify_links.sh) (Checks 1–11) gating `jj` publication.
+`.agent/skills/` houses **10 skills** governed by [`.agent/rules/AGENTS.md`](../rules/AGENTS.md) (Invariants 1–5), typed via [`pyrightconfig.json`](../../pyrightconfig.json), and managed via [`pyproject.toml`](../../pyproject.toml) / [`requirements.txt`](../../requirements.txt): thin `SKILL.md` routers, `run_workflow` subagents, **17 JSON schemas** in [`schemas.py`](./review_article/scripts/schemas.py), Python engines via [`run_python.sh`](./organize_readme/scripts/run_python.sh), and [`verify_links.sh`](../../verify_links.sh) (Checks 1–12) gating `jj` publication.
 
 ---
 
@@ -19,7 +19,7 @@ Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../.
 | **3** | **State Mutation & Blast Radius** | `8.0` | Cross-repo blast radius across articles, archives, singleton indexes, ledgers, and `jj` bookmarks—partitioned by `verify_*_mutation()` and single-writer engines. |
 | **4** | **DAG & Dependency Coupling** | `8.5` | Schema-driven DAG: `curate_ideas` → `create_article`, `triage_articles` → `retire`/`review`/`update`/`simplify`, converging on `reconcile_indexes.py`. |
 | **5** | **Governance & Invariant Scale** | `9.5` | Centralized Invariants 1–5 (`AGENTS.md`), 12-param rubric, Hybrid Window `[NEW]`/`[UPDATED]` exclusivity, Check 10 & Check 11 invariants. |
-| **6** | **Verification & Deterministic Gate** | `9.5` | High verification demand to prevent broken links, badge drift, and invalid JSON handoffs—enforced by [`verify_links.sh`](../../verify_links.sh) (Checks 1–11) and 10 `--self-test` gates. |
+| **6** | **Verification & Deterministic Gate** | `9.5` | High verification demand to prevent broken links, badge drift, and invalid JSON handoffs—enforced by [`verify_links.sh`](../../verify_links.sh) (Checks 1–12) and 10 `--self-test` gates. |
 | **7** | **Dual-Audience Ergonomics** | `8.0` | Serves **human maintainers** (workflows, governance, VCS) and **AI agents** (intent routing, preconditions, schema handoffs). |
 | **8** | **Maintenance & Drift Prevention** | `7.5` | Syncing 10 skills, 12 scripts, 17 schemas, 11 checks, and 8 plans creates drift risk, mitigated by centralized rules and single-writer engines. |
 
@@ -30,7 +30,7 @@ Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../.
 | Skill | Det | Inv | Orch | Ver | Safe | Comp | Key Architectural Observation |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | [`review_article`](./review_article/SKILL.md) | `10.0` | `9.9` | `9.9` | `9.9` | `9.8` | **`9.9`** | 5-stage `run_review_workflow.py` (`r_reader`/`r_sme`/`r_arch`, batch, anti-inflation, Stage 3 gate). |
-| [`organize_readme`](./organize_readme/SKILL.md) | `9.9` | `9.9` | `9.6` | `9.9` | `9.8` | **`9.8`** | Single-writer `reconcile_indexes.py` (`INDEX_HANDOFF_SCHEMA`, reciprocals, `archive/`, Checks 1–11). |
+| [`organize_readme`](./organize_readme/SKILL.md) | `9.9` | `9.9` | `9.6` | `9.9` | `9.8` | **`9.8`** | Single-writer `reconcile_indexes.py` (`INDEX_HANDOFF_SCHEMA`, reciprocals, `archive/`, Checks 1–12). |
 | [`retire_article`](./retire_article/SKILL.md) | `9.7` | `9.8` | `9.6` | `9.9` | `9.6` | **`9.7`** | 4-stage `run_retire_workflow.py` (`archive`/`supersede`, sibling rewiring, Check 9). |
 | [`create_article`](./create_article/SKILL.md) | `9.6` | `9.6` | `9.6` | `9.8` | `9.4` | **`9.6`** | Scoped `run_content_workflow.py` (`mode="create"`, `idea_id`, `verify_article_mutation()`). |
 | [`update_article`](./update_article/SKILL.md) | `9.6` | `9.6` | `9.5` | `9.8` | `9.5` | **`9.6`** | Scoped `run_content_workflow.py` (`mode="update"`, immutable `**Date:**`, 100% links, reciprocals). |
@@ -45,7 +45,7 @@ Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../.
 
 | Skill | Det | Inv | Ver | Safe | Comp | Key Architectural Observation |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| [`commit_and_push`](./commit_and_push/SKILL.md) | `9.6` | `9.2` | `9.9` | `9.4` | **`9.5`** | Guarded `jj` via `prepare_commit.sh` (`--verify-only`/`--skip-verify`, `@`/bookmark guards, Checks 1–11). |
+| [`commit_and_push`](./commit_and_push/SKILL.md) | `9.6` | `9.2` | `9.9` | `9.4` | **`9.5`** | Guarded `jj` via `prepare_commit.sh` (`--verify-only`/`--skip-verify`, `@`/bookmark guards, Checks 1–12). |
 
 > Historical upgrade trails live in [Plan 01](../../plan/01-skills-capability-and-scale-assessment.md).
 
@@ -105,7 +105,7 @@ flowchart TD
     Revaluate -->|"scan_garden_drift.py + sync"| Gate
     Organize --> Sync
 
-    Sync --> Gate["verify_links.sh (Checks 1-11)"]
+    Sync --> Gate["verify_links.sh (Checks 1-12)"]
     IdeasEngine & TriageEngine --> Gate
     Gate -->|"Exit 0"| Push
     Gate -->|"Errors"| Organize
@@ -126,9 +126,9 @@ flowchart TD
 | [**Simplify Article**](./simplify_article/SKILL.md) | "simplify article", "clean format" | Article(s) via `workspace: "inherit"` | 100% link retention, sync |
 | [**Review Article**](./review_article/SKILL.md) | Quality audit, `0–10` review | Article(s), `reviews/<category>/<slug>-review.md` | Stage 3 gate, Check 7, sync |
 | [**Retire Article**](./retire_article/SKILL.md) | "retire", "archive", "supersede" | `archive/...`, rewired siblings, replacement | `verify_retirement_mutation()`, Check 9 |
-| [**Revaluate Garden**](./revaluate_garden/SKILL.md) | "revaluate garden", "audit drift" | `README.md`, `articles/README.md`, rubric, `plan/04` | `scan_garden_drift.py`, Checks 1–11 |
-| [**Organize README**](./organize_readme/SKILL.md) | "organize readme", "fix links" | Root/category/review/archive READMEs, `CHANGELOG.md` | `reconcile_indexes.py`, Checks 1–11 |
-| [**Commit & Push**](./commit_and_push/SKILL.md) | Save and push working copy | `jj` description, bookmark (`main`), remote | `prepare_commit.sh` (Checks 1–11) |
+| [**Revaluate Garden**](./revaluate_garden/SKILL.md) | "revaluate garden", "audit drift" | `README.md`, `articles/README.md`, rubric, `plan/04` | `scan_garden_drift.py`, Checks 1–12 |
+| [**Organize README**](./organize_readme/SKILL.md) | "organize readme", "fix links" | Root/category/review/archive READMEs, `CHANGELOG.md` | `reconcile_indexes.py`, Checks 1–12 |
+| [**Commit & Push**](./commit_and_push/SKILL.md) | Save and push working copy | `jj` description, bookmark (`main`), remote | `prepare_commit.sh` (Checks 1–12) |
 
 ### 3.1 [Curate Ideas (`curate_ideas`)](./curate_ideas/SKILL.md)
 * Uses [`curation-rubric.md`](./curate_ideas/references/curation-rubric.md), [`manage_ideas.py`](./curate_ideas/scripts/manage_ideas.py), and [`run_curation_workflow.py`](./curate_ideas/scripts/run_curation_workflow.py) to deduplicate, score (`compute_idea_score()`), maintain [`ideas/backlog.json`](../../ideas/backlog.json) + [`ideas/README.md`](../../ideas/README.md) (`ready <= 15`), and hand off on human `pick` (`create_article`; 7D deferred).
@@ -158,7 +158,7 @@ flowchart TD
 * Sole single-writer for singleton indexes and `articles/CHANGELOG.md` via [`run_python.sh`](./organize_readme/scripts/run_python.sh) and [`reconcile_indexes.py`](./organize_readme/scripts/reconcile_indexes.py): expands reciprocals, computes `[NEW]` / top-5 `[UPDATED]` parity, self-heals paths, and runs `verify_links.sh`.
 
 ### 3.10 [Commit and Push with JJ (`commit_and_push`)](./commit_and_push/SKILL.md)
-* Phase 1 runs [`prepare_commit.sh`](./commit_and_push/scripts/prepare_commit.sh) (`verify_links.sh` Checks 1–11 before `jj describe` / `jj bookmark set`); Phase 2 runs `jj git push --bookmark <bookmark>` only after Phase 1 exits `0`.
+* Phase 1 runs [`prepare_commit.sh`](./commit_and_push/scripts/prepare_commit.sh) (`verify_links.sh` Checks 1–12 before `jj describe` / `jj bookmark set`); Phase 2 runs `jj git push --bookmark <bookmark>` only after Phase 1 exits `0`.
 
 ---
 
@@ -178,7 +178,7 @@ Rules live in [`.agent/rules/AGENTS.md`](../rules/AGENTS.md); mutation gates in 
 * **Checks 1–4:** Index/cross-links resolve, zero orphans, zero empty dirs, `kebab-case.md`.
 * **Checks 5–7:** `[NEW]`/`[UPDATED]` parity, revision dates, `reviews/README.md` sync, bidirectional links, `0–10` scorecards.
 * **Check 8:** Python manifests, `py_compile` + `--self-test` across all 10 engines via [`run_python.sh`](./organize_readme/scripts/run_python.sh), and control-plane/plan links.
-* **Checks 9–11:** `archive/` Invariant 5 integrity, `ideas/` parity (`manage_ideas.py --verify`), and `triage/` parity (`manage_triage.py --verify`).
+* **Checks 9–12:** `archive/`, `ideas/`, `triage/` parity (`--verify`), and Check 12 Jekyll Liquid safety.
 
 ---
 
@@ -237,9 +237,9 @@ Rules live in [`.agent/rules/AGENTS.md`](../rules/AGENTS.md); mutation gates in 
 * **[Plans Index](../../plan/README.md):** Phases 1–9 overview & Pure Hybrid Control Plane.
 * **[Plan 01 — Capability & Scale](../../plan/01-skills-capability-and-scale-assessment.md):** Prompt audit, 8-param scale & 10-skill scorecard.
 * **[Plan 02 — Skills-to-Agents](../../plan/02-skills-to-agents-evaluation-and-architecture.md):** ROI, Option A/B/H/C matrices & hybrid topology.
-* **[Plan 03 — Phased Migration](../../plan/03-phased-migration-execution-plan.md):** Phases 1–9 (1–7C, 8–9 done), Checks 1–11.
+* **[Plan 03 — Phased Migration](../../plan/03-phased-migration-execution-plan.md):** Phases 1–9 (1–7C, 8–9 done), Checks 1–12.
 * **[Plan 04 — Garden Revaluation](../../plan/04-garden-identity-evolution-and-revaluation-plan.md):** Drift audit, `<details>` history, `revaluate_garden`.
 * **[Plan 05 — Idea Curation](../../plan/05-idea-curation-agent-and-skill-plan.md):** Phase 7A–7C `curate_ideas`, `ideas/`, Check 10, `pick`.
 * **[Plan 06 — Article Triage](../../plan/06-article-lifecycle-triage-and-supersession-plan.md):** Phase 8A–8C `triage_articles`, `triage/`, Check 11, `--resolve`.
 * **[Plan 07 — Scale Recalibration](../../plan/07-skills-readme-scale-recalibration-and-remediation-plan.md):** `< 5` audit, `.agent/` baseline, `HP-1`–`4` & `MP-1`–`4`.
-* **[Plan 08 — Control-Plane Hardening](../../plan/08-control-plane-hardening-and-correctness-plan.md):** Phase 9 `P0`–`P2` (`fsync`, `flock`, retries, migrations, `scratch/`).
+* **[Plan 08 — Control-Plane Hardening](../../plan/08-control-plane-hardening-and-correctness-plan.md):** Phase 9 `P0`–`P2` (`fsync`, `flock`, retries, migrations, `scratch/`, Check 12).

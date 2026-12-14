@@ -11,7 +11,7 @@ Usage:
   bash .agent/skills/commit_and_push/scripts/prepare_commit.sh --verify-only
 
 Options:
-  --verify-only         Run verify_links.sh (Checks 1-11) from repo root and exit without touching jj.
+  --verify-only         Run verify_links.sh (Checks 1-12) from repo root and exit without touching jj.
   --skip-verify         Skip verify_links.sh (use only immediately after --verify-only passed with zero edits).
   --allow-empty         Allow staging when working copy (@) has no file changes.
   --allow-new-bookmark  Allow creating a new local bookmark if [bookmark] does not already exist.
@@ -105,14 +105,14 @@ if [[ "$VERIFY_ONLY" != "true" ]]; then
 fi
 
 if [[ "$SKIP_VERIFY" == "true" ]]; then
-  echo "⏭️  [Step 1/3] Verification skipped (--skip-verify); ensure verify_links.sh Checks 1-11 just passed with zero edits."
+  echo "⏭️  [Step 1/3] Verification skipped (--skip-verify); ensure verify_links.sh Checks 1-12 just passed with zero edits."
 else
-  echo "🔍 [Step 1/3] Running repository verification gate (verify_links.sh Checks 1-11)..."
+  echo "🔍 [Step 1/3] Running repository verification gate (verify_links.sh Checks 1-12)..."
   bash "$REPO_ROOT/verify_links.sh"
 fi
 
 if [[ "$VERIFY_ONLY" == "true" ]]; then
-  echo "✅ Verification gate passed (Checks 1-11). Ready for jj staging."
+  echo "✅ Verification gate passed (Checks 1-12). Ready for jj staging."
   exit 0
 fi
 

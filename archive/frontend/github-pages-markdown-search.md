@@ -20,6 +20,8 @@ If you are using the standard GitHub Pages Jekyll integration and don't want to 
 ### 1. Lunr.js
 Lunr.js is a powerful client-side search engine. You can create a `search.json` file in your repository that uses a Liquid loop to output all your Markdown posts into a JSON array:
 
+<!-- {% raw %} -->
+
 ```liquid
 ---
 layout: null
@@ -34,6 +36,8 @@ layout: null
   {% endfor %}
 ]
 ```
+
+<!-- {% endraw %} -->
 
 On your frontend, you fetch this `search.json`, load it into Lunr.js, and provide a full-text search experience natively in the browser.
 * **Pros:** No complex CI/CD required. Runs entirely client-side.

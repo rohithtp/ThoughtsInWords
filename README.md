@@ -74,11 +74,11 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
   * [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](./articles/devops/open-source-autonomous-kubernetes-remediation.md) *(Dec 8, 2026)* `[NEW]`
   * [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](./articles/ai/open-source-agentic-design-to-code-workflows.md) *(Dec 6, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](./articles/devops/design-first-partner-api-openapi-architecture.md) *(Updated Dec 14, 2026 — Wrapped Hurl placeholder code block in HTML-comment raw tags for Jekyll / GitHub Pages Liquid safety)* `[UPDATED]`
   * [Chasing the Phantom in Information Development](./articles/philosophy/chasing-the-phantom-in-information-development.md) *(Updated Dec 14, 2026 — Added repository-standard **Last Updated:** header and ## Changelog metadata hygiene while affirming this essay as Part 1 of the 3-part Phantom arc)* `[UPDATED]`
   * [Adding Search to Your Static Site: Open Source & Free Libraries](./articles/frontend/static-site-search-open-source.md) *(Updated Dec 14, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
   * [Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives](./articles/tools/notepad-progression-and-alternatives.md) *(Updated Dec 14, 2026 — Expanded huge-file and server-log handling (100 MB to 100+ GB) and completed follow-up multi-persona review (Reader, SME, Technical Architect); refined editor hardening flags, `lnav`/`klogg`/`less --follow-name`/streaming CLI failure modes, matrix readability, SPDX annotations, and primary references)* `[UPDATED]`
   * [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](./articles/tools/decoupling-modern-code-editor.md) *(Updated Dec 13, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
-  * [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](./articles/philosophy/vendor-lock-in-fable.md) *(Updated Dec 13, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
 
 ### Browse by Topic
 

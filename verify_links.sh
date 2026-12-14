@@ -761,6 +761,69 @@ if os.path.isdir("triage"):
 else:
     print("✅ Check 11 passed: No triage ledger present (triage/ not yet initialized).")
 
+# Check 12: Jekyll / GitHub Pages Liquid Syntax Safety across published Markdown files
+liquid_checked_files = 0
+liquid_check_ok = True
+liquid_skip_dirs = {"scratch", "node_modules", "__pycache__", "build", "dist", "venv", "env"}
+liquid_token_re = re.compile(r"\{%-?\s*(raw|endraw)\s*-?%\}|\{%|\{\{")
+
+for root, dirs, files in os.walk("."):
+    dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in liquid_skip_dirs)
+    for fname in sorted(files):
+        if not fname.endswith(".md") or fname.startswith("."):
+            continue
+        rel_path = os.path.normpath(os.path.join(root, fname)).replace("\\", "/")
+        liquid_checked_files += 1
+        with open(rel_path, encoding="utf-8") as fh:
+            raw_text = fh.read()
+
+        in_raw = False
+        raw_open_line = 0
+        for m in liquid_token_re.finditer(raw_text):
+            line_no = raw_text.count("\n", 0, m.start()) + 1
+            tag_kind = m.group(1)
+            if tag_kind == "raw":
+                if in_raw:
+                    errors.append(
+                        f"[Check 12] Nested Liquid raw tag in {rel_path}:{line_no} "
+                        f"(already opened at line {raw_open_line})."
+                    )
+                    liquid_check_ok = False
+                else:
+                    in_raw = True
+                    raw_open_line = line_no
+            elif tag_kind == "endraw":
+                if not in_raw:
+                    errors.append(
+                        f"[Check 12] Unmatched Liquid endraw tag in {rel_path}:{line_no}."
+                    )
+                    liquid_check_ok = False
+                else:
+                    in_raw = False
+                    raw_open_line = 0
+            else:
+                if not in_raw:
+                    line_end = raw_text.find("\n", m.start())
+                    if line_end == -1:
+                        line_end = len(raw_text)
+                    snippet = raw_text[m.start():min(line_end, m.start() + 60)].strip()
+                    errors.append(
+                        f"[Check 12] Unguarded Liquid delimiter in {rel_path}:{line_no}: {snippet!r} "
+                        f"— wrap in <!-- {{% raw %}} --> ... <!-- {{% endraw %}} --> for Jekyll / GitHub Pages safety."
+                    )
+                    liquid_check_ok = False
+        if in_raw:
+            errors.append(
+                f"[Check 12] Unclosed Liquid raw tag in {rel_path} (opened at line {raw_open_line})."
+            )
+            liquid_check_ok = False
+
+if liquid_check_ok:
+    print(
+        f"✅ Check 12 passed: Jekyll / GitHub Pages Liquid safety verified across "
+        f"{liquid_checked_files} Markdown file(s) (0 unguarded/unbalanced Liquid tags)."
+    )
+
 print("\n--- Summary ---")
 print(f"Total articles: {len(all_articles)}")
 print(f"Articles with internal links: {linked_articles} ({internal_link_count} total links)")
@@ -768,9 +831,10 @@ print(f"Review reports verified: {len(all_reviews)}")
 print(f"Archived articles verified: {len(all_archived_articles)}")
 print(f"Ideas verified: {total_ideas}")
 print(f"Triage items verified: {total_triage}")
+print(f"Markdown files checked for Liquid safety: {liquid_checked_files}")
 if os.path.isdir("scratch"):
     scratch_files = sum(len(files) for _, _, files in os.walk("scratch"))
-    print(f"Unvalidated scratch/ zone: {scratch_files} file(s) intentionally excluded from Checks 1-11.")
+    print(f"Unvalidated scratch/ zone: {scratch_files} file(s) intentionally excluded from Checks 1-12.")
 
 if errors:
     print("\n❌ Verification failed:")

@@ -1,7 +1,7 @@
 # Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product
 
 **Date:** November 16, 2026
-**Last Updated:** November 26, 2026
+**Last Updated:** December 14, 2026
 **Review:** [Expert & Architecture Review Report](../../reviews/devops/design-first-partner-api-openapi-architecture-review.md)
 
 ## Summary
@@ -142,6 +142,8 @@ Partners consume APIs differently depending on their engineering maturity, secur
 3. **Ready-to-Run Collections (`Hurl`, `curl`, and `Venom`):**
    * **[Hurl](https://hurl.dev/) (`Apache-2.0`) + `curl`:** Built on `libcurl`, Hurl executes plain-text `.hurl` files sequentially, captures variables across chained authentication and resource requests, and asserts HTTP status codes, headers, and JSONPath payloads natively in CI (`hurl --test`). Pair `.hurl` suites with minimal `curl` snippets for zero-install debugging, or use [OVH Venom](https://github.com/ovh/venom) (`Apache-2.0`) when partner integration tests span HTTP alongside message queues or database assertions.
    * **Preventing Collection Drift in CI:** Never let `.hurl` suites rot into stale documentation. Generate baseline `.hurl` templates from bundled OpenAPI `examples` and execute `hurl --test` against an ephemeral `microcks-uber` or `prism` instance loaded with the candidate `openapi.yaml` on every PR so broken paths, renamed fields, or invalid auth headers fail the build immediately.
+     <!-- {% raw %} -->
+
      ```hurl
      # collections/orders-create.hurl — chained auth & contract assertion
      POST {{base_url}}/v1/orders
@@ -158,6 +160,8 @@ Partners consume APIs differently depending on their engineering maturity, secur
      [Captures]
      order_id: jsonpath "$.id"
      ```
+
+     <!-- {% endraw %} -->
 
 4. **Raw Bundled Artifact & Offline SDK Toolchain:**
    * Publish immutable, **bundled** (not `--dereferenced`) versioned artifacts (`v1.2.0/openapi.yaml`, `v1.2.0/openapi.json`, `v1.2.0/CHANGELOG.md` from `oasdiff`) alongside pre-mirrored, digest-pinned [OpenAPI Generator](https://openapi-generator.tech/) (`Apache-2.0`) OCI images so partners can generate Java, C#, Python, Go, or TypeScript SDKs completely offline.
@@ -315,6 +319,7 @@ A standalone spec repository and four-channel pure-OSS pipeline is not universal
 
 ## Changelog
 
+- **Dec 14, 2026:** Wrapped Hurl placeholder code block in HTML-comment raw tags so Jekyll / GitHub Pages builds preserve template variables literally.
 - **Nov 26, 2026:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../reviews/devops/design-first-partner-api-openapi-architecture-review.md)).
 - **Nov 26, 2026:** Added reciprocal cross-link to the High-Throughput API Gateways for Device Certification and Innovation Sandboxes architecture guide.
 - **Nov 17, 2026:** Re-architected all four distribution channels, edge validation, and staging verification onto 100% vendor-neutral, OSI-approved open-source (`Apache-2.0` / `MIT` / `BSD-2-Clause`) stacks; added airgap supply-chain provenance (`Syft` + offline `Cosign`), zero-egress portal configuration details, `0–10` architectural re-evaluation (`8.2` → `9.0`), and cross-links ([Review Report](../../reviews/devops/design-first-partner-api-openapi-architecture-review.md)).

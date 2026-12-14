@@ -123,6 +123,8 @@ If you operate a standard **Jekyll** Markdown repository without Node.js or Rust
 
 Create a `search.json` file at the root of your Jekyll repository, using Liquid's `jsonify` filter directly (without surrounding manual quotes) and excluding unpublished or `noindex` entries so special characters, backslashes, or private drafts cannot corrupt JSON or leak into the bundle:
 
+<!-- {% raw %} -->
+
 ```liquid
 ---
 layout: null
@@ -140,6 +142,8 @@ layout: null
   {% endfor %}
 ]
 ```
+
+<!-- {% endraw %} -->
 
 On the frontend, fetch the feed relative to your site base path and pass the records into your chosen engine:
 
@@ -296,7 +300,7 @@ On the browser side, `restore("json", snapshot)` avoids client-side index constr
 
 6. **Subpath (`baseurl`) Resolution Drift:**
    * **Symptom:** Hardcoding `/search.json` or `/pagefind/pagefind.js` works at root domains (`https://example.org/`) yet returns HTTP 404 when deployed under a project subpath (`https://example.org/docs/`).
-   * **Mitigation:** Generate feed URLs with SSG helpers (`{{ '/search.json' | relative_url }}`) and pass your subpath explicitly to Pagefind's `basePath` / `bundlePath` configuration.
+   * **Mitigation:** Generate feed URLs with SSG helpers (<!-- {% raw %} -->`{{ '/search.json' | relative_url }}`<!-- {% endraw %} -->) and pass your subpath explicitly to Pagefind's `basePath` / `bundlePath` configuration.
 
 7. **Deployment Cache-Skew Across Atomic Rebuilds:**
    * **Symptom:** A visitor with an open tab holds a cached `pagefind-entry.json` (or `search.json`) referencing old chunk hashes that were deleted during an atomic CI redeploy, causing mid-session search queries to 404.
@@ -359,6 +363,7 @@ Avoid designing a search pipeline that locks out non-engineering contributors or
 
 ## Changelog
 
+- **Dec 14, 2026:** Wrapped Liquid code examples in HTML-comment raw blocks so Jekyll / GitHub Pages builds render them literally without Liquid parsing errors.
 - **Dec 14, 2026:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../reviews/frontend/static-site-search-open-source-review.md)).
 - **Dec 14, 2026:** Consolidated Markdown/Jekyll Liquid and post-build CI indexing patterns from archived github-pages-markdown-search.md, enforced Invariant 1 pure open-source scope with Scope & Licensing Note, and added comparison table, failure modes, and primary references.
 - **Jul 29, 2026:** Initial publication.

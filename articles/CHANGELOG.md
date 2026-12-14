@@ -13,6 +13,7 @@ This log permanently records additions, substantive updates, simplifications, an
 ## December 2026
 
 ### December 14, 2026
+* **Updated:** [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](devops/design-first-partner-api-openapi-architecture.md) — Wrapped Hurl placeholder code block in HTML-comment raw tags for Jekyll / GitHub Pages Liquid safety.
 * **Updated:** [Chasing the Phantom in Information Development](philosophy/chasing-the-phantom-in-information-development.md) — Added repository-standard **Last Updated:** header and ## Changelog metadata hygiene while affirming this essay as Part 1 of the 3-part Phantom arc.
 * **Reviewed & Updated:** [Adding Search to Your Static Site: Open Source & Free Libraries](frontend/static-site-search-open-source.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/frontend/static-site-search-open-source-review.md)).
 * **Retired:** [Adding Search to a Markdown-Backed GitHub Pages Site: Open Source & Free Libraries](../archive/frontend/github-pages-markdown-search.md) — Retired and archived (superseded by articles/frontend/static-site-search-open-source.md); consolidated into canonical open-source static-site search guide (TRIAGE-008 / TRIAGE-009) (Superseded by [Adding Search to Your Static Site: Open Source & Free Libraries](frontend/static-site-search-open-source.md)).
