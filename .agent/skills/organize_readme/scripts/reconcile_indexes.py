@@ -23,15 +23,24 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
+SCRIPT_DIR = Path(__file__).resolve().parent
 SCHEMAS_DIR = Path(__file__).resolve().parents[2] / "review_article" / "scripts"
-if str(SCHEMAS_DIR) not in sys.path:
-    sys.path.insert(0, str(SCHEMAS_DIR))
+for _path in (SCRIPT_DIR, SCHEMAS_DIR):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
+from manage_trails import (  # noqa: E402
+    apply_trails_section,
+    load_manifest as load_trails_manifest,
+    render_arcs_and_trails_block,
+    rewrite_retirement_in_manifest,
+)
 from schemas import (  # noqa: E402
     INDEX_HANDOFF_SCHEMA,
     atomic_write_text,
@@ -1326,9 +1335,72 @@ def _run_self_test() -> None:
     except ValueError:
         pass
 
+    # Verify Phase 10 trails.json retirement rewiring & bounded block rendering delegation
+    with tempfile.TemporaryDirectory() as trails_tmp:
+        t_root = Path(trails_tmp)
+        for rel in (
+            "articles/philosophy/one.md",
+            "articles/philosophy/two.md",
+            "articles/design/three.md",
+            "articles/devops/four.md",
+            "articles/devops/four-new.md",
+        ):
+            p = t_root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(f"# {p.stem.title()}\n\n**Date:** December 15, 2026\n", encoding="utf-8")
+        sample_manifest = {
+            "schema_version": 1,
+            "arcs": [
+                {
+                    "id": "ARC-01",
+                    "title": "Test Arc",
+                    "slug": "test-arc",
+                    "status": "active",
+                    "thesis": "Arc thesis.",
+                    "articles": [
+                        "articles/philosophy/one.md",
+                        "articles/philosophy/two.md",
+                    ],
+                }
+            ],
+            "trails": [
+                {
+                    "id": "TRAIL-01",
+                    "title": "Test Trail",
+                    "status": "active",
+                    "thesis": "Trail thesis.",
+                    "audience": "Engineers",
+                    "arc_refs": ["ARC-01"],
+                    "articles": [
+                        "articles/philosophy/one.md",
+                        "articles/philosophy/two.md",
+                        "articles/design/three.md",
+                        "articles/devops/four.md",
+                    ],
+                }
+            ],
+        }
+        rewired_manifest, t_changed, t_warn = rewrite_retirement_in_manifest(
+            sample_manifest, {"articles/devops/four.md": "articles/devops/four-new.md"}
+        )
+        assert t_changed and not t_warn
+        rendered_block = render_arcs_and_trails_block(
+            t_root,
+            rewired_manifest,
+            display_titles={
+                "articles/philosophy/one.md": "One",
+                "articles/philosophy/two.md": "Two",
+                "articles/design/three.md": "Three",
+                "articles/devops/four-new.md": "Four New",
+            },
+        )
+        readme_after = apply_trails_section(sample_articles_readme, rendered_block)
+        assert "<!-- BEGIN:ARCS_AND_TRAILS -->" in readme_after
+        assert "[Four New](devops/four-new.md)" in readme_after
+
     print(
         "✅ reconcile_indexes.py self-test passed "
-        "(reciprocal handoff expansion, retirement/archive reconciliation, badge exclusivity & changelog verified)."
+        "(reciprocal handoff expansion, retirement/archive reconciliation, trails delegation, badge exclusivity & changelog verified)."
     )
 
 
@@ -1392,6 +1464,28 @@ def main() -> int:
             retired_handoffs=retired_handoffs,
             archived_articles=archived_articles,
         )
+        trails_manifest_path = REPO_ROOT / "articles" / "trails.json"
+        changed = False
+        if trails_manifest_path.is_file():
+            trails_manifest = load_trails_manifest(REPO_ROOT)
+            if retired_handoffs:
+                retired_map = {h["article_path"]: h.get("superseded_by") for h in retired_handoffs}
+                trails_manifest, trails_changed, trail_warnings = rewrite_retirement_in_manifest(
+                    trails_manifest, retired_map
+                )
+                for warning in trail_warnings:
+                    print(f"⚠️ {warning}")
+                if trails_changed:
+                    changed |= write_if_changed(
+                        trails_manifest_path,
+                        json.dumps(trails_manifest, indent=2) + "\n",
+                        args.dry_run,
+                    )
+            rendered_trails = render_arcs_and_trails_block(
+                REPO_ROOT, trails_manifest, display_titles=final_titles
+            )
+            articles_readme_new = apply_trails_section(articles_readme_new, rendered_trails)
+
         root_readme_new = reconcile_root_readme(
             root_readme_orig,
             articles,
@@ -1416,7 +1510,6 @@ def main() -> int:
             archived_articles=archived_articles,
         )
 
-        changed = False
         changed |= write_if_changed(articles_readme_path, articles_readme_new, args.dry_run)
         changed |= write_if_changed(root_readme_path, root_readme_new, args.dry_run)
         changed |= write_if_changed(reviews_readme_path, reviews_readme_new, args.dry_run)

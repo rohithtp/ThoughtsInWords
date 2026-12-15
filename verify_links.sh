@@ -530,6 +530,7 @@ for test_script in (
     ".agent/skills/create_article/scripts/run_content_workflow.py",
     ".agent/skills/retire_article/scripts/run_retire_workflow.py",
     ".agent/skills/organize_readme/scripts/reconcile_indexes.py",
+    ".agent/skills/organize_readme/scripts/manage_trails.py",
     ".agent/skills/revaluate_garden/scripts/scan_garden_drift.py",
     ".agent/skills/curate_ideas/scripts/manage_ideas.py",
     ".agent/skills/curate_ideas/scripts/run_curation_workflow.py",
@@ -824,6 +825,31 @@ if liquid_check_ok:
         f"{liquid_checked_files} Markdown file(s) (0 unguarded/unbalanced Liquid tags)."
     )
 
+# Check 13: Arc & Cross-Cutting Reading Trail Topology Integrity (articles/trails.json)
+total_arcs = 0
+total_trails = 0
+if os.path.isfile("articles/trails.json"):
+    from pathlib import Path as _TrailsPath
+
+    trails_scripts = os.path.abspath(".agent/skills/organize_readme/scripts")
+    if trails_scripts not in sys.path:
+        sys.path.insert(0, trails_scripts)
+    from manage_trails import load_manifest as _load_trails_manifest, verify_trails_integrity
+
+    check13_errors = verify_trails_integrity(_TrailsPath("."))
+    if check13_errors:
+        errors.extend(check13_errors)
+    else:
+        trails_data = _load_trails_manifest(_TrailsPath("."))
+        total_arcs = len(trails_data.get("arcs", []))
+        total_trails = len(trails_data.get("trails", []))
+        print(
+            f"✅ Check 13 passed: articles/trails.json schema-valid and synced with articles/README.md "
+            f"({total_arcs} arcs, {total_trails} reading trails)."
+        )
+else:
+    print("✅ Check 13 passed: No trails manifest present (articles/trails.json not yet initialized).")
+
 print("\n--- Summary ---")
 print(f"Total articles: {len(all_articles)}")
 print(f"Articles with internal links: {linked_articles} ({internal_link_count} total links)")
@@ -831,10 +857,11 @@ print(f"Review reports verified: {len(all_reviews)}")
 print(f"Archived articles verified: {len(all_archived_articles)}")
 print(f"Ideas verified: {total_ideas}")
 print(f"Triage items verified: {total_triage}")
+print(f"Arcs / Reading Trails verified: {total_arcs} / {total_trails}")
 print(f"Markdown files checked for Liquid safety: {liquid_checked_files}")
 if os.path.isdir("scratch"):
     scratch_files = sum(len(files) for _, _, files in os.walk("scratch"))
-    print(f"Unvalidated scratch/ zone: {scratch_files} file(s) intentionally excluded from Checks 1-12.")
+    print(f"Unvalidated scratch/ zone: {scratch_files} file(s) intentionally excluded from Checks 1-13.")
 
 if errors:
     print("\n❌ Verification failed:")

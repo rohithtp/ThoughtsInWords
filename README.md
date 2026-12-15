@@ -63,6 +63,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 ## Explore the Digital Garden
 
 * **[Browse Full Article Index (121 Articles)](./articles/README.md)**
+* **[Explore Narrative Arcs (13) & Cross-Cutting Reading Trails (9)](./articles/README.md#narrative--technical-arcs)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
 * **[Browse Retired & Archived Articles](./archive/README.md)**
@@ -115,6 +116,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 | **Identity Revaluation (Phase 6)** | Dec 5, 2026 | Realigned root narrative with actual inner-thought essays, codified `Deviations & Revisions`, preserved v1 baseline below, and added [`revaluate_garden`](./.agent/skills/revaluate_garden/SKILL.md) |
 | **Idea Curation Layer (Phase 7A–7C)** | Dec 5, 2026 | Added public File-Over-App `ideas/` backlog, [`curate_ideas`](./.agent/skills/curate_ideas/SKILL.md) (internal-only scouts, `0–10` readiness scoring, Check 10), and closed-loop `pick` → `create_article` handoff (Phase 7D web scouting deferred) |
 | **Lifecycle Triage Layer (Phase 8A–8C)** | Dec 5–6, 2026 | Audited all 122 active articles, implemented Option T3 ([`triage_articles`](./.agent/skills/triage_articles/SKILL.md) Skill #10, `manage_triage.py`, `run_triage_workflow.py`, Check 11, `scan_garden_drift.py` undated-first sorting fix, and closed-loop `pick` → `resolve` handoffs), and activated the public File-Over-App [`triage/`](./triage/README.md) queue |
+| **Arcs & Trails Topology (Phase 10A–10B)** | Dec 15, 2026 | Formalized a File-Over-App [`articles/trails.json`](./articles/trails.json) manifest (`TRAILS_MANIFEST_SCHEMA`), deterministic `manage_trails.py` renderer/rewirer, **13 Narrative & Technical Arcs** + **9 Cross-Cutting Reading Trails** (`23.1% → 71.1%` coverage), `scan_garden_drift.py` graph telemetry, and **Check 13** verification |
 
 ### Four-Pillar Archival Map
 

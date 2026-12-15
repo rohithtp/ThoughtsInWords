@@ -1014,6 +1014,81 @@ TRIAGE_PICK_HANDOFF_SCHEMA: dict[str, Any] = {
     },
 }
 
+TRAILS_MANIFEST_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["schema_version", "arcs", "trails"],
+    "properties": {
+        "schema_version": {"type": "integer", "minimum": 1},
+        "arcs": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["id", "title", "slug", "status", "thesis", "articles"],
+                "properties": {
+                    "id": {"type": "string", "pattern": "^ARC-[0-9]{2}$"},
+                    "title": {"type": "string", "minLength": 1},
+                    "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+                    "status": {"type": "string", "enum": ["active", "incubating"]},
+                    "thesis": {"type": "string", "minLength": 1},
+                    "articles": {
+                        "type": "array",
+                        "minItems": 2,
+                        "items": {
+                            "type": "string",
+                            "pattern": "^articles/[a-z0-9-]+/[a-z0-9]+(-[a-z0-9]+)*\\.md$",
+                        },
+                    },
+                    "triage_dependencies": {
+                        "type": "array",
+                        "items": {"type": "string", "pattern": "^TRIAGE-[0-9]{3}$"},
+                    },
+                    "planned_idea_slots": {
+                        "type": "array",
+                        "items": {"type": "string", "pattern": "^IDEA-[0-9]{3}$"},
+                    },
+                },
+            },
+        },
+        "trails": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["id", "title", "status", "thesis", "audience", "arc_refs", "articles"],
+                "properties": {
+                    "id": {"type": "string", "pattern": "^TRAIL-[0-9]{2}$"},
+                    "title": {"type": "string", "minLength": 1},
+                    "status": {"type": "string", "enum": ["active", "incubating"]},
+                    "thesis": {"type": "string", "minLength": 1},
+                    "audience": {"type": "string", "minLength": 1},
+                    "arc_refs": {
+                        "type": "array",
+                        "items": {"type": "string", "pattern": "^ARC-[0-9]{2}$"},
+                    },
+                    "articles": {
+                        "type": "array",
+                        "minItems": 4,
+                        "items": {
+                            "type": "string",
+                            "pattern": "^articles/[a-z0-9-]+/[a-z0-9]+(-[a-z0-9]+)*\\.md$",
+                        },
+                    },
+                    "triage_dependencies": {
+                        "type": "array",
+                        "items": {"type": "string", "pattern": "^TRIAGE-[0-9]{3}$"},
+                    },
+                    "planned_idea_slots": {
+                        "type": "array",
+                        "items": {"type": "string", "pattern": "^IDEA-[0-9]{3}$"},
+                    },
+                },
+            },
+        },
+    },
+}
+
 
 class SchemaValidationError(ValueError):
     """Raised when a payload violates its JSON Schema contract."""
@@ -2560,9 +2635,78 @@ def _run_self_test() -> None:
     except SchemaValidationError:
         pass
 
+    # Verify TRAILS_MANIFEST_SCHEMA positive and negative cases
+    trails_sample = {
+        "schema_version": 1,
+        "arcs": [
+            {
+                "id": "ARC-01",
+                "title": "Sample Arc",
+                "slug": "sample-arc",
+                "status": "active",
+                "thesis": "Two connected essays.",
+                "articles": [
+                    "articles/philosophy/part-one.md",
+                    "articles/philosophy/part-two.md",
+                ],
+                "triage_dependencies": ["TRIAGE-010"],
+                "planned_idea_slots": ["IDEA-001"],
+            }
+        ],
+        "trails": [
+            {
+                "id": "TRAIL-01",
+                "title": "Sample Trail",
+                "status": "active",
+                "thesis": "Cross-category journey.",
+                "audience": "Systems engineers",
+                "arc_refs": ["ARC-01"],
+                "articles": [
+                    "articles/philosophy/part-one.md",
+                    "articles/philosophy/part-two.md",
+                    "articles/design/bridge-note.md",
+                    "articles/devops/ops-note.md",
+                ],
+            }
+        ],
+    }
+    validate_against_schema(trails_sample, TRAILS_MANIFEST_SCHEMA, "trails_manifest")
+    for bad_label, bad_payload in (
+        ("extra_top_key", dict(trails_sample, extra_field=True)),
+        (
+            "bad_arc_id",
+            {
+                "schema_version": 1,
+                "arcs": [dict(trails_sample["arcs"][0], id="ARC-1")],
+                "trails": trails_sample["trails"],
+            },
+        ),
+        (
+            "arc_too_few_articles",
+            {
+                "schema_version": 1,
+                "arcs": [dict(trails_sample["arcs"][0], articles=["articles/philosophy/part-one.md"])],
+                "trails": trails_sample["trails"],
+            },
+        ),
+        (
+            "trail_too_few_articles",
+            {
+                "schema_version": 1,
+                "arcs": trails_sample["arcs"],
+                "trails": [dict(trails_sample["trails"][0], articles=trails_sample["trails"][0]["articles"][:3])],
+            },
+        ),
+    ):
+        try:
+            validate_against_schema(bad_payload, TRAILS_MANIFEST_SCHEMA, bad_label)
+            raise AssertionError(f"Expected SchemaValidationError for {bad_label}")
+        except SchemaValidationError:
+            pass
+
     print(
-        "✅ schemas.py self-test passed (17 schemas, Invariant 3 & Invariant 5 mutation gates, "
-        "Phase 7 idea & Phase 8 triage scoring/invariants, locking/traversal/sanitization, anti-inflation clamp, math & Check 7 renderer verified)."
+        "✅ schemas.py self-test passed (18 schemas, Invariant 3 & Invariant 5 mutation gates, "
+        "Phase 7 idea & Phase 8 triage scoring/invariants, Phase 10 trails manifest, locking/traversal/sanitization, anti-inflation clamp, math & Check 7 renderer verified)."
     )
 
 

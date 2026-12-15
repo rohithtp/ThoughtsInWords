@@ -1,6 +1,6 @@
 ---
 name: Commit and Push with JJ
-description: Verify repository health (verify_links.sh Checks 1-12), commit working copy changes to a target bookmark (default main), and push to remote using Jujutsu (jj).
+description: Verify repository health (verify_links.sh Checks 1-13), commit working copy changes to a target bookmark (default main), and push to remote using Jujutsu (jj).
 ---
 
 # Commit and Push (JJ)
@@ -16,7 +16,7 @@ When you want to save your progress and sync with the remote repository:
     ```bash
     bash .agent/skills/commit_and_push/scripts/prepare_commit.sh --verify-only
     ```
-    *(Equivalent to running `bash verify_links.sh` Checks 1–12 from the repo root.)*
+    *(Equivalent to running `bash verify_links.sh` Checks 1–13 from the repo root.)*
     * **Hard Gate Rule:** If verification exits non-zero, **abort immediately**. Do **not** run `jj describe`, `jj bookmark set`, or `jj git push` manually to bypass the failure.
     * **Self-Healing Routing:** If `verify_links.sh` reports index, badge (`[NEW]`/`[UPDATED]`), count, or broken-link errors, run the [`organize_readme`](../organize_readme/SKILL.md) skill (or fix the reported check directly), then re-run Step 1 until it exits `0`.
 

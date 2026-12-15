@@ -24,6 +24,7 @@ import argparse
 import glob
 import json
 import re
+import sys
 import tempfile
 from collections import Counter
 from datetime import date, datetime
@@ -31,6 +32,11 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[4]
+TRAILS_SCRIPTS_DIR = DEFAULT_REPO_ROOT / ".agent" / "skills" / "organize_readme" / "scripts"
+if str(TRAILS_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TRAILS_SCRIPTS_DIR))
+
+from manage_trails import compute_graph_report  # noqa: E402
 
 DATE_PATTERNS = ("%B %d, %Y", "%b %d, %Y")
 
@@ -276,6 +282,31 @@ def scan_repository(repo_root: Path, top_candidates: int = 10) -> dict[str, Any]
         except (OSError, json.JSONDecodeError):
             pass
 
+    trails_manifest_path = articles_dir / "trails.json"
+    graph_metrics: dict[str, Any] = {
+        "arcs_count": 0,
+        "reading_trails_count": articles_readme_checks.get("reading_trails_count", 0),
+        "trail_coverage_pct": 0.0,
+        "combined_arc_trail_coverage_pct": 0.0,
+        "isolated_articles_count": 0,
+        "arc_adjacent_continuity_pct": 0.0,
+        "trail_adjacent_continuity_pct": 0.0,
+    }
+    if trails_manifest_path.is_file():
+        try:
+            gm = compute_graph_report(repo_root)
+            graph_metrics = {
+                "arcs_count": gm["arcs_count"],
+                "reading_trails_count": gm["reading_trails_count"],
+                "trail_coverage_pct": gm["trail_coverage_pct"],
+                "combined_arc_trail_coverage_pct": gm["combined_arc_trail_coverage_pct"],
+                "isolated_articles_count": gm["isolated_articles_count"],
+                "arc_adjacent_continuity_pct": gm["arc_adjacent_continuity_pct"],
+                "trail_adjacent_continuity_pct": gm["trail_adjacent_continuity_pct"],
+            }
+        except Exception as exc:  # noqa: BLE001
+            drift_warnings.append(f"Failed to evaluate articles/trails.json graph metrics: {exc}")
+
     return {
         "counts": {
             "active_articles": len(article_files),
@@ -293,6 +324,7 @@ def scan_repository(repo_root: Path, top_candidates: int = 10) -> dict[str, Any]
             "triage_items_in_progress": triage_counts["in_progress"],
             "triage_items_resolved": triage_counts["resolved"],
             "triage_items_exempt": triage_counts["exempt"],
+            **graph_metrics,
         },
         "checks": {
             "root_readme": root_checks,
@@ -337,7 +369,17 @@ def render_markdown_report(report: dict[str, Any]) -> str:
     for cat, cnt in c["by_category"].items():
         lines.append(f"- `{cat}`: {cnt}")
 
-    lines.extend(["", "## 2. Structural & Archival Drift Checks"])
+    lines.extend([
+        "",
+        "### Reading Topology & Link Graph",
+        f"- **Narrative & Technical Arcs:** {c['arcs_count']}",
+        f"- **Cross-Cutting Reading Trails:** {c['reading_trails_count']}",
+        f"- **Trail Coverage:** {c['trail_coverage_pct']}% | **Combined (`Arcs ∪ Trails`):** {c['combined_arc_trail_coverage_pct']}%",
+        f"- **Isolated Articles (`0` in & `0` out):** {c['isolated_articles_count']}",
+        f"- **Adjacent Continuity:** Arcs {c['arc_adjacent_continuity_pct']}% | Trails {c['trail_adjacent_continuity_pct']}%",
+        "",
+        "## 2. Structural & Archival Drift Checks",
+    ])
     if not warnings:
         lines.append("- ✅ **0 structural drift warnings** across `README.md`, `articles/README.md`, and `rubric-and-repo-alignment.md`.")
     else:
@@ -467,6 +509,56 @@ def _run_self_test() -> None:
         md_out = render_markdown_report(aligned)
         assert "0 structural drift warnings" in md_out
         json.dumps(aligned)
+
+        # 3. Verify trails.json graph telemetry integration
+        _write_file(
+            root / "articles" / "devops" / "gamma-ops.md",
+            "# Gamma Ops\n\n**Date:** Dec 2, 2026\n\nBody.\n\n## Related Articles\n\n- [Beta Design](../design/beta-design.md)\n",
+        )
+        _write_file(
+            root / "articles" / "trails.json",
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "arcs": [
+                        {
+                            "id": "ARC-01",
+                            "title": "Alpha Beta Arc",
+                            "slug": "alpha-beta",
+                            "status": "active",
+                            "thesis": "Two connected pieces.",
+                            "articles": [
+                                "articles/philosophy/alpha-thought.md",
+                                "articles/design/beta-design.md",
+                            ],
+                        }
+                    ],
+                    "trails": [
+                        {
+                            "id": "TRAIL-01",
+                            "title": "Sample Trail",
+                            "status": "active",
+                            "thesis": "Cross-folder journey.",
+                            "audience": "Engineers",
+                            "arc_refs": ["ARC-01"],
+                            "articles": [
+                                "articles/philosophy/alpha-thought.md",
+                                "articles/design/beta-design.md",
+                                "articles/devops/gamma-ops.md",
+                                "articles/tools/undated-stub.md",
+                            ],
+                        }
+                    ],
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+        with_trails = scan_repository(root, top_candidates=5)
+        assert with_trails["counts"]["arcs_count"] == 1
+        assert with_trails["counts"]["reading_trails_count"] == 1
+        assert with_trails["counts"]["combined_arc_trail_coverage_pct"] == 100.0
+        assert with_trails["drift_warnings"] == []
 
     print("✅ scan_garden_drift.py self-test passed (drifting detection + aligned verification).")
 

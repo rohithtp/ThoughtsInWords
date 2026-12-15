@@ -1,7 +1,7 @@
 # 09 — Narrative Arcs & Cross-Cutting Reading Trails Enhancement Plan (Phase 10)
 
 **Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [08 — Control-Plane Hardening & Correctness Plan](./08-control-plane-hardening-and-correctness-plan.md)  
-**Status:** Planned (Phase 10A–10C Blueprint — December 15, 2026)  
+**Status:** Implemented (Phase 10A–10B Done; Phase 10C Tooling Ready & Progressive Rollout Active — December 15, 2026)  
 **Created:** December 15, 2026  
 **Last Updated:** December 15, 2026  
 
@@ -48,7 +48,7 @@ Evaluated against the repository's **Pure Hybrid Control Plane** criteria and [`
 ### Why Option R3 (`9.5`) Over R1 (`5.4`) and R2 (`7.4`)
 * **Why not Option R1 (`5.4`):** Hand-editing 13 Arcs and 9 Trails inside [`articles/README.md`](../articles/README.md) leaves retirement rewiring dependent on fragile arrow regexes, provides no schema validation (`>= 2` category span, zero duplicate slugs, zero orphan `arc_refs`), and offers no graph-continuity telemetry.
 * **Why not Option R2 (`7.4`):** Adding a dedicated Skill #11, a new top-level `trails/` folder, and a `run_workflow` agent duplicates single-writer responsibility already owned by [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py), complicates [`verify_links.sh`](../verify_links.sh) boundary rules, and pushes [`.agent/skills/README.md`](../.agent/skills/README.md) (`20,397` bytes) past its `< 20 KB` ceiling.
-* **Why Option R3 (`9.5`):** Places the canonical File-Over-App manifest at `articles/trails.json` (co-located under `articles/` alongside [`articles/CHANGELOG.md`](../articles/CHANGELOG.md) and [`articles/README.md`](../articles/README.md)) and adds a deterministic helper `manage_trails.py` inside `.agent/skills/organize_readme/scripts/`, wired cleanly into `reconcile_indexes.py`, [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py), and **Check 13** in [`verify_links.sh`](../verify_links.sh). All Plan 08 hardening primitives (`atomic_write_text()`, `repo_write_lock()`, `safe_repo_path()`, `sanitize_inline_markdown()`, `migrate_schema()`) apply out of the box.
+* **Why Option R3 (`9.5`):** Places the canonical File-Over-App manifest at [`articles/trails.json`](../articles/trails.json) (co-located under `articles/` alongside [`articles/CHANGELOG.md`](../articles/CHANGELOG.md) and [`articles/README.md`](../articles/README.md)) and adds the deterministic helper [`manage_trails.py`](../.agent/skills/organize_readme/scripts/manage_trails.py) inside `.agent/skills/organize_readme/scripts/`, wired cleanly into `reconcile_indexes.py`, [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py), and **Check 13** in [`verify_links.sh`](../verify_links.sh). All Plan 08 hardening primitives (`atomic_write_text()`, `repo_write_lock()`, `safe_repo_path()`, `sanitize_inline_markdown()`, `migrate_schema()`) apply out of the box.
 
 ---
 
@@ -161,7 +161,7 @@ Add `TRAILS_MANIFEST_SCHEMA` to [`.agent/skills/review_article/scripts/schemas.p
 
 ### 5.3 Deterministic Helper (`manage_trails.py`) & `reconcile_indexes.py` Integration
 
-Create `.agent/skills/organize_readme/scripts/manage_trails.py` (using shared Plan 08 primitives from [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py): `atomic_write_text()`, `repo_write_lock()`, `safe_repo_path()`, `sanitize_inline_markdown()`, `migrate_schema()`, `validate_against_schema()`):
+Implemented [`manage_trails.py`](../.agent/skills/organize_readme/scripts/manage_trails.py) (using shared Plan 08 primitives from [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py): `atomic_write_text()`, `repo_write_lock()`, `safe_repo_path()`, `sanitize_inline_markdown()`, `migrate_schema()`, `validate_against_schema()`):
 
 * `--render`: Deterministically renders both `## Narrative & Technical Arcs` (concise grouped table or structured list with `Part 1 → Part N` and category tags) and `## Cross-Cutting Reading Trails` into [`articles/README.md`](../articles/README.md) between bounded HTML comment markers (`<!-- BEGIN:ARCS_AND_TRAILS -->` ... `<!-- END:ARCS_AND_TRAILS -->`) with zero wall-clock timestamps.
 * `--verify`: Validates `articles/trails.json` against `TRAILS_MANIFEST_SCHEMA`, enforces `>= 2` category span on every active Trail, verifies zero duplicate IDs or per-list duplicate paths, rejects `archive/` or `scratch/` paths, and asserts byte-for-byte parity with the rendered block in [`articles/README.md`](../articles/README.md).
@@ -216,7 +216,25 @@ Enhancing Arcs and Trails directly complements existing queued work in [`triage/
 ---
 
 ### Risk & Pitfall Mitigations
-* **Check 12 Jekyll Liquid Safety:** All rendered markdown templates in `manage_trails.py` and in-article `ARC_NAV` breadcrumbs must avoid unguarded Jekyll Liquid tag/variable delimiters (`verify_links.sh` Check 12).
+* **Check 12 Jekyll Liquid Safety:** All rendered markdown templates in [`manage_trails.py`](../.agent/skills/organize_readme/scripts/manage_trails.py) and in-article `ARC_NAV` breadcrumbs avoid unguarded Jekyll Liquid tag/variable delimiters (`verify_links.sh` Check 12).
 * **Invariant 3 Churn Control:** Do not mass-edit 80+ articles in a single commit purely to inject breadcrumbs; pair `ARC_NAV` and `## Related Articles` additions with scheduled `triage/` batches or explicit `Phase 10C` sweeps so `[UPDATED]` (`max 5`) and `**Last Updated:**` signals remain meaningful.
-* **`.agent/skills/README.md` Byte Budget:** Keep [`.agent/skills/README.md`](../.agent/skills/README.md) strictly `< 20,480` bytes (`20,397` bytes baseline) when registering `manage_trails.py` in Phase 10A.
-* **Cross-Link Integrity:** `verify_links.sh` Checks 1, 3, 8, and 13 will block any broken relative `.md` path, `archive/` leak, or `scratch/` leak before commit via [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh).
+* **`.agent/skills/README.md` Byte Budget:** Keep [`.agent/skills/README.md`](../.agent/skills/README.md) strictly `< 20,480` bytes when updating control-plane docs.
+* **Cross-Link Integrity:** `verify_links.sh` Checks 1, 3, 8, and 13 block any broken relative `.md` path, `archive/` leak, or `scratch/` leak before commit via [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh).
+
+---
+
+## 7. Implementation Checklist & Post-Implementation Verification Record
+
+### 7.1 Execution Checklist
+- [x] **Phase 10A — Schema & Deterministic Engine:** Added `TRAILS_MANIFEST_SCHEMA` (`18` schemas total) to [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py) and created [`manage_trails.py`](../.agent/skills/organize_readme/scripts/manage_trails.py) (`--render`, `--verify`, `--rewrite-retirement`, `--sync-nav`, `--report-graph`, `--self-test`).
+- [x] **Phase 10A — Control-Plane & Gate Wiring:** Integrated [`manage_trails.py`](../.agent/skills/organize_readme/scripts/manage_trails.py) into [`reconcile_indexes.py`](../.agent/skills/organize_readme/scripts/reconcile_indexes.py) (retirement rewiring + bounded rendering), [`scan_garden_drift.py`](../.agent/skills/revaluate_garden/scripts/scan_garden_drift.py) (graph & continuity telemetry), and [`verify_links.sh`](../verify_links.sh) (**Check 8** 11th engine + **Check 13** topology parity).
+- [x] **Phase 10B — Manifest & Index Rollout:** Seeded [`articles/trails.json`](../articles/trails.json) (`13` Arcs, `9` Trails), rendered `<!-- BEGIN:ARCS_AND_TRAILS -->` into [`articles/README.md`](../articles/README.md), and added discovery/timeline entries to [`README.md`](../README.md) without touching individual article prose.
+- [x] **Governance & Plan Sync:** Updated [`.agent/rules/AGENTS.md`](../.agent/rules/AGENTS.md), [`organize_readme/SKILL.md`](../.agent/skills/organize_readme/SKILL.md), [`commit_and_push/SKILL.md`](../.agent/skills/commit_and_push/SKILL.md), [`prepare_commit.sh`](../.agent/skills/commit_and_push/scripts/prepare_commit.sh), [`.agent/skills/README.md`](../.agent/skills/README.md) (`< 20 KB`), [`plan/README.md`](./README.md), [`plan/03`](./03-phased-migration-execution-plan.md), and Plan 09.
+- [ ] **Phase 10C — Progressive Graph Continuity & `ARC_NAV` Rollout *(Ongoing)*:** Progressively backfill remaining `60` `## Related Articles` targets / `33` isolated articles alongside `triage/` waves and roll out `manage_trails.py --sync-nav` before enabling strict `enforce_arc_continuity` in Check 13.
+
+### 7.2 Live Graph Baseline (`manage_trails.py --report-graph`, Dec 15, 2026)
+* **Active Articles:** `121` across `12` categories
+* **Narrative & Technical Arcs:** `13` (`50` unique articles, `41.3%` coverage; `23/37` / `62.2%` adjacent-pair continuity)
+* **Cross-Cutting Reading Trails:** `9` (`77` unique articles, `63.6%` coverage; `33/72` / `45.8%` adjacent-pair continuity)
+* **Combined (`Arcs ∪ Trails`):** `86 / 121` (`71.1%`), raising coverage `+48.0%` from the `28 / 121` (`23.1%`) baseline
+* **Link Graph:** `274` directed edges (`148` asymmetric), `33` isolated articles (`0` in & `0` out) remaining for progressive Phase 10C backfill

@@ -1,0 +1,431 @@
+{
+  "schema_version": 1,
+  "arcs": [
+    {
+      "id": "ARC-01",
+      "title": "Chasing Phantoms Honestly",
+      "slug": "chasing-phantoms-honestly",
+      "status": "active",
+      "thesis": "Traces why perfect documentation and deterministic bug-free delivery remain moving phantoms and how to build resilient clarity during the chase.",
+      "articles": [
+        "articles/philosophy/chasing-the-phantom-in-information-development.md",
+        "articles/philosophy/chasing-different-phantoms-in-information-development.md",
+        "articles/philosophy/phantoms-in-development-and-debugging.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-010"
+      ]
+    },
+    {
+      "id": "ARC-02",
+      "title": "Emotional Multitudes & Undivided Presence",
+      "slug": "emotional-multitudes-undivided-presence",
+      "status": "active",
+      "thesis": "Moves from integrating emotional signal in critical thinking to resolving cognitive splits and kinetic agitation back into stillness.",
+      "articles": [
+        "articles/philosophy/critical-thinking-managing-emotions.md",
+        "articles/philosophy/critical-thinking-emotional-multitudes.md",
+        "articles/philosophy/postmortem-emotional-retrospective.md",
+        "articles/philosophy/the-split-inside-the-human-mind.md",
+        "articles/philosophy/energy-resolving-into-stillness.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-046"
+      ]
+    },
+    {
+      "id": "ARC-03",
+      "title": "Pragmatic Career & Financial Resilience",
+      "slug": "pragmatic-career-financial-resilience",
+      "status": "active",
+      "thesis": "Builds concrete structural buffers for cash crunches, layoffs, mid-career pivots, and sustainable sidequests.",
+      "articles": [
+        "articles/philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md",
+        "articles/philosophy/navigating-layoff-strategic-guide.md",
+        "articles/philosophy/mid-career-pivot.md",
+        "articles/philosophy/job-sidequests-vs-hobbies.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-043",
+        "TRIAGE-044"
+      ]
+    },
+    {
+      "id": "ARC-04",
+      "title": "Identity Protocols: OAuth 2.0 to OIDC & OAuth 2.1",
+      "slug": "identity-protocols-oauth2-oidc-oauth21",
+      "status": "active",
+      "thesis": "Progresses from foundational OAuth 2.0 delegation through OpenID Connect identity layers to OAuth 2.1 security consolidation.",
+      "articles": [
+        "articles/devops/understanding-oauth2.md",
+        "articles/devops/oidc-protocol-introduction-and-history.md",
+        "articles/devops/oidc-changes-oauth2-to-oauth21.md"
+      ]
+    },
+    {
+      "id": "ARC-05",
+      "title": "Air-Gapped Compute & Asset Isolation",
+      "slug": "air-gapped-compute-asset-isolation",
+      "status": "active",
+      "thesis": "Connects disconnected infrastructure deployment and multi-tenant data silos with air-gapped frontend font and asset delivery.",
+      "articles": [
+        "articles/cloud-native/air-gapped-environment-development-deployment.md",
+        "articles/cloud-native/data-isolation-multi-tenant-multi-stage.md",
+        "articles/frontend/airgapped-font-cdn-anti-pattern.md",
+        "articles/frontend/airgapped-production-font-deployment.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-040"
+      ]
+    },
+    {
+      "id": "ARC-06",
+      "title": "API Contracts, Gateways & Hexagonal Graduation",
+      "slug": "api-contracts-gateways-hexagonal-graduation",
+      "status": "active",
+      "thesis": "Follows API design from protocol history and NFRs through design-first OpenAPI specs, high-throughput gateways, and mock-to-live hexagonal decoupling.",
+      "articles": [
+        "articles/devops/api-history-and-future.md",
+        "articles/devops/api-health-and-nfr.md",
+        "articles/devops/design-first-partner-api-openapi-architecture.md",
+        "articles/devops/high-throughput-api-gateways-device-certification-sandboxes.md",
+        "articles/devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md"
+      ]
+    },
+    {
+      "id": "ARC-07",
+      "title": "MCP & Open-Source Agentic Tooling",
+      "slug": "mcp-open-source-agentic-tooling",
+      "status": "active",
+      "thesis": "Examines Model Context Protocol tooling, protocol alternatives, human-in-the-loop oversight, and local design-to-code agent pipelines.",
+      "articles": [
+        "articles/ai/tools-in-ai-mcp-and-future.md",
+        "articles/ai/mcp-future-and-alternatives.md",
+        "articles/ai/human-in-the-loop.md",
+        "articles/ai/open-source-agentic-design-to-code-workflows.md"
+      ]
+    },
+    {
+      "id": "ARC-08",
+      "title": "Local AI Compute: GPU Sizing, Migration & Ollama Lifecycle",
+      "slug": "local-ai-compute-gpu-ollama-lifecycle",
+      "status": "active",
+      "thesis": "Guides self-hosted inference from VRAM math and CPU-to-GPU migration to reproducible local Ollama model lifecycle operations.",
+      "articles": [
+        "articles/ai/estimating-gpu-for-ai-requirements.md",
+        "articles/ai/cpu-to-gpu-transition-strategy.md",
+        "articles/ai/local-llm-lifecycle-ollama-model-management.md"
+      ]
+    },
+    {
+      "id": "ARC-09",
+      "title": "Distributed Coordination & Eventual Consistency",
+      "slug": "distributed-coordination-eventual-consistency",
+      "status": "active",
+      "thesis": "Unpacks distributed locks, Saga compensation, quick-commerce consistency gaps, and lightweight open-source event streaming.",
+      "articles": [
+        "articles/distributed-systems/anatomy-of-distributed-lock.md",
+        "articles/distributed-systems/saga-pattern-distributed-transactions.md",
+        "articles/distributed-systems/quick-commerce-eventual-consistency-architecture-gap.md",
+        "articles/distributed-systems/lightweight-apache-kafka-alternatives.md"
+      ],
+      "planned_idea_slots": [
+        "IDEA-002"
+      ]
+    },
+    {
+      "id": "ARC-10",
+      "title": "Expo Development Builds & Verifiable Credential Wallets",
+      "slug": "expo-dev-builds-verifiable-credential-wallets",
+      "status": "active",
+      "thesis": "Evaluates open-source mobile stacks and React Native VC wallets before diving into custom Expo development builds for cryptography and media.",
+      "articles": [
+        "articles/frontend/cross-platform-mobile-frameworks-comparison.md",
+        "articles/frontend/open-source-react-native-vc-wallets.md",
+        "articles/frontend/expo-dev-builds-for-vc-wallets.md",
+        "articles/frontend/expo-video-voice-production-builds.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-042"
+      ]
+    },
+    {
+      "id": "ARC-11",
+      "title": "Git, Worktrees, Monorepos & Jujutsu Workflows",
+      "slug": "git-worktrees-monorepos-jujutsu-workflows",
+      "status": "active",
+      "thesis": "Compares parallel Git worktrees, Jujutsu revision workflows, monorepo vs. polyrepo trade-offs, and practical Windows troubleshooting.",
+      "articles": [
+        "articles/devops/git-worktree-vs-branches.md",
+        "articles/devops/jj-usage-and-git-comparison.md",
+        "articles/devops/monorepo-polyrepo-single-developer.md",
+        "articles/devops/debug-windows-git-pull-issues.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-017",
+        "TRIAGE-024",
+        "TRIAGE-029"
+      ]
+    },
+    {
+      "id": "ARC-12",
+      "title": "Sovereign Editing, Terminal & Publishing Workbench",
+      "slug": "sovereign-editing-terminal-publishing-workbench",
+      "status": "active",
+      "thesis": "Assembles a pure open-source writing and coding stack from lightweight buffers and Neovim to decoupled sandboxes, WezTerm, and portable Markdown publishing.",
+      "articles": [
+        "articles/tools/notepad-progression-and-alternatives.md",
+        "articles/tools/neovim-guide.md",
+        "articles/tools/decoupling-modern-code-editor.md",
+        "articles/tools/wezterm-choice.md",
+        "articles/tools/markdown-editors-for-scribd-upload.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-026"
+      ]
+    },
+    {
+      "id": "ARC-13",
+      "title": "Digital Garden & Open-Source Licensing Foundations",
+      "slug": "digital-garden-open-source-licensing-foundations",
+      "status": "active",
+      "thesis": "Contrasts public-domain waivers with dual-asset CC BY 4.0 + MIT governance for hybrid prose-and-code repositories.",
+      "articles": [
+        "articles/licensing/unlicense-vs-cc0-comparison.md",
+        "articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md"
+      ],
+      "planned_idea_slots": [
+        "IDEA-005",
+        "IDEA-009"
+      ]
+    }
+  ],
+  "trails": [
+    {
+      "id": "TRAIL-01",
+      "title": "Security, Identity & Trust",
+      "status": "active",
+      "thesis": "Follows authentication, fine-grained authorization, browser isolation, MITM defense, and cross-device credential vaults end to end.",
+      "audience": "Security-conscious full-stack, identity, and distributed-systems engineers",
+      "arc_refs": [
+        "ARC-04"
+      ],
+      "articles": [
+        "articles/devops/understanding-oauth2.md",
+        "articles/devops/oidc-protocol-introduction-and-history.md",
+        "articles/devops/oidc-changes-oauth2-to-oauth21.md",
+        "articles/devops/policy-brain-abac-and-future.md",
+        "articles/design/national-sso-requirements.md",
+        "articles/design/rbac-vs-modular-role-focused-applications.md",
+        "articles/frontend/cors-corb-and-orb-browser-isolation.md",
+        "articles/distributed-systems/mitm-in-heterogeneous-distributed-applications.md",
+        "articles/frontend/preventing-mitm-react-django.md",
+        "articles/tools/open-source-cross-device-credential-sync.md"
+      ],
+      "planned_idea_slots": [
+        "IDEA-007"
+      ]
+    },
+    {
+      "id": "TRAIL-02",
+      "title": "Air-Gapped & Isolated Compute",
+      "status": "active",
+      "thesis": "Unifies disconnected infrastructure, multi-tenant silos, ephemeral microVM sandboxes, virtual clusters, and zero-CDN frontend delivery.",
+      "audience": "Platform, cloud-native, and regulated-environment engineers",
+      "arc_refs": [
+        "ARC-05"
+      ],
+      "articles": [
+        "articles/cloud-native/air-gapped-environment-development-deployment.md",
+        "articles/cloud-native/data-isolation-multi-tenant-multi-stage.md",
+        "articles/cloud-native/open-source-ephemeral-compute-sandboxes.md",
+        "articles/cloud-native/sandbox-ephemeral-identity-primitive.md",
+        "articles/devops/vclusters-evolution-and-changes.md",
+        "articles/frontend/airgapped-font-cdn-anti-pattern.md",
+        "articles/frontend/airgapped-production-font-deployment.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-032",
+        "TRIAGE-040"
+      ],
+      "planned_idea_slots": [
+        "IDEA-004",
+        "IDEA-008"
+      ]
+    },
+    {
+      "id": "TRAIL-03",
+      "title": "Mental Models & Engineering Longevity",
+      "status": "active",
+      "thesis": "Pairs cognitive guardrails and the complete 3-part Phantom arc with low-ego craft, disposable cores, and systemic domino effects.",
+      "audience": "Staff engineers, technical writers, and long-horizon builders",
+      "arc_refs": [
+        "ARC-01"
+      ],
+      "articles": [
+        "articles/philosophy/the-slow-navigator-framework.md",
+        "articles/philosophy/chasing-the-phantom-in-information-development.md",
+        "articles/philosophy/chasing-different-phantoms-in-information-development.md",
+        "articles/philosophy/phantoms-in-development-and-debugging.md",
+        "articles/philosophy/critical-thinking-managing-emotions.md",
+        "articles/philosophy/egoless-programming.md",
+        "articles/philosophy/ageless-programming.md",
+        "articles/design/architecture-of-disposable-core.md",
+        "articles/design/silent-architecture-of-utility-modules.md",
+        "articles/philosophy/the-domino-effect-mechanics-systems-behavior.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-010"
+      ]
+    },
+    {
+      "id": "TRAIL-04",
+      "title": "Inner Architecture, Presence & Sovereign Systems",
+      "status": "active",
+      "thesis": "Bridges undivided human presence and honest intent-vs-actuality gaps to File-Over-App tools, calm interfaces, dual-asset licensing, and deterministic garden control planes.",
+      "audience": "Reflective technologists and sovereign digital-garden architects",
+      "arc_refs": [
+        "ARC-02",
+        "ARC-13"
+      ],
+      "articles": [
+        "articles/philosophy/the-split-inside-the-human-mind.md",
+        "articles/philosophy/energy-resolving-into-stillness.md",
+        "articles/philosophy/the-slow-navigator-framework.md",
+        "articles/design/varying-goals-and-actualities-in-design.md",
+        "articles/philosophy/file-over-app-manifesto.md",
+        "articles/philosophy/vendor-lock-in-fable.md",
+        "articles/design/local-first-zero-backend-utility-design.md",
+        "articles/design/calm-technology-ambient-progress-indicators.md",
+        "articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md",
+        "articles/ai/deterministic-control-planes-knowledge-gardens.md"
+      ]
+    },
+    {
+      "id": "TRAIL-05",
+      "title": "Sovereign AI, Agentic Control Planes & Local Inference",
+      "status": "active",
+      "thesis": "Connects MCP tool protocols and human-in-the-loop oversight with GPU sizing, local Ollama fleets, autonomous GitOps remediation, and deterministic control planes.",
+      "audience": "AI systems architects and local-first infrastructure builders",
+      "arc_refs": [
+        "ARC-07",
+        "ARC-08"
+      ],
+      "articles": [
+        "articles/ai/tools-in-ai-mcp-and-future.md",
+        "articles/ai/mcp-future-and-alternatives.md",
+        "articles/ai/human-in-the-loop.md",
+        "articles/ai/estimating-gpu-for-ai-requirements.md",
+        "articles/ai/cpu-to-gpu-transition-strategy.md",
+        "articles/ai/local-llm-lifecycle-ollama-model-management.md",
+        "articles/ai/open-source-agentic-design-to-code-workflows.md",
+        "articles/devops/open-source-autonomous-kubernetes-remediation.md",
+        "articles/ai/deterministic-control-planes-knowledge-gardens.md"
+      ]
+    },
+    {
+      "id": "TRAIL-06",
+      "title": "API-First Platforms, Distributed Systems & Scaling",
+      "status": "active",
+      "thesis": "Links partner API contracts and hexagonal gateways to distributed locks, Saga transactions, physical-vs-digital consistency, and 0-to-1M scaling.",
+      "audience": "Backend, platform, and distributed-systems engineers",
+      "arc_refs": [
+        "ARC-06",
+        "ARC-09"
+      ],
+      "articles": [
+        "articles/devops/api-health-and-nfr.md",
+        "articles/devops/design-first-partner-api-openapi-architecture.md",
+        "articles/devops/openapi-spec-v3-2-0-highlights.md",
+        "articles/devops/high-throughput-api-gateways-device-certification-sandboxes.md",
+        "articles/devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md",
+        "articles/ai/api-capabilities-platforms-and-ai.md",
+        "articles/distributed-systems/anatomy-of-distributed-lock.md",
+        "articles/distributed-systems/saga-pattern-distributed-transactions.md",
+        "articles/distributed-systems/quick-commerce-eventual-consistency-architecture-gap.md",
+        "articles/devops/scaling-from-0-to-million.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-030",
+        "TRIAGE-038"
+      ],
+      "planned_idea_slots": [
+        "IDEA-002"
+      ]
+    },
+    {
+      "id": "TRAIL-07",
+      "title": "Open-Source Developer Workbench & Portable Publishing",
+      "status": "active",
+      "thesis": "Traces a sovereign plain-text workflow from File-Over-App principles through editors, terminals, shells, Jujutsu VCS, portable publishing, and static-site search.",
+      "audience": "Developers and technical authors building a lock-in-free local workbench",
+      "arc_refs": [
+        "ARC-11",
+        "ARC-12"
+      ],
+      "articles": [
+        "articles/philosophy/file-over-app-manifesto.md",
+        "articles/tools/notepad-progression-and-alternatives.md",
+        "articles/tools/decoupling-modern-code-editor.md",
+        "articles/tools/wezterm-choice.md",
+        "articles/tools/mac-os-shells-open-source.md",
+        "articles/devops/jj-usage-and-git-comparison.md",
+        "articles/tools/taskade-open-source-alternatives.md",
+        "articles/tools/markdown-editors-for-scribd-upload.md",
+        "articles/frontend/static-site-search-open-source.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-024"
+      ]
+    },
+    {
+      "id": "TRAIL-08",
+      "title": "Pragmatic Career Resilience & Human Craft in the AI Era",
+      "status": "active",
+      "thesis": "Combines financial safety nets, layoff strategy, and career pivots with AI-era role shifts, natural sleep recovery, and restorative travel.",
+      "audience": "Engineers navigating industry turbulence, AI transitions, and burnout recovery",
+      "arc_refs": [
+        "ARC-03"
+      ],
+      "articles": [
+        "articles/philosophy/three-layer-cash-safety-net-emergency-cash-crunch.md",
+        "articles/philosophy/navigating-layoff-strategic-guide.md",
+        "articles/philosophy/mid-career-pivot.md",
+        "articles/philosophy/job-sidequests-vs-hobbies.md",
+        "articles/ai/ai-in-hiring-the-arms-race.md",
+        "articles/ai/ever-changing-roles-tools-and-ai.md",
+        "articles/philosophy/wake-up-naturally.md",
+        "articles/travel/glowmads-and-wellness-retreats.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-043",
+        "TRIAGE-044",
+        "TRIAGE-050"
+      ]
+    },
+    {
+      "id": "TRAIL-09",
+      "title": "Modern Client, Mobile & Hypermedia Interfaces",
+      "status": "active",
+      "thesis": "Spans UI interaction history and hypermedia simplicity through Expo mobile VC wallets, generative agent interfaces, and zero-backend browser utilities.",
+      "audience": "Frontend, mobile, and product-design engineers",
+      "arc_refs": [
+        "ARC-10"
+      ],
+      "articles": [
+        "articles/design/evolution-of-ui-interactions-and-aesthetics.md",
+        "articles/frontend/htmx-manifesto-summary.md",
+        "articles/frontend/cross-platform-mobile-frameworks-comparison.md",
+        "articles/frontend/open-source-react-native-vc-wallets.md",
+        "articles/frontend/expo-dev-builds-for-vc-wallets.md",
+        "articles/frontend/expo-video-voice-production-builds.md",
+        "articles/ai/generative-ui-for-agents.md",
+        "articles/design/local-first-zero-backend-utility-design.md"
+      ],
+      "triage_dependencies": [
+        "TRIAGE-020",
+        "TRIAGE-042"
+      ]
+    }
+  ]
+}
