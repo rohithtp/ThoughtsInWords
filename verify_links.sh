@@ -403,6 +403,24 @@ required_review_headings = [
     (r"^## 5\. Technical Architect & Repo Concept Review\s*$", "## 5. Technical Architect & Repo Concept Review"),
 ]
 
+required_v2_patterns = [
+    (
+        r"^\*\*Archetype:\*\*\s*`(?:systems-tooling|reflective-philosophical|practical-field-guide|comparative-licensing)`\s*$",
+        "**Archetype:** `<archetype>`",
+    ),
+    (
+        r"^\*\*Compliance Gate:\*\*\s*`(?:PASS|FAIL)`\s*$",
+        "**Compliance Gate:** `<PASS|FAIL>`",
+    ),
+    (r"^## 1\. Executive Summary & Architectural Verdict\s*$", "## 1. Executive Summary & Architectural Verdict"),
+    (r"^## 2\. Before vs\. After Scorecard \(0[–-]10\)\s*$", "## 2. Before vs. After Scorecard (0–10)"),
+    (r"^## \d+\. Stage 3\.5: Voice, Concision & Anti-Bloat Audit\s*$", "## N. Stage 3.5: Voice, Concision & Anti-Bloat Audit"),
+    (r"^## \d+\. Recommended Changes & Execution Log\s*$", "## N. Recommended Changes & Execution Log"),
+]
+
+v1_report_count = 0
+v2_report_count = 0
+
 for report in all_reviews:
     rel_report = os.path.relpath(report, "reviews")
     parts = rel_report.split(os.sep)
@@ -466,17 +484,32 @@ for report in all_reviews:
         errors.append(f"[Check 7] Review report missing from reviews/README.md index: {report}")
         check7_ok = False
 
-    # 6. Verify required 0-10 scorecard and three persona sections exist
+    # 6. Verify required 0-10 scorecard and persona sections (Dual-Format Check 7: v1 legacy + v2 archetype)
     cleaned_report = strip_code(report_text)
-    for pattern, label in required_review_headings:
-        if not re.search(pattern, cleaned_report, flags=re.MULTILINE):
-            errors.append(f"[Check 7] Review report {report} missing required section: {label}")
+    is_v2_report = bool(re.search(r"^\*\*Rubric Version:\*\*\s*v2\b", cleaned_report, flags=re.MULTILINE))
+    if is_v2_report:
+        v2_report_count += 1
+        for pattern, label in required_v2_patterns:
+            if not re.search(pattern, cleaned_report, flags=re.MULTILINE):
+                errors.append(f"[Check 7] Rubric v2 review report {report} missing required field/section: {label}")
+                check7_ok = False
+        persona_sections = re.findall(r"^## [3-6]\. .+ Review\s*$", cleaned_report, flags=re.MULTILINE)
+        if len(persona_sections) < 3:
+            errors.append(
+                f"[Check 7] Rubric v2 review report {report} must include at least 3 active persona Review sections (found {len(persona_sections)})."
+            )
             check7_ok = False
+    else:
+        v1_report_count += 1
+        for pattern, label in required_review_headings:
+            if not re.search(pattern, cleaned_report, flags=re.MULTILINE):
+                errors.append(f"[Check 7] Review report {report} missing required section: {label}")
+                check7_ok = False
 
 if check7_ok:
     print(
         f"✅ Check 7 passed: reviews/README.md valid and {len(all_reviews)} review report(s) verified "
-        f"(bidirectional links & 0-10 scorecards intact)."
+        f"(v1={v1_report_count}, v2={v2_report_count}; bidirectional links & 0-10 scorecards intact)."
     )
 
 # Check 8: Agent Skills Python Scripts, uv/pip Config, .gitignore & Control-Plane Integrity

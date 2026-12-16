@@ -47,22 +47,142 @@ for _extra_dir in (SCRIPTS_DIR, TRIAGE_SCRIPTS_DIR):
 
 from schemas import (  # noqa: E402
     AFTER_SCORECARD_SCHEMA,
+    ARCHETYPE_PROFILES,
     BEFORE_SCORECARD_SCHEMA,
     INDEX_HANDOFF_SCHEMA,
     REMEDIATION_RESULT_SCHEMA,
+    RUBRIC_VERSION,
+    SUBTRACTOR_AUDIT_SCHEMA,
+    V2_PARAMETER_NAMES,
+    V2_ROLE_SPECS,
     SchemaValidationError,
     atomic_write_text,
     build_python_cmd,
     compute_scorecard,
+    count_words,
     ensure_dependencies,
     get_uv_env,
     render_review_report,
+    render_review_report_v2,
+    run_preflight_gate,
     safe_repo_path,
     validate_against_schema,
     verify_article_mutation,
 )
 
 MAX_REPAIR_RETRIES = 1
+
+_ROLE_SPECIFIC_GUIDANCE: dict[str, str] = {
+    "Reader Mode": (
+        "Evaluate executive clarity, narrative flow, genre-fit visual aids, and actionable takeaways. "
+        "Respect the archetype's mermaid_policy (NEVER force Mermaid diagrams or rigid checklists onto fables or short meditations). "
+        "Do NOT audit Invariant 1 licensing or mechanical Stage 0 metadata."
+    ),
+    "Subject Expert": (
+        "Audit factual/domain accuracy, non-obvious edge cases, primary citations, and currency. "
+        "Do NOT file Invariant 1 / Scope & Licensing Note findings when OSS Licensing Auditor is active, "
+        "and do NOT duplicate Stage 0 mechanical lint."
+    ),
+    "Technical Architect & Security": (
+        "Audit architectural NFRs, explicit 'When NOT to Use' boundaries, threat/security boundaries, "
+        "binary-vs-state rollback asymmetry, blast radius, and day-2 operational realism. "
+        "Stay out of mechanical metadata lint and link-graph counts."
+    ),
+    "OSS Licensing Auditor": (
+        "You are the SINGLE AUTHORITATIVE OWNER of Invariant 1 (Pure Open-Source Systems Mandate). "
+        "Verify OSI-approved licenses & exact SPDX IDs, reject proprietary/SaaS/open-core/BSL/SSPL/ELv2 tools, "
+        "audit data portability/exit costs, and enforce the verbatim Scope & Licensing Note only when software/systems are covered. "
+        "Set invariant1_violation: true on any recommendation fixing non-OSS tools or missing Scope & Licensing Note."
+    ),
+    "Garden Cartographer": (
+        "Evaluate Digital Garden interconnectivity (2–3 valid relative .md links per AGENTS.md Invariant 3 + inline bridges), "
+        "articles/trails.json Arc/Trail placement & ARC_NAV continuity, and corpus canon coherence. "
+        "Emit optional read-only review_followups for ideas/, triage/, or trails (never mutate ledgers directly)."
+    ),
+    "Human-Systems Reviewer": (
+        "Evaluate Pillar 1 emotional signal fidelity (treating emotion as valid signal rather than noise), "
+        "Pillar 4 structural constraints (caregiving, shift work, cash/institutional limits), "
+        "and honest non-clinical/non-legal/non-financial boundary disclaimers."
+    ),
+    "Devil's Advocate": (
+        "Stress-test the central thesis with the strongest steelmanned counter-argument, "
+        "enforce the Engineer's Philosophy anti-oversimplification check, and expose hidden assumptions, "
+        "survivorship bias, and concrete falsifiability conditions. Populate philosophy_alignment_notes."
+    ),
+    "Evidence & Freshness Verifier": (
+        "Audit claim-to-source grounding, require explicit 'As of Month Year' framing for volatile facts, "
+        "and declare freshness_horizon ('6 months' | '12 months' | 'evergreen')."
+    ),
+}
+
+
+def _build_role_standing(
+    role_name: str,
+    article_rel_path: str,
+    preflight: dict[str, Any],
+    enable_web_verification: bool,
+) -> str:
+    """Build a single-owner read-only standing prompt for a Rubric v2.0 Stage 1 role."""
+    spec = V2_ROLE_SPECS[role_name]
+    archetype = preflight["archetype"]
+    mermaid_policy = ARCHETYPE_PROFILES[archetype]["mermaid_policy"]
+    param_lines = "\n".join(
+        f"- param_id {pid}: {V2_PARAMETER_NAMES[pid]}" for pid in spec["param_ids"]
+    )
+    extra_note = ""
+    if role_name == "Evidence & Freshness Verifier":
+        if enable_web_verification:
+            extra_note = (
+                "\nWeb Verification Enabled (Phase 11D): Verify live URLs, DOIs, SPDX classifications, "
+                "and volatile version/policy claims externally before scoring Param 30."
+            )
+        else:
+            extra_note = (
+                "\nOffline Mode Active: Do NOT exceed 9.0 on Param 30 unless primary specs exist locally "
+                "(compute_scorecard caps unverified offline Param 30 at <= 9.0)."
+            )
+    prereq_extra = ""
+    if role_name in {"OSS Licensing Auditor", "Technical Architect & Security"}:
+        prereq_extra = "\n3. Governance rules: `.agent/rules/AGENTS.md`"
+    elif role_name == "Garden Cartographer":
+        prereq_extra = "\n3. Garden topology & index: `articles/README.md`, `articles/trails.json`, and `README.md`"
+    elif role_name in {"Human-Systems Reviewer", "Devil's Advocate"}:
+        prereq_extra = "\n3. Repository philosophy: `README.md`"
+
+    return (
+        f"You are the {role_name} (`{spec['slug']}`) for ThoughtsInWords (Rubric v2.0).\n"
+        "CRITICAL READ-ONLY CONSTRAINT: You are an independent read-only auditor. "
+        "Do NOT call write_file, edit_file, or any mutating run_command. "
+        "Read the target article and references below, then submit your structured JSON strictly via `finish`.\n\n"
+        f"Article Context: `{article_rel_path}` | Archetype: `{archetype}` | Mermaid Policy: `{mermaid_policy}` | "
+        f"Requires Invariant 1 OSS Mandate: `{preflight['requires_oss_mandate']}` | "
+        f"Stage 0 Compliance Gate: `{preflight['compliance_gate']}`\n\n"
+        "Prerequisites to read before scoring:\n"
+        f"1. Target article: `{article_rel_path}`\n"
+        "2. Rubric v2.0: `.agent/skills/review_article/references/rubric-and-repo-alignment.md`"
+        f"{prereq_extra}\n\n"
+        "Owned Parameters (0.0–10.0, use 0.5 or 1.0 increments):\n"
+        f"{param_lines}\n\n"
+        f"Role Mandate:\n{_ROLE_SPECIFIC_GUIDANCE[role_name]}{extra_note}\n"
+        f"Use recommendation IDs formatted strictly as `{spec['prefix']}-01`, `{spec['prefix']}-02`, etc. "
+        "Do NOT duplicate Stage 0 mechanical lint findings."
+    )
+
+
+def _build_subtractor_standing(article_rel_path: str, archetype: str) -> str:
+    """Build the read-only Stage 3.5 Voice, Concision & Anti-Bloat Editor standing prompt."""
+    mermaid_policy = ARCHETYPE_PROFILES[archetype]["mermaid_policy"]
+    return (
+        "You are the Stage 3.5 Voice, Concision & Anti-Bloat Editor ('The Subtractor', `editorial-craft-reviewer`) "
+        "for ThoughtsInWords.\n"
+        "CRITICAL READ-ONLY CONSTRAINT: Do NOT edit files. Inspect the before/after diff and target article on disk, "
+        "then submit your JSON strictly via `finish` matching SUBTRACTOR_AUDIT_SCHEMA.\n\n"
+        f"Target Article: `{article_rel_path}` | Archetype: `{archetype}` | Mermaid Policy: `{mermaid_policy}`\n"
+        "Audit Checklist:\n"
+        "1. Detect additive LLM boilerplate, 'checklist padding', or repeated examples across consecutive sections.\n"
+        "2. Protect the author's voice and genre fidelity (flag forced Mermaid diagrams or NFR tables on fables/meditations).\n"
+        "3. Set `bloat_flag: true` and provide concise `V-01`, `V-02` trim_recommendations only when genuine bloat or genre mismatch occurred."
+    )
 
 
 def _format_long_date(dt: datetime) -> str:
@@ -148,6 +268,20 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         )
 
     dry_run = bool(wf_args.get("dry_run", False))
+    rubric_version = str(wf_args.get("rubric_version") or RUBRIC_VERSION)
+    if rubric_version not in {"1.0", "2.0"}:
+        raise ValueError(f"Unsupported rubric_version {rubric_version!r}; expected '1.0' or '2.0'.")
+    archetype_override = wf_args.get("archetype")
+    if archetype_override is not None:
+        archetype_override = str(archetype_override).strip() or None
+    raw_roles_override = wf_args.get("roles")
+    roles_override: list[str] | None = (
+        [str(r).strip() for r in raw_roles_override]
+        if isinstance(raw_roles_override, list)
+        else None
+    )
+    enable_web_verification = bool(wf_args.get("enable_web_verification", False))
+    skip_subtractor = bool(wf_args.get("skip_subtractor", False)) or (rubric_version == "1.0")
     reviewer_type = str(wf_args.get("reviewer_type") or "research")
     reviewer_model = wf_args.get("reviewer_model")
     remediator_model = wf_args.get("remediator_model")
@@ -189,11 +323,10 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         initial_title = title_m.group(1).strip() if title_m else slug
 
         log_fn(
-            f"Starting Option B4+H3 review pipeline for {article_rel_path} "
+            f"Starting Rubric v{rubric_version} review pipeline for {article_rel_path} "
             f"('{initial_title}', reviewer_type='{reviewer_type}')"
         )
 
-        mapped_tid = triage_by_path.get(article_rel_path)
         orig_date_hint = original_dates.get(article_rel_path, "")
         article_guidance = editorial_guidance_map.get(article_rel_path, editorial_guidance_str)
         guidance_block = (
@@ -209,138 +342,9 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             else ""
         )
 
-        # ------------------------------------------------------------------
-        # Stage 1: Persistent Read-Only Reviewer Definitions & Parallel Audit
-        # ------------------------------------------------------------------
-        phase_fn(f"Stage 1: Parallel Multi-Persona Before Audit ({slug})")
-
-        read_only_guard = (
-            "CRITICAL READ-ONLY CONSTRAINT: You are an independent read-only auditor. "
-            "Do NOT call write_file, edit_file, or any mutating run_command. "
-            "Read the target article and the rubric/repository files referenced below, "
-            "then submit your structured JSON output strictly via the `finish` tool."
-        )
-
-        reader_standing = (
-            f"You are the Reader Mode Reviewer for ThoughtsInWords (Parameters 1–4).\n"
-            f"{read_only_guard}\n\n"
-            "Prerequisites to read before scoring:\n"
-            f"1. Target article: `{article_rel_path}`\n"
-            "2. Rubric Parameters 1–4: `.agent/skills/review_article/references/rubric-and-repo-alignment.md`\n\n"
-            "Owned Parameters (0.0–10.0, use 0.5 or 1.0 increments):\n"
-            "- param_id 1: Executive Clarity & Hook (`## Summary` & `## Key Points`)\n"
-            "- param_id 2: Narrative Flow & Cognitive Load\n"
-            "- param_id 3: Visual Aids & Scannability\n"
-            "- param_id 4: Accessibility & Actionable Takeaway\n"
-            "Use recommendation IDs formatted strictly as `R-01`, `R-02`, etc."
-        )
-
-        sme_standing = (
-            f"You are the Subject Matter Expert (SME) Reviewer for ThoughtsInWords (Parameters 5–8).\n"
-            f"{read_only_guard}\n\n"
-            "Prerequisites to read before scoring:\n"
-            f"1. Target article: `{article_rel_path}`\n"
-            "2. Governance rules (especially Invariant 1 Pure Open-Source Systems Mandate): `.agent/rules/AGENTS.md`\n"
-            "3. Rubric Parameters 5–8: `.agent/skills/review_article/references/rubric-and-repo-alignment.md`\n\n"
-            "Owned Parameters (0.0–10.0, use 0.5 or 1.0 increments):\n"
-            "- param_id 5: Technical & Domain Accuracy\n"
-            "- param_id 6: Depth of Insight & Edge Cases\n"
-            "- param_id 7: Citations, Specifications & Evidence\n"
-            "- param_id 8: Domain Completeness & Currency\n"
-            "Audit every tool, platform, or framework claim for OSI-approved pure open-source compliance (Invariant 1). "
-            "Set `invariant1_violation: true` on any recommendation fixing proprietary/open-core/SaaS inclusion or missing licensing notes. "
-            "Use recommendation IDs formatted strictly as `S-01`, `S-02`, etc."
-        )
-
-        arch_standing = (
-            f"You are the Technical Architect & Repo Concept Steward for ThoughtsInWords (Parameters 9–12).\n"
-            f"{read_only_guard}\n\n"
-            "Prerequisites to read before scoring:\n"
-            f"1. Target article: `{article_rel_path}`\n"
-            "2. Governance rules (Invariants 1–3): `.agent/rules/AGENTS.md`\n"
-            "3. Rubric Parameters 9–12 & Philosophy Checklist: `.agent/skills/review_article/references/rubric-and-repo-alignment.md`\n"
-            "4. Repository philosophy & digital garden index: `README.md` and `articles/README.md`\n\n"
-            "Owned Parameters (0.0–10.0, use 0.5 or 1.0 increments):\n"
-            "- param_id 9: Architectural Soundness & Trade-Off Rigor (pure open-source NFRs, blast radius, when NOT to use)\n"
-            "- param_id 10: ThoughtsInWords Philosophy Alignment (guard explicitly against the 'Engineer's Philosophy' pitfall of oversimplifying systemic/human problems)\n"
-            "- param_id 11: Digital Garden Interconnectivity (check `articles/README.md` for 2–4 valid relative `.md` cross-links)\n"
-            "- param_id 12: Repository Lifecycle & Standards Compliance (`kebab-case.md`, immutable `**Date:**`, `**Last Updated:**`, `**Review:**`, `Scope & Licensing Note`, bottom section order)\n"
-            "Populate `pure_oss_audit` and `philosophy_alignment_notes`. Use recommendation IDs formatted strictly as `A-01`, `A-02`, etc."
-        )
-
         reviewer_kwargs: dict[str, Any] = {"type_name": reviewer_type}
         if reviewer_model:
             reviewer_kwargs["model"] = reviewer_model
-
-        r_reader = agent_fn(reader_standing, role=f"Reader Mode Reviewer ({slug})", **reviewer_kwargs)
-        r_sme = agent_fn(sme_standing, role=f"Subject Expert Reviewer ({slug})", **reviewer_kwargs)
-        r_arch = agent_fn(arch_standing, role=f"Technical Architect Reviewer ({slug})", **reviewer_kwargs)
-
-        before_tasks = [
-            (
-                r_reader,
-                f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Reader Mode'` (param_ids 1, 2, 3, 4). "
-                f"Read the target article and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
-            ),
-            (
-                r_sme,
-                f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Subject Expert'` (param_ids 5, 6, 7, 8). "
-                f"Read the target article, `.agent/rules/AGENTS.md`, and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
-            ),
-            (
-                r_arch,
-                f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Technical Architect'` (param_ids 9, 10, 11, 12). "
-                f"Read the target article, `.agent/rules/AGENTS.md`, `README.md`, `articles/README.md`, and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
-            ),
-        ]
-
-        before_payloads = await parallel_fn(
-            before_tasks,
-            lambda item: item[0](item[1], schema=BEFORE_SCORECARD_SCHEMA),
-        )
-        del before_tasks
-
-        # ------------------------------------------------------------------
-        # Stage 2 & 3: Synthesize Recommendations & Remediate Target Article
-        # ------------------------------------------------------------------
-        phase_fn(f"Stage 2 & 3: Synthesize & Remediate Target Article ({slug})")
-
-        priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
-        merged_recs: list[dict[str, Any]] = []
-        for p in before_payloads:
-            for rec in p["recommendations"]:
-                merged_recs.append({"persona": p["persona"], **rec})
-        merged_recs.sort(key=lambda r: (priority_rank.get(r["priority"], 9), r["id"]))
-
-        log_fn(f"Synthesized {len(merged_recs)} prioritized recommendations across 3 reviewer personas for {slug}.")
-
-        before_article_text = abs_article_path.read_text(encoding="utf-8")
-
-        remediator_standing = (
-            f"You are the scoped Article Remediator for ThoughtsInWords.\n"
-            f"Target Article: `{article_rel_path}`\n"
-            f"Today's Date: `{today_long}`\n"
-            f"Target Review Report Link: `../../{report_rel_path}`{orig_date_block}\n\n"
-            "STRICT WRITE SCOPE (Option A4 Single-Writer Partitioning):\n"
-            f"- You MUST edit ONLY `{article_rel_path}`.\n"
-            "- Do NOT edit `README.md`, `articles/README.md`, `articles/CHANGELOG.md`, `reviews/README.md`, or the review report file. Those are handled by Python and `reconcile_indexes.py` in Stages 4–5.\n\n"
-            "Mandatory Governance Rules (`.agent/rules/AGENTS.md`):\n"
-            "1. Invariant 1 (Pure Open-Source Mandate): Replace or omit any proprietary, SaaS, commercial-only, or open-core ('Community Edition') tools in prose, tables, and Mermaid diagrams with pure OSI-approved open-source equivalents. Add the exact `Scope & Licensing Note` callout if covering tooling/systems and missing.\n"
-            "2. Invariant 3 (Immutable Header & Bottom Ordering):\n"
-            "   - NEVER alter or remove the original `**Date:** Month Day, Year`.\n"
-            f"   - Add or update `**Last Updated:** {today_long}` directly beneath `**Date:**`.\n"
-            f"   - Add or update `**Review:** [Expert & Architecture Review Report](../../{report_rel_path})` directly beneath `**Last Updated:**`.\n"
-            "   - Preserve ALL existing valid citations, `## References`, and inline links.\n"
-            "   - Order bottom sections strictly as: `## Related Articles` (2–4 valid relative `.md` links verified against `articles/README.md`) -> `## References` (if present) -> `## Changelog` (at very bottom, prepending `- **Mon DD, YYYY:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../"
-            f"{report_rel_path})).`).{guidance_block}"
-        )
-
-        remediator_turn1 = (
-            "Prioritized Stage 1 Recommendations to Apply:\n"
-            f"```json\n{json.dumps(merged_recs, indent=2)}\n```\n\n"
-            "Ensure all technical additions maintain clean Reader Mode pacing (tables, Mermaid diagrams, concise bullets). "
-            "Return your result strictly via `finish` matching REMEDIATION_RESULT_SCHEMA."
-        )
 
         remediator_kwargs: dict[str, Any] = {
             "role": f"Article Remediator ({slug})",
@@ -349,33 +353,36 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         if remediator_model:
             remediator_kwargs["model"] = remediator_model
 
-        remediator = agent_fn(remediator_standing, **remediator_kwargs)
-        repair_retries_used = 0
-        try:
-            remediation = await remediator(remediator_turn1, schema=REMEDIATION_RESULT_SCHEMA)
+        async def _execute_remediator_turn(
+            rem_handle: Any,
+            prompt_text: str,
+            baseline_text: str,
+        ) -> tuple[dict[str, Any], str, int]:
+            retries = 0
+            rem_res = await rem_handle(prompt_text, schema=REMEDIATION_RESULT_SCHEMA)
             while True:
                 try:
-                    validate_against_schema(remediation, REMEDIATION_RESULT_SCHEMA, f"remediation[{slug}]")
-                    if remediation["article_path"] != article_rel_path:
+                    validate_against_schema(rem_res, REMEDIATION_RESULT_SCHEMA, f"remediation[{slug}]")
+                    if rem_res["article_path"] != article_rel_path:
                         raise SchemaValidationError(
-                            f"Remediator returned mismatched article_path {remediation['article_path']!r}; "
+                            f"Remediator returned mismatched article_path {rem_res['article_path']!r}; "
                             f"expected {article_rel_path!r}."
                         )
-                    after_article_text = abs_article_path.read_text(encoding="utf-8")
+                    updated_text = abs_article_path.read_text(encoding="utf-8")
                     verify_article_mutation(
-                        before_article_text,
-                        after_article_text,
+                        baseline_text,
+                        updated_text,
                         "Reviewed & Updated",
                         enforce_link_retention=False,
                     )
-                    break
+                    return rem_res, updated_text, retries
                 except SchemaValidationError as exc:
-                    if repair_retries_used >= MAX_REPAIR_RETRIES:
-                        log_fn(f"GATE_FAILED [retries_exhausted={repair_retries_used}] {article_rel_path}: {exc}")
+                    if retries >= MAX_REPAIR_RETRIES:
+                        log_fn(f"GATE_FAILED [retries_exhausted={retries}] {article_rel_path}: {exc}")
                         raise
-                    repair_retries_used += 1
+                    retries += 1
                     log_fn(
-                        f"RETRY [{repair_retries_used}/{MAX_REPAIR_RETRIES}] Stage 3 gate failed for "
+                        f"RETRY [{retries}/{MAX_REPAIR_RETRIES}] Stage 3 gate failed for "
                         f"{article_rel_path}: {exc}. Requesting bounded repair turn."
                     )
                     repair_prompt = (
@@ -387,54 +394,416 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                         "2. Edit ONLY the target article (never singleton indexes or the review report).\n"
                         "3. Re-submit your corrected JSON payload via `finish` matching REMEDIATION_RESULT_SCHEMA."
                     )
-                    remediation = await remediator(repair_prompt, schema=REMEDIATION_RESULT_SCHEMA)
-        finally:
-            del remediator
+                    rem_res = await rem_handle(repair_prompt, schema=REMEDIATION_RESULT_SCHEMA)
 
-        # ------------------------------------------------------------------
-        # Stage 4: Stateful Multi-Turn After Re-Verification & Report Render
-        # ------------------------------------------------------------------
-        phase_fn(f"Stage 4: Stateful Multi-Turn After Re-Verification & Report Rendering ({slug})")
-
-        def _make_after_prompt(persona: str, param_range: str, before_data: dict[str, Any]) -> str:
-            rec_ids = [r["id"] for r in before_data["recommendations"]]
-            return (
-                f"The target article `{article_rel_path}` has now been revised in Stage 3.\n"
-                f"Applied recommendation IDs reported by remediator: {remediation['applied_recommendation_ids']}\n"
-                f"Your Stage 1 recommendation IDs to verify: {rec_ids}\n\n"
-                f"Instructions for persona '{persona}' (Parameters {param_range}):\n"
-                f"1. Re-read `{article_rel_path}` completely (stay strictly read-only).\n"
-                "2. Verify every Stage 1 recommendation you raised and mark its status accurately as `'Applied'` or `'Deferred'`.\n"
-                "3. Re-score ONLY your 4 parameters (0.0–10.0, 0.5/1.0 increments) strictly against the actual text on disk. "
-                "Do NOT inflate scores if recommendations remain `'Deferred'` or unresolved.\n"
-                f"4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`.{guidance_block}"
+        if rubric_version == "1.0":
+            # Legacy v1 5-stage path preserved for backward compatibility
+            phase_fn(f"Stage 1: Parallel Multi-Persona Before Audit ({slug})")
+            read_only_guard = (
+                "CRITICAL READ-ONLY CONSTRAINT: You are an independent read-only auditor. "
+                "Do NOT call write_file, edit_file, or any mutating run_command. "
+                "Read the target article and the rubric/repository files referenced below, "
+                "then submit your structured JSON output strictly via the `finish` tool."
+            )
+            reader_standing = (
+                f"You are the Reader Mode Reviewer for ThoughtsInWords (Parameters 1–4).\n"
+                f"{read_only_guard}\n\n"
+                "Prerequisites to read before scoring:\n"
+                f"1. Target article: `{article_rel_path}`\n"
+                "2. Rubric Parameters 1–4: `.agent/skills/review_article/references/rubric-and-repo-alignment.md`\n\n"
+                "Owned Parameters (0.0–10.0, use 0.5 or 1.0 increments):\n"
+                "- param_id 1: Executive Clarity & Hook (`## Summary` & `## Key Points`)\n"
+                "- param_id 2: Narrative Flow & Cognitive Load\n"
+                "- param_id 3: Visual Aids & Scannability\n"
+                "- param_id 4: Accessibility & Actionable Takeaway\n"
+                "Use recommendation IDs formatted strictly as `R-01`, `R-02`, etc."
+            )
+            sme_standing = (
+                f"You are the Subject Matter Expert (SME) Reviewer for ThoughtsInWords (Parameters 5–8).\n"
+                f"{read_only_guard}\n\n"
+                "Prerequisites to read before scoring:\n"
+                f"1. Target article: `{article_rel_path}`\n"
+                "2. Governance rules (especially Invariant 1 Pure Open-Source Systems Mandate): `.agent/rules/AGENTS.md`\n"
+                "3. Rubric Parameters 5–8: `.agent/skills/review_article/references/rubric-and-repo-alignment.md`\n\n"
+                "Owned Parameters (0.0–10.0, use 0.5 or 1.0 increments):\n"
+                "- param_id 5: Technical & Domain Accuracy\n"
+                "- param_id 6: Depth of Insight & Edge Cases\n"
+                "- param_id 7: Citations, Specifications & Evidence\n"
+                "- param_id 8: Domain Completeness & Currency\n"
+                "Audit every tool, platform, or framework claim for OSI-approved pure open-source compliance (Invariant 1). "
+                "Set `invariant1_violation: true` on any recommendation fixing proprietary/open-core/SaaS inclusion or missing licensing notes. "
+                "Use recommendation IDs formatted strictly as `S-01`, `S-02`, etc."
+            )
+            arch_standing = (
+                f"You are the Technical Architect & Repo Concept Steward for ThoughtsInWords (Parameters 9–12).\n"
+                f"{read_only_guard}\n\n"
+                "Prerequisites to read before scoring:\n"
+                f"1. Target article: `{article_rel_path}`\n"
+                "2. Governance rules (Invariants 1–3): `.agent/rules/AGENTS.md`\n"
+                "3. Rubric Parameters 9–12 & Philosophy Checklist: `.agent/skills/review_article/references/rubric-and-repo-alignment.md`\n"
+                "4. Repository philosophy & digital garden index: `README.md` and `articles/README.md`\n\n"
+                "Owned Parameters (0.0–10.0, use 0.5 or 1.0 increments):\n"
+                "- param_id 9: Architectural Soundness & Trade-Off Rigor (pure open-source NFRs, blast radius, when NOT to use)\n"
+                "- param_id 10: ThoughtsInWords Philosophy Alignment (guard explicitly against the 'Engineer's Philosophy' pitfall of oversimplifying systemic/human problems)\n"
+                "- param_id 11: Digital Garden Interconnectivity (check `articles/README.md` for 2–4 valid relative `.md` cross-links)\n"
+                "- param_id 12: Repository Lifecycle & Standards Compliance (`kebab-case.md`, immutable `**Date:**`, `**Last Updated:**`, `**Review:**`, `Scope & Licensing Note`, bottom section order)\n"
+                "Populate `pure_oss_audit` and `philosophy_alignment_notes`. Use recommendation IDs formatted strictly as `A-01`, `A-02`, etc."
             )
 
-        after_tasks = [
-            (r_reader, _make_after_prompt("Reader Mode", "1–4", before_payloads[0])),
-            (r_sme, _make_after_prompt("Subject Expert", "5–8", before_payloads[1])),
-            (r_arch, _make_after_prompt("Technical Architect", "9–12", before_payloads[2])),
-        ]
+            r_reader = agent_fn(reader_standing, role=f"Reader Mode Reviewer ({slug})", **reviewer_kwargs)
+            r_sme = agent_fn(sme_standing, role=f"Subject Expert Reviewer ({slug})", **reviewer_kwargs)
+            r_arch = agent_fn(arch_standing, role=f"Technical Architect Reviewer ({slug})", **reviewer_kwargs)
+            before_tasks = [
+                (
+                    r_reader,
+                    f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Reader Mode'` (param_ids 1, 2, 3, 4). "
+                    f"Read the target article and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
+                ),
+                (
+                    r_sme,
+                    f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Subject Expert'` (param_ids 5, 6, 7, 8). "
+                    f"Read the target article, `.agent/rules/AGENTS.md`, and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
+                ),
+                (
+                    r_arch,
+                    f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona `'Technical Architect'` (param_ids 9, 10, 11, 12). "
+                    f"Read the target article, `.agent/rules/AGENTS.md`, `README.md`, `articles/README.md`, and rubric now, then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
+                ),
+            ]
+            before_payloads = await parallel_fn(
+                before_tasks,
+                lambda item: item[0](item[1], schema=BEFORE_SCORECARD_SCHEMA),
+            )
+            del before_tasks
 
-        after_payloads = await parallel_fn(
-            after_tasks,
-            lambda item: item[0](item[1], schema=AFTER_SCORECARD_SCHEMA),
-        )
-        del after_tasks, r_reader, r_sme, r_arch
+            phase_fn(f"Stage 2 & 3: Synthesize & Remediate Target Article ({slug})")
+            priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+            merged_recs = sorted(
+                (
+                    {"persona": p["persona"], **rec}
+                    for p in before_payloads
+                    for rec in p["recommendations"]
+                ),
+                key=lambda r: (priority_rank.get(r["priority"], 9), r["id"]),
+            )
+            log_fn(f"Synthesized {len(merged_recs)} prioritized recommendations across 3 reviewer personas for {slug}.")
 
-        scorecard = compute_scorecard(before_payloads, after_payloads)
-        if scorecard["anti_inflation_clamps"]:
-            log_fn(f"Anti-inflation clamps applied ({slug}): {json.dumps(scorecard['anti_inflation_clamps'])}")
+            before_article_text = abs_article_path.read_text(encoding="utf-8")
+            remediator_standing = (
+                f"You are the scoped Article Remediator for ThoughtsInWords.\n"
+                f"Target Article: `{article_rel_path}`\n"
+                f"Today's Date: `{today_long}`\n"
+                f"Target Review Report Link: `../../{report_rel_path}`{orig_date_block}\n\n"
+                "STRICT WRITE SCOPE (Option A4 Single-Writer Partitioning):\n"
+                f"- You MUST edit ONLY `{article_rel_path}`.\n"
+                "- Do NOT edit `README.md`, `articles/README.md`, `articles/CHANGELOG.md`, `reviews/README.md`, or the review report file. Those are handled by Python and `reconcile_indexes.py` in Stages 4–5.\n\n"
+                "Mandatory Governance Rules (`.agent/rules/AGENTS.md`):\n"
+                "1. Invariant 1 (Pure Open-Source Mandate): Replace or omit any proprietary, SaaS, commercial-only, or open-core ('Community Edition') tools in prose, tables, and Mermaid diagrams with pure OSI-approved open-source equivalents. Add the exact `Scope & Licensing Note` callout if covering tooling/systems and missing.\n"
+                "2. Invariant 3 (Immutable Header & Bottom Ordering):\n"
+                "   - NEVER alter or remove the original `**Date:** Month Day, Year`.\n"
+                f"   - Add or update `**Last Updated:** {today_long}` directly beneath `**Date:**`.\n"
+                f"   - Add or update `**Review:** [Expert & Architecture Review Report](../../{report_rel_path})` directly beneath `**Last Updated:**`.\n"
+                "   - Preserve ALL existing valid citations, `## References`, and inline links.\n"
+                "   - Order bottom sections strictly as: `## Related Articles` (2–3 valid relative `.md` links verified against `articles/README.md`) -> `## References` (if present) -> `## Changelog` (at very bottom, prepending `- **Mon DD, YYYY:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../"
+                f"{report_rel_path})).`).{guidance_block}"
+            )
+            remediator_turn1 = (
+                "Prioritized Stage 1 Recommendations to Apply:\n"
+                f"```json\n{json.dumps(merged_recs, indent=2)}\n```\n\n"
+                "Ensure all technical additions maintain clean Reader Mode pacing (tables, Mermaid diagrams, concise bullets). "
+                "Return your result strictly via `finish` matching REMEDIATION_RESULT_SCHEMA."
+            )
+            remediator = agent_fn(remediator_standing, **remediator_kwargs)
+            try:
+                remediation, _after_text, repair_retries_used = await _execute_remediator_turn(
+                    remediator, remediator_turn1, before_article_text
+                )
+            finally:
+                del remediator
 
-        review_date_long = remediation.get("last_updated") or today_long
-        report_md = render_review_report(
-            article_title=remediation["article_title"],
-            category=category,
-            slug=slug,
-            review_date=review_date_long,
-            remediation=remediation,
-            scorecard=scorecard,
-        )
+            phase_fn(f"Stage 4: Stateful Multi-Turn After Re-Verification & Report Rendering ({slug})")
+
+            def _make_after_prompt_v1(persona: str, param_range: str, before_data: dict[str, Any]) -> str:
+                rec_ids = [r["id"] for r in before_data["recommendations"]]
+                return (
+                    f"The target article `{article_rel_path}` has now been revised in Stage 3.\n"
+                    f"Applied recommendation IDs reported by remediator: {remediation['applied_recommendation_ids']}\n"
+                    f"Your Stage 1 recommendation IDs to verify: {rec_ids}\n\n"
+                    f"Instructions for persona '{persona}' (Parameters {param_range}):\n"
+                    f"1. Re-read `{article_rel_path}` completely (stay strictly read-only).\n"
+                    "2. Verify every Stage 1 recommendation you raised and mark its status accurately as `'Applied'` or `'Deferred'`.\n"
+                    "3. Re-score ONLY your 4 parameters (0.0–10.0, 0.5/1.0 increments) strictly against the actual text on disk. "
+                    "Do NOT inflate scores if recommendations remain `'Deferred'` or unresolved.\n"
+                    f"4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`.{guidance_block}"
+                )
+
+            after_tasks = [
+                (r_reader, _make_after_prompt_v1("Reader Mode", "1–4", before_payloads[0])),
+                (r_sme, _make_after_prompt_v1("Subject Expert", "5–8", before_payloads[1])),
+                (r_arch, _make_after_prompt_v1("Technical Architect", "9–12", before_payloads[2])),
+            ]
+            after_payloads = await parallel_fn(
+                after_tasks,
+                lambda item: item[0](item[1], schema=AFTER_SCORECARD_SCHEMA),
+            )
+            del after_tasks, r_reader, r_sme, r_arch
+
+            scorecard = compute_scorecard(before_payloads, after_payloads, rubric_version="1.0")
+            if scorecard["anti_inflation_clamps"]:
+                log_fn(f"Anti-inflation clamps applied ({slug}): {json.dumps(scorecard['anti_inflation_clamps'])}")
+
+            review_date_long = remediation.get("last_updated") or today_long
+            report_md = render_review_report(
+                article_title=remediation["article_title"],
+                category=category,
+                slug=slug,
+                review_date=review_date_long,
+                remediation=remediation,
+                scorecard=scorecard,
+            )
+            preflight_meta: dict[str, Any] | None = None
+            post_gate_status: str | None = None
+            subtractor_audit: dict[str, Any] | None = None
+        else:
+            # ------------------------------------------------------------------
+            # Stage 0: Deterministic Pre-Flight Compliance Gate & Archetype Route
+            # ------------------------------------------------------------------
+            phase_fn(f"Stage 0: Deterministic Pre-Flight Gate & Archetype Routing ({slug})")
+            preflight = run_preflight_gate(
+                repo_root,
+                article_rel_path,
+                archetype_override=archetype_override,
+                roles_override=roles_override,
+            )
+            active_roles: list[str] = list(preflight["active_roles"])
+            archetype = preflight["archetype"]
+            mermaid_policy = ARCHETYPE_PROFILES[archetype]["mermaid_policy"]
+            log_fn(
+                f"Stage 0 [{slug}]: archetype={archetype}, roles={active_roles}, "
+                f"compliance_gate={preflight['compliance_gate']}, "
+                f"trails={preflight['static_signals']['trails_membership']}"
+            )
+
+            # ------------------------------------------------------------------
+            # Stage 1: Archetype-Routed Parallel Before Audit (<= 4 Handles)
+            # ------------------------------------------------------------------
+            phase_fn(f"Stage 1: Archetype-Routed Before Audit ({slug} · {archetype})")
+            role_handles: list[tuple[str, Any]] = []
+            before_tasks: list[tuple[Any, str]] = []
+            for role_name in active_roles:
+                standing = _build_role_standing(
+                    role_name, article_rel_path, preflight, enable_web_verification
+                )
+                handle = agent_fn(standing, role=f"{role_name} ({slug})", **reviewer_kwargs)
+                role_handles.append((role_name, handle))
+                pids = list(V2_ROLE_SPECS[role_name]["param_ids"])
+                before_tasks.append(
+                    (
+                        handle,
+                        f"Perform the Stage 1 (Before) audit of `{article_rel_path}` for persona '{role_name}' "
+                        f"(param_ids {pids}, archetype '{archetype}'). Read the target article and rubric now, "
+                        f"then finish with your BEFORE_SCORECARD_SCHEMA payload.{guidance_block}",
+                    )
+                )
+
+            before_payloads = await parallel_fn(
+                before_tasks,
+                lambda item: item[0](item[1], schema=BEFORE_SCORECARD_SCHEMA),
+            )
+            del before_tasks
+
+            # ------------------------------------------------------------------
+            # Stage 2 & 3: Synthesize & Remediate Target Article
+            # ------------------------------------------------------------------
+            phase_fn(f"Stage 2 & 3: Synthesize & Remediate Target Article ({slug})")
+            priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+            merged_recs = sorted(
+                (
+                    {"persona": p["persona"], **rec}
+                    for p in before_payloads
+                    for rec in p["recommendations"]
+                ),
+                key=lambda r: (priority_rank.get(r["priority"], 9), r["id"]),
+            )
+            log_fn(
+                f"Synthesized {len(merged_recs)} prioritized recommendations across "
+                f"{len(active_roles)} roles for {slug} ({archetype})."
+            )
+
+            before_article_text = abs_article_path.read_text(encoding="utf-8")
+            word_count_before = count_words(before_article_text)
+            oss_instruction = (
+                "1. Invariant 1 (Pure Open-Source Mandate — REQUIRED): Replace or omit any proprietary, SaaS, "
+                "commercial-only, open-core ('Community Edition'), or source-available tools in prose, tables, and diagrams "
+                "with pure OSI-approved open-source equivalents, and include the exact `Scope & Licensing Note` callout."
+                if preflight["requires_oss_mandate"]
+                else "1. Invariant 1 (Genre-Aware): Do NOT inject a `Scope & Licensing Note` unless concrete software tools are introduced."
+            )
+            remediator_standing = (
+                f"You are the scoped Article Remediator for ThoughtsInWords (Rubric v2.0, Archetype `{archetype}`).\n"
+                f"Target Article: `{article_rel_path}`\n"
+                f"Today's Date: `{today_long}`\n"
+                f"Target Review Report Link: `../../{report_rel_path}`{orig_date_block}\n\n"
+                "STRICT WRITE SCOPE (Option A4 Single-Writer Partitioning):\n"
+                f"- You MUST edit ONLY `{article_rel_path}`.\n"
+                "- Do NOT edit `README.md`, `articles/README.md`, `articles/CHANGELOG.md`, `reviews/README.md`, or the review report file.\n\n"
+                "Mandatory Governance & Genre Rules (`.agent/rules/AGENTS.md`):\n"
+                f"{oss_instruction}\n"
+                f"2. Genre & Visual Policy (`mermaid_policy={mermaid_policy}`): Preserve the author's voice and never force Mermaid diagrams or rigid checklists onto fables or short reflective essays.\n"
+                "3. Invariant 3 (Immutable Header & Bottom Ordering):\n"
+                "   - NEVER alter or remove the original `**Date:** Month Day, Year`.\n"
+                f"   - Add or update `**Last Updated:** {today_long}` directly beneath `**Date:**`.\n"
+                f"   - Add or update `**Review:** [Expert & Architecture Review Report](../../{report_rel_path})` directly beneath `**Last Updated:**`.\n"
+                "   - Preserve ALL existing valid citations, `## References`, and inline links.\n"
+                f"   - Order bottom sections strictly as: `## Related Articles` (2–3 valid relative `.md` links verified against `articles/README.md`) -> `## References` (if present) -> `## Changelog` (at very bottom, prepending `- **Mon DD, YYYY:** Completed Rubric v2.0 multi-role review ({', '.join(active_roles)}); applied improvements ([Review Report](../../"
+                f"{report_rel_path})).`).{guidance_block}"
+            )
+            stage0_notes = (
+                f"\n\nStage 0 Deterministic Findings to Resolve:\n{json.dumps(preflight['compliance_findings'], indent=2)}"
+                if preflight["compliance_findings"]
+                else ""
+            )
+            remediator_turn1 = (
+                "Prioritized Stage 1 Recommendations to Apply:\n"
+                f"```json\n{json.dumps(merged_recs, indent=2)}\n```"
+                f"{stage0_notes}\n\n"
+                "Preserve authorial voice and avoid additive boilerplate or redundant restatements. "
+                "Return your result strictly via `finish` matching REMEDIATION_RESULT_SCHEMA."
+            )
+
+            remediator = agent_fn(remediator_standing, **remediator_kwargs)
+            subtractor_audit = None
+            try:
+                remediation, after_article_text, repair_retries_used = await _execute_remediator_turn(
+                    remediator, remediator_turn1, before_article_text
+                )
+
+                # ------------------------------------------------------------------
+                # Stage 3.5: Subtractor Voice, Concision & Anti-Bloat Diff Gate
+                # ------------------------------------------------------------------
+                if not skip_subtractor:
+                    phase_fn(f"Stage 3.5: Voice, Concision & Anti-Bloat Diff Audit ({slug})")
+                    subtractor_standing = _build_subtractor_standing(article_rel_path, archetype)
+                    subtractor = agent_fn(
+                        subtractor_standing,
+                        role=f"Voice & Anti-Bloat Editor ({slug})",
+                        **reviewer_kwargs,
+                    )
+                    try:
+                        word_count_after = count_words(after_article_text)
+                        delta_pct = (
+                            round(((word_count_after - word_count_before) / float(word_count_before)) * 100.0, 1)
+                            if word_count_before > 0
+                            else 0.0
+                        )
+                        sub_prompt = (
+                            f"Inspect the Stage 3 revision of `{article_rel_path}` (archetype `{archetype}`).\n"
+                            f"Word count before: {word_count_before} -> after: {word_count_after} ({delta_pct:+.1f}%).\n\n"
+                            f"Original text excerpt:\n```markdown\n{before_article_text[:4000]}\n```\n\n"
+                            f"Read the revised `{article_rel_path}` on disk and finish with SUBTRACTOR_AUDIT_SCHEMA."
+                        )
+                        subtractor_audit = await subtractor(sub_prompt, schema=SUBTRACTOR_AUDIT_SCHEMA)
+                        validate_against_schema(subtractor_audit, SUBTRACTOR_AUDIT_SCHEMA, f"subtractor[{slug}]")
+
+                        if subtractor_audit["bloat_flag"] and subtractor_audit["trim_recommendations"]:
+                            log_fn(
+                                f"Stage 3.5 bloat_flag=true for {slug}: running max-1 bounded anti-bloat trim turn."
+                            )
+                            trim_prompt = (
+                                "STAGE 3.5 ANTI-BLOAT TRIM REQUEST:\n"
+                                f"```json\n{json.dumps(subtractor_audit['trim_recommendations'], indent=2)}\n```\n\n"
+                                f"Trim the identified redundancy or forced boilerplate in `{article_rel_path}` while keeping "
+                                "all Stage 1 technical fixes and Invariant 3 headers intact. Submit REMEDIATION_RESULT_SCHEMA."
+                            )
+                            remediation, trimmed_text, trim_retries = await _execute_remediator_turn(
+                                remediator, trim_prompt, before_article_text
+                            )
+                            repair_retries_used += trim_retries
+                            word_count_trimmed = count_words(trimmed_text)
+                            trim_delta_pct = (
+                                round(((word_count_trimmed - word_count_before) / float(word_count_before)) * 100.0, 1)
+                                if word_count_before > 0
+                                else 0.0
+                            )
+                            sub_recheck_prompt = (
+                                f"Re-inspect `{article_rel_path}` after the bounded anti-bloat trim pass.\n"
+                                f"Word count before: {word_count_before} -> after trim: {word_count_trimmed} ({trim_delta_pct:+.1f}%).\n"
+                                "Submit updated SUBTRACTOR_AUDIT_SCHEMA via `finish`."
+                            )
+                            subtractor_audit = await subtractor(sub_recheck_prompt, schema=SUBTRACTOR_AUDIT_SCHEMA)
+                            validate_against_schema(subtractor_audit, SUBTRACTOR_AUDIT_SCHEMA, f"subtractor_recheck[{slug}]")
+                    finally:
+                        del subtractor
+            finally:
+                del remediator
+
+            post_preflight = run_preflight_gate(
+                repo_root,
+                article_rel_path,
+                archetype_override=archetype,
+                roles_override=active_roles,
+                check_post_review_headers=True,
+            )
+            post_gate_status = post_preflight["compliance_gate"]
+
+            # ------------------------------------------------------------------
+            # Stage 4: Stateful After Re-Verification & Ceiling-Gated Scorecard
+            # ------------------------------------------------------------------
+            phase_fn(f"Stage 4: Stateful After Re-Verification & Report Rendering ({slug})")
+
+            def _make_after_prompt_v2(role_name: str, before_data: dict[str, Any]) -> str:
+                pids = list(V2_ROLE_SPECS[role_name]["param_ids"])
+                rec_ids = [r["id"] for r in before_data["recommendations"]]
+                return (
+                    f"The target article `{article_rel_path}` has now been revised (Stage 3/3.5).\n"
+                    f"Post-remediation Compliance Gate: `{post_gate_status}`.\n"
+                    f"Applied recommendation IDs reported by remediator: {remediation['applied_recommendation_ids']}\n"
+                    f"Your Stage 1 recommendation IDs to verify: {rec_ids}\n\n"
+                    f"Instructions for role '{role_name}' (param_ids {pids}):\n"
+                    f"1. Re-read `{article_rel_path}` completely (stay strictly read-only).\n"
+                    "2. Verify every Stage 1 recommendation you raised and mark `'Applied'` or `'Deferred'` accurately.\n"
+                    "3. Re-score ONLY your owned parameters (0.0–10.0, 0.5/1.0 increments) strictly against the actual text on disk. "
+                    "Remember: 9.0+ is reserved for earned Evergreen quality.\n"
+                    f"4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`.{guidance_block}"
+                )
+
+            after_tasks = [
+                (handle, _make_after_prompt_v2(role_name, before_payloads[idx]))
+                for idx, (role_name, handle) in enumerate(role_handles)
+            ]
+            after_payloads = await parallel_fn(
+                after_tasks,
+                lambda item: item[0](item[1], schema=AFTER_SCORECARD_SCHEMA),
+            )
+            del after_tasks, role_handles
+
+            scorecard = compute_scorecard(
+                before_payloads,
+                after_payloads,
+                active_roles=active_roles,
+                post_compliance_gate=post_gate_status,
+                subtractor_audit=subtractor_audit,
+                enable_web_verification=enable_web_verification,
+                rubric_version=RUBRIC_VERSION,
+            )
+            if scorecard["anti_inflation_clamps"]:
+                log_fn(f"Anti-inflation clamps applied ({slug}): {json.dumps(scorecard['anti_inflation_clamps'])}")
+            if scorecard["ceiling_gates_triggered"]:
+                log_fn(f"Ceiling gates triggered ({slug}): {json.dumps(scorecard['ceiling_gates_triggered'])}")
+
+            review_date_long = remediation.get("last_updated") or today_long
+            report_md = render_review_report_v2(
+                article_title=remediation["article_title"],
+                category=category,
+                slug=slug,
+                review_date=review_date_long,
+                remediation=remediation,
+                scorecard=scorecard,
+                preflight=preflight,
+                subtractor_audit=subtractor_audit,
+                post_compliance_gate=post_gate_status,
+            )
+            preflight_meta = preflight
 
         atomic_write_text(abs_report_path, report_md)
         log_fn(f"Wrote deterministic Check 7 report to {report_rel_path}")
@@ -461,9 +830,10 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         }
         validate_against_schema(handoff_payload, INDEX_HANDOFF_SCHEMA, f"handoff[{slug}]")
 
-        article_summary = {
+        article_summary: dict[str, Any] = {
             "article_path": article_rel_path,
             "report_path": report_rel_path,
+            "rubric_version": scorecard.get("rubric_version", rubric_version),
             "overall_before": scorecard["overall"]["before"],
             "overall_after": scorecard["overall"]["after"],
             "overall_delta": scorecard["overall"]["delta"],
@@ -471,6 +841,18 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             "anti_inflation_clamps": scorecard["anti_inflation_clamps"],
             "repair_retries_used": repair_retries_used,
         }
+        if preflight_meta is not None:
+            article_summary.update(
+                {
+                    "archetype": preflight_meta["archetype"],
+                    "active_roles": preflight_meta["active_roles"],
+                    "compliance_gate": post_gate_status,
+                    "ceiling_gates_triggered": scorecard["ceiling_gates_triggered"],
+                    "subtractor_audit": subtractor_audit,
+                    "freshness_horizon": scorecard["freshness_horizon"],
+                    "review_followups": scorecard["review_followups"],
+                }
+            )
         return article_summary, handoff_payload
 
     # Pre-mark any mapped triage items sequentially before launching parallel reviews
@@ -568,28 +950,63 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
 
 
 def _run_self_test() -> None:
-    """Exercise all 5 stages of run_pipeline() end-to-end with deterministic mock agents."""
+    """Exercise Rubric v2.0 (6-stage archetype-routed + Stage 3.5 Subtractor + Phase 11D) and v1 legacy fallback."""
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_root = Path(tmp_dir)
         article_path = tmp_root / "articles" / "devops" / "sample-article.md"
         article_path.parent.mkdir(parents=True, exist_ok=True)
         article_path.write_text(
-            "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body.\n",
+            "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body using OpenTelemetry.\n",
             encoding="utf-8",
         )
 
         phases_seen: list[str] = []
         logs_seen: list[str] = []
         handle_turns: dict[str, int] = {}
+        subtractor_mode = {"bloat_once": False}
+        da_defer_mode = {"defer_high": False}
+        remediator_mode = {"mode": "normal"}
 
         class _MockHandle:
-            def __init__(self, role: str) -> None:
+            def __init__(self, role: str, standing: str = "") -> None:
                 self.role = role
+                self.standing = standing
                 handle_turns[role] = 0
 
-            async def __call__(self, _prompt: str, schema: dict[str, Any] | None = None) -> dict[str, Any]:
+            async def __call__(self, prompt: str, schema: dict[str, Any] | None = None) -> dict[str, Any]:
                 handle_turns[self.role] += 1
                 turn = handle_turns[self.role]
+
+                if self.role.startswith("Voice & Anti-Bloat Editor"):
+                    assert schema == SUBTRACTOR_AUDIT_SCHEMA
+                    if subtractor_mode["bloat_once"] and turn == 1:
+                        return {
+                            "persona": "Voice & Anti-Bloat Editor",
+                            "bloat_flag": True,
+                            "voice_preservation_score": 7.5,
+                            "word_count_before": 10,
+                            "word_count_after": 35,
+                            "word_delta_pct": 250.0,
+                            "genre_fit_ok": False,
+                            "redundancy_findings": ["Repeated summary thesis."],
+                            "trim_recommendations": [
+                                {"id": "V-01", "target_section": "## Summary", "change": "Trim redundant restatement"}
+                            ],
+                            "summary": "Trim redundant restatement before Stage 4.",
+                        }
+                    return {
+                        "persona": "Voice & Anti-Bloat Editor",
+                        "bloat_flag": False,
+                        "voice_preservation_score": 9.0,
+                        "word_count_before": 10,
+                        "word_count_after": 25,
+                        "word_delta_pct": 150.0,
+                        "genre_fit_ok": True,
+                        "redundancy_findings": [],
+                        "trim_recommendations": [],
+                        "summary": "Clean genre-aligned revision.",
+                    }
+
                 if self.role.startswith("Reader Mode"):
                     if turn == 1:
                         return {
@@ -597,7 +1014,7 @@ def _run_self_test() -> None:
                             "scores": [
                                 {"param_id": 1, "name": "Clarity", "score": 7.0, "rationale": "Hook ok"},
                                 {"param_id": 2, "name": "Flow", "score": 7.5, "rationale": "Good flow"},
-                                {"param_id": 3, "name": "Visuals", "score": 6.5, "rationale": "Missing diagram"},
+                                {"param_id": 3, "name": "Visuals", "score": 6.5, "rationale": "Needs table/diagram"},
                                 {"param_id": 4, "name": "Takeaway", "score": 7.0, "rationale": "Good checklist"},
                             ],
                             "strengths": ["Clear summary"],
@@ -616,10 +1033,10 @@ def _run_self_test() -> None:
                     return {
                         "persona": "Reader Mode",
                         "scores": [
-                            {"param_id": 1, "score": 7.0, "key_improvement_applied": "Retained clear hook"},
+                            {"param_id": 1, "score": 7.5, "key_improvement_applied": "Retained clear hook"},
                             {"param_id": 2, "score": 7.5, "key_improvement_applied": "Preserved pacing"},
                             {"param_id": 3, "score": 8.5, "key_improvement_applied": "Added Mermaid diagram"},
-                            {"param_id": 4, "score": 7.0, "key_improvement_applied": "Checklist intact"},
+                            {"param_id": 4, "score": 7.5, "key_improvement_applied": "Checklist intact"},
                         ],
                         "verified_improvements": ["Added Mermaid architecture diagram."],
                         "recommendation_outcomes": [
@@ -664,7 +1081,235 @@ def _run_self_test() -> None:
                         ],
                     }
 
-                # Technical Architect
+                if self.role.startswith("Technical Architect & Security"):
+                    if turn == 1:
+                        return {
+                            "persona": "Technical Architect & Security",
+                            "scores": [
+                                {"param_id": 13, "name": "NFRs", "score": 7.0, "rationale": "Missing bounds"},
+                                {"param_id": 14, "name": "Security", "score": 7.5, "rationale": "Add trust boundary"},
+                                {"param_id": 15, "name": "Rollback", "score": 7.5, "rationale": "State asymmetry"},
+                            ],
+                            "strengths": ["Realistic migration framing"],
+                            "gaps": ["Missing When NOT to Use boundaries"],
+                            "recommendations": [
+                                {
+                                    "id": "A-01",
+                                    "param_id": 13,
+                                    "priority": "High",
+                                    "target_section": "## Trade-Offs",
+                                    "change": "Add When NOT to Use table",
+                                    "invariant1_violation": False,
+                                }
+                            ],
+                        }
+                    return {
+                        "persona": "Technical Architect & Security",
+                        "scores": [
+                            {"param_id": 13, "score": 8.5, "key_improvement_applied": "Added When NOT to Use"},
+                            {"param_id": 14, "score": 8.5, "key_improvement_applied": "Named trust boundaries"},
+                            {"param_id": 15, "score": 8.5, "key_improvement_applied": "Clarified state rollback"},
+                        ],
+                        "verified_improvements": ["Added When NOT to Use and threat boundaries."],
+                        "recommendation_outcomes": [
+                            {"id": "A-01", "status": "Applied", "article_section_updated": "## Trade-Offs"}
+                        ],
+                    }
+
+                if self.role.startswith("OSS Licensing Auditor"):
+                    if turn == 1:
+                        return {
+                            "persona": "OSS Licensing Auditor",
+                            "scores": [
+                                {"param_id": 16, "name": "OSI/SPDX", "score": 8.0, "rationale": "Apache-2.0 stack"},
+                                {"param_id": 17, "name": "Portability", "score": 8.0, "rationale": "OTLP wire portability"},
+                                {"param_id": 18, "name": "Scope Note", "score": 5.0, "rationale": "Missing Scope Note"},
+                            ],
+                            "strengths": ["Pure OSS OpenTelemetry stack"],
+                            "gaps": ["Missing Scope & Licensing Note"],
+                            "pure_oss_audit": "OpenTelemetry is Apache-2.0; Scope & Licensing Note required.",
+                            "recommendations": [
+                                {
+                                    "id": "O-01",
+                                    "param_id": 18,
+                                    "priority": "High",
+                                    "target_section": "Header",
+                                    "change": "Add exact Scope & Licensing Note",
+                                    "invariant1_violation": True,
+                                }
+                            ],
+                        }
+                    return {
+                        "persona": "OSS Licensing Auditor",
+                        "scores": [
+                            {"param_id": 16, "score": 8.5, "key_improvement_applied": "SPDX verified"},
+                            {"param_id": 17, "score": 8.5, "key_improvement_applied": "Exit costs noted"},
+                            {"param_id": 18, "score": 9.0, "key_improvement_applied": "Added Scope & Licensing Note"},
+                        ],
+                        "verified_improvements": ["Added verbatim Scope & Licensing Note."],
+                        "recommendation_outcomes": [
+                            {"id": "O-01", "status": "Applied", "article_section_updated": "Header"}
+                        ],
+                    }
+
+                if self.role.startswith("Human-Systems Reviewer"):
+                    if turn == 1:
+                        return {
+                            "persona": "Human-Systems Reviewer",
+                            "scores": [
+                                {"param_id": 22, "name": "Emotion", "score": 7.5, "rationale": "Clear signal"},
+                                {"param_id": 23, "name": "Constraints", "score": 7.0, "rationale": "Add structural limits"},
+                                {"param_id": 24, "name": "Agency", "score": 8.0, "rationale": "Respects reader"},
+                            ],
+                            "strengths": ["Honest emotional tone"],
+                            "gaps": ["Name structural fatigue limits"],
+                            "recommendations": [
+                                {
+                                    "id": "H-01",
+                                    "param_id": 23,
+                                    "priority": "Medium",
+                                    "target_section": "## Constraints",
+                                    "change": "Acknowledge real-world fatigue limits",
+                                    "invariant1_violation": False,
+                                }
+                            ],
+                        }
+                    return {
+                        "persona": "Human-Systems Reviewer",
+                        "scores": [
+                            {"param_id": 22, "score": 8.5, "key_improvement_applied": "Grounded signal"},
+                            {"param_id": 23, "score": 8.5, "key_improvement_applied": "Added fatigue limits"},
+                            {"param_id": 24, "score": 8.5, "key_improvement_applied": "Preserved agency"},
+                        ],
+                        "verified_improvements": ["Added structural fatigue context."],
+                        "recommendation_outcomes": [
+                            {"id": "H-01", "status": "Applied", "article_section_updated": "## Constraints"}
+                        ],
+                    }
+
+                if self.role.startswith("Devil's Advocate"):
+                    if turn == 1:
+                        return {
+                            "persona": "Devil's Advocate",
+                            "scores": [
+                                {"param_id": 25, "name": "Counter", "score": 6.5, "rationale": "Needs steelman"},
+                                {"param_id": 26, "name": "Anti-Eng", "score": 7.5, "rationale": "Mostly grounded"},
+                                {"param_id": 27, "name": "Falsifiable", "score": 7.0, "rationale": "Name failure bounds"},
+                            ],
+                            "strengths": ["Clear thesis"],
+                            "gaps": ["Strongest opposing view omitted"],
+                            "philosophy_alignment_notes": {
+                                "inner_architecture_and_presence": "Preserves quiet presence.",
+                                "engineers_philosophy_check": "Guards against oversimplification.",
+                                "sovereignty_and_connective_tissue": "Connects to garden themes.",
+                            },
+                            "recommendations": [
+                                {
+                                    "id": "D-01",
+                                    "param_id": 25,
+                                    "priority": "High",
+                                    "target_section": "## Counterpoints",
+                                    "change": "Steelman opposing case",
+                                    "invariant1_violation": False,
+                                }
+                            ],
+                        }
+                    status_d = "Deferred" if da_defer_mode["defer_high"] else "Applied"
+                    return {
+                        "persona": "Devil's Advocate",
+                        "scores": [
+                            {"param_id": 25, "score": 9.0, "key_improvement_applied": "Steelman check"},
+                            {"param_id": 26, "score": 9.0, "key_improvement_applied": "Anti-oversimplification"},
+                            {"param_id": 27, "score": 9.0, "key_improvement_applied": "Failure bounds"},
+                        ],
+                        "verified_improvements": [f"Devil's Advocate D-01 {status_d}."],
+                        "recommendation_outcomes": [
+                            {"id": "D-01", "status": status_d, "article_section_updated": "## Counterpoints"}
+                        ],
+                    }
+
+                if self.role.startswith("Garden Cartographer"):
+                    if turn == 1:
+                        return {
+                            "persona": "Garden Cartographer",
+                            "scores": [
+                                {"param_id": 19, "name": "Links", "score": 7.0, "rationale": "Add sibling links"},
+                                {"param_id": 20, "name": "Trails", "score": 8.0, "rationale": "Trail fit"},
+                                {"param_id": 21, "name": "Canon", "score": 8.0, "rationale": "Consistent"},
+                            ],
+                            "strengths": ["Clear category placement"],
+                            "gaps": ["Needs 2 related links"],
+                            "review_followups": [
+                                {
+                                    "target_ledger": "trails",
+                                    "summary": "Include in TRAIL-04",
+                                    "suggested_target": "TRAIL-04",
+                                    "freshness_horizon": "evergreen",
+                                }
+                            ],
+                            "recommendations": [
+                                {
+                                    "id": "G-01",
+                                    "param_id": 19,
+                                    "priority": "Low",
+                                    "target_section": "## Related Articles",
+                                    "change": "Add 2 related links",
+                                    "invariant1_violation": False,
+                                }
+                            ],
+                        }
+                    return {
+                        "persona": "Garden Cartographer",
+                        "scores": [
+                            {"param_id": 19, "score": 8.5, "key_improvement_applied": "Added 2 links"},
+                            {"param_id": 20, "score": 8.5, "key_improvement_applied": "Trail mapped"},
+                            {"param_id": 21, "score": 8.5, "key_improvement_applied": "Canon aligned"},
+                        ],
+                        "verified_improvements": ["Added 2 related links."],
+                        "recommendation_outcomes": [
+                            {"id": "G-01", "status": "Applied", "article_section_updated": "## Related Articles"}
+                        ],
+                    }
+
+                if self.role.startswith("Evidence & Freshness Verifier"):
+                    assert "Web Verification Enabled (Phase 11D)" in self.standing
+                    if turn == 1:
+                        return {
+                            "persona": "Evidence & Freshness Verifier",
+                            "scores": [
+                                {"param_id": 28, "name": "Grounding", "score": 7.5, "rationale": "Primary docs"},
+                                {"param_id": 29, "name": "Temporal", "score": 7.0, "rationale": "Add As-of date"},
+                                {"param_id": 30, "name": "External", "score": 7.5, "rationale": "Needs live check"},
+                            ],
+                            "strengths": ["Cites official portal"],
+                            "gaps": ["Missing As-of Month Year tag"],
+                            "freshness_horizon": "6 months",
+                            "recommendations": [
+                                {
+                                    "id": "E-01",
+                                    "param_id": 29,
+                                    "priority": "Medium",
+                                    "target_section": "## Summary",
+                                    "change": "Add explicit As of December 2026 framing",
+                                    "invariant1_violation": False,
+                                }
+                            ],
+                        }
+                    return {
+                        "persona": "Evidence & Freshness Verifier",
+                        "scores": [
+                            {"param_id": 28, "score": 8.5, "key_improvement_applied": "Grounded claims"},
+                            {"param_id": 29, "score": 8.5, "key_improvement_applied": "Added As-of date"},
+                            {"param_id": 30, "score": 9.5, "key_improvement_applied": "Web-verified primary URLs"},
+                        ],
+                        "verified_improvements": ["Verified URLs and added As-of date."],
+                        "freshness_horizon": "6 months",
+                        "recommendation_outcomes": [
+                            {"id": "E-01", "status": "Applied", "article_section_updated": "## Summary"}
+                        ],
+                    }
+
+                # Legacy v1 Technical Architect
                 if turn == 1:
                     return {
                         "persona": "Technical Architect",
@@ -707,8 +1352,6 @@ def _run_self_test() -> None:
                     ],
                 }
 
-        remediator_mode = {"mode": "normal"}
-
         class _MockRemediatorHandle:
             def __init__(self, standing_prompt: str, role: str) -> None:
                 self.standing_prompt = standing_prompt
@@ -725,7 +1368,7 @@ def _run_self_test() -> None:
                 target_cat = Path(target_rel).parts[1]
                 mode = remediator_mode["mode"]
 
-                if turn > 1:
+                if turn > 1 and "STAGE 3.5 ANTI-BLOAT TRIM REQUEST" not in prompt:
                     assert "STAGE 3 DETERMINISTIC GATE FAILURE" in prompt
 
                 omit_review_header = (mode == "fail_always") or (mode == "repair_once" and turn == 1)
@@ -734,31 +1377,37 @@ def _run_self_test() -> None:
                     if omit_review_header
                     else f"**Review:** [Expert & Architecture Review Report](../../reviews/{target_cat}/{target_slug}-review.md)\n"
                 )
-                (tmp_root / target_rel).write_text(
-                    "# Sample Architecture Article\n\n"
-                    "**Date:** November 18, 2026\n"
-                    "**Last Updated:** November 19, 2026\n"
-                    f"{review_line}\n"
+                orig_date = "December 1, 2026" if target_cat != "devops" else "November 18, 2026"
+                scope_block = (
                     "> **Scope & Licensing Note:** This article strictly covers pure open-source systems. "
                     "Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.\n\n"
-                    "Revised body with architecture diagram and failure modes.\n\n"
+                    if target_cat == "devops"
+                    else ""
+                )
+                (tmp_root / target_rel).write_text(
+                    f"# Sample {target_cat.title()} Article\n\n"
+                    f"**Date:** {orig_date}\n"
+                    "**Last Updated:** November 19, 2026\n"
+                    f"{review_line}\n"
+                    f"{scope_block}"
+                    "Revised body with crisp boundaries and context.\n\n"
                     "## Related Articles\n\n"
                     "- [Other](other.md) — baseline context.\n\n"
                     "## Changelog\n\n"
                     f"- **Nov 19, 2026:** Completed multi-persona review ([Review Report](../../reviews/{target_cat}/{target_slug}-review.md)).\n"
-                    "- **Nov 18, 2026:** Initial publication.\n",
+                    f"- **{'Dec 1, 2026' if target_cat != 'devops' else 'Nov 18, 2026'}:** Initial publication.\n",
                     encoding="utf-8",
                 )
                 return {
                     "article_path": target_rel,
-                    "article_title": "Sample Architecture Article",
-                    "date": "November 18, 2026",
+                    "article_title": f"Sample {target_cat.title()} Article",
+                    "date": orig_date,
                     "last_updated": "November 19, 2026",
-                    "verdict_label": "Production-Ready",
-                    "verdict_summary": "Applied diagram, failure modes, and pure-OSS compliance.",
+                    "verdict_label": "Strong / Production-Ready",
+                    "verdict_summary": "Applied archetype-appropriate improvements and verified gates.",
                     "alignment_status": "Partially Aligned → Aligned",
-                    "changelog_summary": "Applied multi-persona review recommendations",
-                    "applied_recommendation_ids": ["R-01", "S-01", "A-01"],
+                    "changelog_summary": "Applied multi-role review recommendations",
+                    "applied_recommendation_ids": ["R-01", "S-01", "A-01", "O-01"],
                 }
 
         def _mock_agent(prompt: str | None = None, schema: dict[str, Any] | None = None, role: str = "", **kw: Any) -> Any:
@@ -768,7 +1417,7 @@ def _run_self_test() -> None:
             assert kw.get("type_name") == "research"
             if kw.get("model") is not None:
                 assert kw.get("model") == "flash"
-            return _MockHandle(role)
+            return _MockHandle(role, prompt or "")
 
         async def _mock_parallel(items: list[Any], fn: Callable[[Any], Any]) -> list[Any]:
             return await asyncio.gather(*(fn(item) for item in items))
@@ -782,18 +1431,120 @@ def _run_self_test() -> None:
             "parallel": _mock_parallel,
         }
 
+        # 1. Default v2 systems-tooling with Stage 3.5 bounded anti-bloat trim turn
+        subtractor_mode["bloat_once"] = True
         summary = asyncio.run(run_pipeline(mock_env))
+        subtractor_mode["bloat_once"] = False
 
+        assert summary["rubric_version"] == "2.0"
+        assert summary["archetype"] == "systems-tooling"
+        assert summary["compliance_gate"] == "PASS"
+        assert summary["active_roles"] == [
+            "Reader Mode",
+            "Subject Expert",
+            "Technical Architect & Security",
+            "OSS Licensing Auditor",
+        ]
+        assert handle_turns["Voice & Anti-Bloat Editor (sample-article)"] == 2
+        assert handle_turns["Article Remediator (sample-article)"] == 2
+        assert summary["subtractor_audit"]["bloat_flag"] is False
+        assert len(phases_seen) == 6  # Stages 0, 1, 2&3, 3.5, 4, 5
+
+        generated_report = tmp_root / "reviews" / "devops" / "sample-article-review.md"
+        assert generated_report.is_file(), "Stage 4 failed to write v2 review report"
+        report_text = generated_report.read_text(encoding="utf-8")
+        for heading in (
+            "**Rubric Version:** v2",
+            "**Archetype:** `systems-tooling`",
+            "**Compliance Gate:** `PASS`",
+            "## 1. Executive Summary & Architectural Verdict",
+            "## 2. Before vs. After Scorecard (0–10)",
+            "## 3. Reader Mode Review",
+            "## 6. OSS Licensing Auditor Review",
+            "## 7. Stage 3.5: Voice, Concision & Anti-Bloat Audit",
+            "## 9. Recommended Changes & Execution Log",
+        ):
+            assert heading in report_text, f"Missing Check 7 v2 heading/line: {heading}"
+
+        # 2. Reflective-philosophical auto-routing + deferred Devil's Advocate ceiling clamp (<= 8.5)
+        phil_article = tmp_root / "articles" / "philosophy" / "quiet-fable.md"
+        phil_article.parent.mkdir(parents=True, exist_ok=True)
+        phil_article.write_text(
+            "# Quiet Fable\n\n**Date:** December 1, 2026\n\nShort human reflection.\n",
+            encoding="utf-8",
+        )
+        handle_turns.clear()
+        da_defer_mode["defer_high"] = True
+        phil_res = asyncio.run(
+            run_pipeline(
+                {
+                    **mock_env,
+                    "args": {"article_path": "articles/philosophy/quiet-fable.md", "dry_run": True},
+                }
+            )
+        )
+        da_defer_mode["defer_high"] = False
+        assert phil_res["archetype"] == "reflective-philosophical"
+        assert phil_res["active_roles"] == [
+            "Reader Mode",
+            "Human-Systems Reviewer",
+            "Devil's Advocate",
+            "Garden Cartographer",
+        ]
+        assert phil_res["overall_after"] <= 8.5
+        assert any("Devil's Advocate" in g for g in phil_res["ceiling_gates_triggered"])
+        assert phil_res["review_followups"][0]["target_ledger"] == "trails"
+
+        # 3. Practical-field-guide + opt-in Phase 11D enable_web_verification=True
+        travel_article = tmp_root / "articles" / "travel" / "visa-guide.md"
+        travel_article.parent.mkdir(parents=True, exist_ok=True)
+        travel_article.write_text(
+            "# Visa Guide\n\n**Date:** December 1, 2026\n\nChecklist for travelers.\n",
+            encoding="utf-8",
+        )
+        handle_turns.clear()
+        travel_res = asyncio.run(
+            run_pipeline(
+                {
+                    **mock_env,
+                    "args": {
+                        "article_path": "articles/travel/visa-guide.md",
+                        "enable_web_verification": True,
+                        "dry_run": True,
+                    },
+                }
+            )
+        )
+        assert travel_res["archetype"] == "practical-field-guide"
+        assert travel_res["freshness_horizon"] == "6 months"
+
+        # 4. Legacy v1 fallback (`rubric_version: "1.0"`)
+        article_path.write_text(
+            "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body.\n",
+            encoding="utf-8",
+        )
+        handle_turns.clear()
+        phases_seen.clear()
+        v1_res = asyncio.run(
+            run_pipeline(
+                {
+                    **mock_env,
+                    "args": {
+                        "article_path": "articles/devops/sample-article.md",
+                        "rubric_version": "1.0",
+                        "dry_run": True,
+                    },
+                }
+            )
+        )
+        assert v1_res["rubric_version"] == "1.0"
+        assert v1_res["overall_before"] == 7.2
+        assert v1_res["overall_after"] == 8.0
         assert len(phases_seen) == 4
-        reviewer_turns = {k: v for k, v in handle_turns.items() if not k.startswith("Article Remediator")}
-        assert all(turns == 2 for turns in reviewer_turns.values()), f"Expected 2 turns per reviewer: {reviewer_turns}"
-        assert handle_turns["Article Remediator (sample-article)"] == 1
-        assert summary["repair_retries_used"] == 0
-        assert summary["overall_before"] == 7.2
-        assert summary["overall_after"] == 8.0
-        assert summary["overall_delta"] == "+0.8"
+        v1_report_text = generated_report.read_text(encoding="utf-8")
+        assert "## 5. Technical Architect & Repo Concept Review" in v1_report_text
 
-        # P2-2: Recoverable Turn 1 missing **Review:** header -> bounded Turn 2 repair succeeds
+        # 5. P2-2: Recoverable Turn 1 missing **Review:** header -> bounded Turn 2 repair succeeds
         article_path.write_text(
             "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body.\n",
             encoding="utf-8",
@@ -806,7 +1557,7 @@ def _run_self_test() -> None:
         assert handle_turns["Article Remediator (sample-article)"] == 2
         assert any("RETRY [1/1]" in ln for ln in logs_seen), f"Expected RETRY log, got {logs_seen}"
 
-        # P2-2: Persistent Stage 3 violation aborts after max-1 retry
+        # 6. P2-2: Persistent Stage 3 violation aborts after max-1 retry
         article_path.write_text(
             "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body.\n",
             encoding="utf-8",
@@ -822,18 +1573,7 @@ def _run_self_test() -> None:
             assert any("GATE_FAILED [retries_exhausted=1]" in ln for ln in logs_seen)
         remediator_mode["mode"] = "normal"
 
-        generated_report = tmp_root / "reviews" / "devops" / "sample-article-review.md"
-        assert generated_report.is_file(), "Stage 4 failed to write review report"
-        report_text = generated_report.read_text(encoding="utf-8")
-        for heading in (
-            "## 2. Before vs. After Scorecard (0–10)",
-            "## 3. Reader Mode Review",
-            "## 4. Subject Matter Expert (SME) Review",
-            "## 5. Technical Architect & Repo Concept Review",
-        ):
-            assert heading in report_text, f"Missing Check 7 heading: {heading}"
-
-        # Also exercise batch `article_paths` + configurable `reviewer_type` and `reviewer_model`
+        # 7. Batch `article_paths` + configurable `reviewer_type` and `reviewer_model`
         second_article = tmp_root / "articles" / "devops" / "second-article.md"
         second_article.write_text(
             "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body.\n",
@@ -864,7 +1604,7 @@ def _run_self_test() -> None:
         assert batch_res["processed_count"] == 2
         assert (tmp_root / "reviews" / "devops" / "second-article-review.md").is_file()
 
-        # Closed-loop Phase 8C triage test: scan -> pick -> review -> resolve -> verify_triage_integrity
+        # 8. Closed-loop Phase 8C triage test: scan -> pick -> review -> resolve -> verify_triage_integrity
         from manage_triage import (  # noqa: E402
             apply_verdicts,
             pick_triage_item,
@@ -925,7 +1665,8 @@ def _run_self_test() -> None:
 
         print(
             "✅ run_review_workflow.py self-test passed "
-            "(all 5 stages, Stage 3 mutation gate, batch article_paths, multi-turn handles, schemas, Check 7 report & triage resolve verified)."
+            "(Rubric v2.0 6-stage archetype routing, Stage 3.5 Subtractor trim turn, Devil's Advocate ceiling clamp, "
+            "Phase 11D web-verification flag, v1 fallback, Stage 3 mutation gate, batch article_paths & triage resolve verified)."
         )
 
 

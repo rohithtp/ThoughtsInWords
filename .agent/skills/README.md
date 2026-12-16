@@ -2,7 +2,7 @@
 
 Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../../articles/README.md) | [Ideas](../../ideas/README.md) | [Triage](../../triage/README.md) | [Reviews](../../reviews/README.md) | [Archive](../../archive/README.md) | [Changelog](../../articles/CHANGELOG.md) | [Rules](../rules/AGENTS.md)).
 
-`.agent/skills/` houses **10 skills** governed by [`.agent/rules/AGENTS.md`](../rules/AGENTS.md) (Invariants 1–5), typed via [`pyrightconfig.json`](../../pyrightconfig.json), and managed via [`pyproject.toml`](../../pyproject.toml) / [`requirements.txt`](../../requirements.txt): thin `SKILL.md` routers, `run_workflow` subagents, **18 JSON schemas** in [`schemas.py`](./review_article/scripts/schemas.py), 11 Python engines via [`run_python.sh`](./organize_readme/scripts/run_python.sh), and [`verify_links.sh`](../../verify_links.sh) (Checks 1–13) gating `jj` publication.
+`.agent/skills/` houses **10 skills** governed by [`.agent/rules/AGENTS.md`](../rules/AGENTS.md) (Invariants 1–5), typed via [`pyrightconfig.json`](../../pyrightconfig.json), and managed via [`pyproject.toml`](../../pyproject.toml) / [`requirements.txt`](../../requirements.txt): thin `SKILL.md` routers, `run_workflow` subagents, **21 JSON schemas** in [`schemas.py`](./review_article/scripts/schemas.py), 11 Python engines via [`run_python.sh`](./organize_readme/scripts/run_python.sh), and [`verify_links.sh`](../../verify_links.sh) (Checks 1–13) gating `jj` publication.
 
 ---
 
@@ -18,10 +18,10 @@ Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../.
 | **2** | **Agentic Compute & Orchestration** | `8.0` | Single-turn routing, peaking at `8.0` across parallel scouts/reviewers/analysts and disjoint content/retirement subagents. |
 | **3** | **State Mutation & Blast Radius** | `8.0` | Cross-repo blast radius across articles, archives, indexes, ledgers, and `jj`—guarded by `verify_*_mutation()` and single-writer engines. |
 | **4** | **DAG & Dependency Coupling** | `8.5` | Schema-driven DAG: `curate_ideas` → `create_article`, `triage_articles` → `retire`/`review`/`update`/`simplify` → `reconcile_indexes.py`. |
-| **5** | **Governance & Invariant Scale** | `9.5` | Centralized Invariants 1–5 (`AGENTS.md`), 12-param rubric, Hybrid Window `[NEW]`/`[UPDATED]` exclusivity, Checks 10–13. |
+| **5** | **Governance & Invariant Scale** | `9.5` | Centralized Invariants 1–5 (`AGENTS.md`), Rubric v2.0, `[NEW]`/`[UPDATED]` exclusivity, Checks 10–13. |
 | **6** | **Verification & Deterministic Gate** | `9.5` | Prevents broken links, badge drift, and bad handoffs via [`verify_links.sh`](../../verify_links.sh) (Checks 1–13) and 11 `--self-test` gates. |
 | **7** | **Dual-Audience Ergonomics** | `8.0` | Serves **human maintainers** (workflows, governance, VCS) and **AI agents** (intent routing, preconditions, schemas). |
-| **8** | **Maintenance & Drift Prevention** | `7.5` | Syncing 10 skills, 13 scripts, 18 schemas, 13 checks, and 9 plans creates drift risk, mitigated by centralized rules and single-writer engines. |
+| **8** | **Maintenance & Drift Prevention** | `7.5` | Syncing 10 skills, 13 scripts, 21 schemas, 13 checks, and 10 plans creates drift risk, mitigated by centralized rules and single-writer engines. |
 
 ### 1.2 Architectural Maturity Scorecard (`0–10`)
 
@@ -29,7 +29,7 @@ Control plane for **ThoughtsInWords** ([Root](../../README.md) | [Articles](../.
 
 | Skill | Det | Inv | Orch | Ver | Safe | Comp | Key Architectural Observation |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| [`review_article`](./review_article/SKILL.md) | `10.0` | `9.9` | `9.9` | `9.9` | `9.8` | **`9.9`** | 5-stage `run_review_workflow.py` (`r_reader`/`r_sme`/`r_arch`, batch, anti-inflation, Stage 3 gate). |
+| [`review_article`](./review_article/SKILL.md) | `10.0` | `9.9` | `9.9` | `9.9` | `9.8` | **`9.9`** | 6-stage `run_review_workflow.py` (Stage 0 gate, 4-archetype router, Stage 3.5 Subtractor, ceiling clamps). |
 | [`organize_readme`](./organize_readme/SKILL.md) | `9.9` | `9.9` | `9.6` | `9.9` | `9.8` | **`9.8`** | Single-writer `reconcile_indexes.py` + `manage_trails.py` (`INDEX_HANDOFF_SCHEMA`, `trails.json`, Checks 1–13). |
 | [`retire_article`](./retire_article/SKILL.md) | `9.7` | `9.8` | `9.6` | `9.9` | `9.6` | **`9.7`** | 4-stage `run_retire_workflow.py` (`archive`/`supersede`, sibling rewiring, Check 9). |
 | [`create_article`](./create_article/SKILL.md) | `9.6` | `9.6` | `9.6` | `9.8` | `9.4` | **`9.6`** | Scoped `run_content_workflow.py` (`mode="create"`, `idea_id`, `verify_article_mutation()`). |
@@ -89,8 +89,8 @@ flowchart TD
     RetireWF -.->|"chain_review=True"| Review
 
     subgraph FanOut["review_article: run_review_workflow.py"]
-        Reviewer["Stage 1 & 4 Handles (Reader, SME, Arch)"]
-        Remediator["Stage 2 & 3 Remediator + Stage 3 Gate"]
+        Reviewer["Stage 0 + Archetype Roles (<=4)"]
+        Remediator["Stage 3 Remediator + Stage 3.5 Subtractor"]
         Reviewer -->|"BEFORE_SCORECARD"| Remediator
         Remediator -->|"AFTER_SCORECARD + Check 7"| Reviewer
     end
@@ -146,7 +146,7 @@ flowchart TD
 * Runs single/batch (`workspace: "inherit"`) cleanup (`mode="simplify"`) via `run_content_workflow.py`, rejecting dropped links (`extract_markdown_links()`) and emitting `"Simplified"`.
 
 ### 3.6 [Review and Verify Article (`review_article`)](./review_article/SKILL.md)
-* 5-stage [`run_review_workflow.py`](./review_article/scripts/run_review_workflow.py) using [`rubric-and-repo-alignment.md`](./review_article/references/rubric-and-repo-alignment.md), [`report-template.md`](./review_article/resources/report-template.md), and [`schemas.py`](./review_article/scripts/schemas.py): read-only handles → `Article Remediator` + Stage 3 gate → anti-inflation + Check 7 → `reconcile_indexes.py`.
+* 6-stage [`run_review_workflow.py`](./review_article/scripts/run_review_workflow.py) (`v2.0`): Stage 0 gate & 4-archetype router → `<=4` read-only handles → Remediator + Stage 3.5 Subtractor → ceiling clamps + Check 7 → `reconcile_indexes.py`.
 
 ### 3.7 [Retire and Archive Article (`retire_article`)](./retire_article/SKILL.md)
 * 4-stage `archive`/`supersede` via [`run_retire_workflow.py`](./retire_article/scripts/run_retire_workflow.py): `Retirement Auditor`, optional pure-OSS replacement, `archive/<category>/<slug>.md` move + sibling rewiring, `verify_retirement_mutation()`, and `reconcile_indexes.py`.
@@ -219,7 +219,7 @@ Rules live in [`.agent/rules/AGENTS.md`](../rules/AGENTS.md); mutation gates in 
     │   ├── references/rubric-and-repo-alignment.md
     │   ├── resources/report-template.md
     │   └── scripts/
-    │       ├── schemas.py  # 18 schemas, gates & Check 7
+    │       ├── schemas.py  # 21 schemas, gates & Check 7
     │       └── run_review_workflow.py  # Stateful review pipeline
     ├── simplify_article/SKILL.md  # Router -> run_content_workflow.py
     ├── triage_articles/
@@ -235,7 +235,7 @@ Rules live in [`.agent/rules/AGENTS.md`](../rules/AGENTS.md); mutation gates in 
 
 ## 6. Architectural Plans & Roadmap (`plan/`)
 
-* **[Plans Index](../../plan/README.md):** Phases 1–10 overview & Pure Hybrid Control Plane.
+* **[Plans Index](../../plan/README.md):** Phases 1–11 overview & Pure Hybrid Control Plane.
 * **[Plan 01 — Capability & Scale](../../plan/01-skills-capability-and-scale-assessment.md):** Prompt audit, 8-param scale & 10-skill scorecard.
 * **[Plan 02 — Skills-to-Agents](../../plan/02-skills-to-agents-evaluation-and-architecture.md):** ROI, Option A/B/H/C matrices & hybrid topology.
 * **[Plan 03 — Phased Migration](../../plan/03-phased-migration-execution-plan.md):** Phases 1–10 (1–7C, 8–10B done), Checks 1–13.
@@ -245,3 +245,4 @@ Rules live in [`.agent/rules/AGENTS.md`](../rules/AGENTS.md); mutation gates in 
 * **[Plan 07 — Scale Recalibration](../../plan/07-skills-readme-scale-recalibration-and-remediation-plan.md):** `< 5` audit, `.agent/` baseline, `HP-1`–`4` & `MP-1`–`4`.
 * **[Plan 08 — Control-Plane Hardening](../../plan/08-control-plane-hardening-and-correctness-plan.md):** Phase 9 `P0`–`P2` (`fsync`, `flock`, retries, migrations, `scratch/`, Check 12).
 * **[Plan 09 — Arcs & Reading Trails](../../plan/09-arcs-and-cross-cutting-reading-trails-plan.md):** Phase 10A–10B `trails.json`, `manage_trails.py`, 13 Arcs + 9 Trails, Check 13.
+* **[Plan 10 — Rubric & Role Evolution](../../plan/10-review-rubric-and-role-evolution-plan.md):** Phase 11 `v2.0`, 4 archetypes, Subtractor, dual-format Check 7.

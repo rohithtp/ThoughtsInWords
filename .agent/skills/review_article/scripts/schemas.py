@@ -14,13 +14,14 @@ import argparse
 import contextlib
 import hashlib
 import importlib.util
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Generator, Mapping
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -71,7 +72,7 @@ def atomic_write_text(path: Path | str, content: str, encoding: str = "utf-8") -
 
 
 @contextlib.contextmanager
-def repo_write_lock(repo_root: Path | str, name: str = "control-plane") -> Iterator[Path]:
+def repo_write_lock(repo_root: Path | str, name: str = "control-plane") -> Generator[Path, None, None]:
     """Acquire an exclusive POSIX advisory lock (fcntl.flock) outside the repo working tree."""
     lock_dir = Path(tempfile.gettempdir()) / "thoughtsinwords-locks"
     lock_dir.mkdir(parents=True, exist_ok=True)
@@ -106,7 +107,7 @@ def safe_repo_path(repo_root: Path | str, rel_path: str) -> Path:
 
 def sanitize_inline_markdown(text: str) -> str:
     """Strip control chars, embedded newlines, and raw HTML tags from inline Markdown strings."""
-    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", str(text))
+    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
     cleaned = re.sub(r"[\r\n\t]+", " ", cleaned)
     cleaned = re.sub(r"</?[A-Za-z][^>]*>", "", cleaned)
     cleaned = re.sub(r" {2,}", " ", cleaned)
@@ -154,6 +155,8 @@ def build_python_cmd(*script_and_args: str) -> list[str]:
         return [uv_bin, "run", "--no-project", sys.executable, "-B", *script_and_args]
     return [sys.executable, "-B", *script_and_args]
 
+RUBRIC_VERSION = "2.0"
+
 PERSONA_ORDER = ["Reader Mode", "Subject Expert", "Technical Architect"]
 
 PERSONA_PARAM_IDS: dict[str, tuple[int, int, int, int]] = {
@@ -177,23 +180,277 @@ PARAMETER_NAMES: dict[int, str] = {
     12: "Repository Lifecycle & Standards Compliance",
 }
 
+V2_ROLE_SPECS: dict[str, dict[str, Any]] = {
+    "Reader Mode": {
+        "slug": "reader-mode-reviewer",
+        "prefix": "R",
+        "param_ids": (1, 2, 3, 4),
+    },
+    "Subject Expert": {
+        "slug": "subject-expert-reviewer",
+        "prefix": "S",
+        "param_ids": (5, 6, 7, 8),
+    },
+    "Technical Architect & Security": {
+        "slug": "technical-architect-reviewer",
+        "prefix": "A",
+        "param_ids": (13, 14, 15),
+    },
+    "OSS Licensing Auditor": {
+        "slug": "oss-licensing-auditor",
+        "prefix": "O",
+        "param_ids": (16, 17, 18),
+    },
+    "Garden Cartographer": {
+        "slug": "garden-cartographer-reviewer",
+        "prefix": "G",
+        "param_ids": (19, 20, 21),
+    },
+    "Human-Systems Reviewer": {
+        "slug": "human-systems-reviewer",
+        "prefix": "H",
+        "param_ids": (22, 23, 24),
+    },
+    "Devil's Advocate": {
+        "slug": "adversarial-critic-reviewer",
+        "prefix": "D",
+        "param_ids": (25, 26, 27),
+    },
+    "Evidence & Freshness Verifier": {
+        "slug": "evidence-freshness-verifier",
+        "prefix": "E",
+        "param_ids": (28, 29, 30),
+    },
+}
+
+V2_PARAMETER_NAMES: dict[int, str] = {
+    **PARAMETER_NAMES,
+    3: "Genre-Fit Visuals & Scannability",
+    13: "Architectural Soundness, NFRs & When NOT to Use",
+    14: "Security Boundaries, Threat Model & Day-2 Resilience",
+    15: "Rollback Symmetry, Blast Radius & Socio-Technical Realism",
+    16: "OSI License & SPDX Verification",
+    17: "Digital Sovereignty, Portability & Exit Costs",
+    18: "Scope & Licensing Note Applicability",
+    19: "Digital Garden Interconnectivity (`2–3` Related Links + Inline Bridges)",
+    20: "Arc & Cross-Cutting Trail Placement (`articles/trails.json`)",
+    21: "Corpus Canon Coherence & Follow-Up Signals",
+    22: "Inner Architecture & Emotional Signal Fidelity",
+    23: "Structural Constraints & Pragmatic Resilience",
+    24: "Human Boundaries, Agency & Honest Disclaimers",
+    25: "Steelmanned Counter-Argument & Thesis Resilience",
+    26: "Engineer's Philosophy Anti-Oversimplification",
+    27: "Epistemic Humility, Hidden Assumptions & Falsifiability",
+    28: "Claim-to-Source Grounding & Primary Evidence",
+    29: "Temporal Framing & Volatility Hygiene",
+    30: "External Verification & Decay-Horizon Readiness",
+}
+
+ARCHETYPE_PROFILES: dict[str, dict[str, Any]] = {
+    "systems-tooling": {
+        "roles": (
+            "Reader Mode",
+            "Subject Expert",
+            "Technical Architect & Security",
+            "OSS Licensing Auditor",
+        ),
+        "requires_oss_default": True,
+        "mermaid_policy": "recommended_for_architecture",
+    },
+    "reflective-philosophical": {
+        "roles": (
+            "Reader Mode",
+            "Human-Systems Reviewer",
+            "Devil's Advocate",
+            "Garden Cartographer",
+        ),
+        "requires_oss_default": False,
+        "mermaid_policy": "optional_vetoed_on_fables",
+    },
+    "practical-field-guide": {
+        "roles": (
+            "Reader Mode",
+            "Subject Expert",
+            "Human-Systems Reviewer",
+            "Evidence & Freshness Verifier",
+        ),
+        "requires_oss_default": False,
+        "mermaid_policy": "optional_process_only",
+    },
+    "comparative-licensing": {
+        "roles": (
+            "Reader Mode",
+            "OSS Licensing Auditor",
+            "Devil's Advocate",
+            "Technical Architect & Security",
+        ),
+        "requires_oss_default": True,
+        "mermaid_policy": "optional_decision_flow",
+    },
+}
+
+ALL_REVIEW_PERSONAS: list[str] = list(
+    dict.fromkeys([*PERSONA_ORDER, *V2_ROLE_SPECS.keys()])
+)
+
+SCOPE_LICENSING_NOTE_TEXT = (
+    "> **Scope & Licensing Note:** This article strictly covers pure open-source systems. "
+    "Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included."
+)
+
+REVIEW_FOLLOWUP_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["target_ledger", "summary", "suggested_target", "freshness_horizon"],
+    "properties": {
+        "target_ledger": {"type": "string", "enum": ["ideas", "triage", "trails"]},
+        "summary": {"type": "string", "minLength": 5},
+        "suggested_target": {"type": "string", "minLength": 1},
+        "freshness_horizon": {"type": ["string", "null"]},
+    },
+}
+
+PREFLIGHT_GATE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "schema_version",
+        "article_path",
+        "category",
+        "slug",
+        "word_count",
+        "archetype",
+        "archetype_reason",
+        "compliance_gate",
+        "compliance_findings",
+        "requires_oss_mandate",
+        "has_scope_licensing_note",
+        "active_roles",
+        "static_signals",
+    ],
+    "properties": {
+        "schema_version": {"type": "integer", "minimum": 1},
+        "article_path": {
+            "type": "string",
+            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "category": {"type": "string", "minLength": 1},
+        "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "word_count": {"type": "integer", "minimum": 0},
+        "archetype": {
+            "type": "string",
+            "enum": list(ARCHETYPE_PROFILES.keys()),
+        },
+        "archetype_reason": {"type": "string", "minLength": 3},
+        "compliance_gate": {"type": "string", "enum": ["PASS", "FAIL"]},
+        "compliance_findings": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "requires_oss_mandate": {"type": "boolean"},
+        "has_scope_licensing_note": {"type": "boolean"},
+        "active_roles": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 4,
+            "items": {"type": "string", "enum": list(V2_ROLE_SPECS.keys())},
+        },
+        "static_signals": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": [
+                "fenced_code_blocks",
+                "has_mermaid",
+                "has_references_section",
+                "has_related_articles",
+                "related_articles_count",
+                "outbound_article_links",
+                "trails_membership",
+                "volatile_date_mentions",
+                "software_tool_signals",
+            ],
+            "properties": {
+                "fenced_code_blocks": {"type": "integer", "minimum": 0},
+                "has_mermaid": {"type": "boolean"},
+                "has_references_section": {"type": "boolean"},
+                "has_related_articles": {"type": "boolean"},
+                "related_articles_count": {"type": "integer", "minimum": 0},
+                "outbound_article_links": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                },
+                "trails_membership": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                },
+                "volatile_date_mentions": {"type": "integer", "minimum": 0},
+                "software_tool_signals": {"type": "integer", "minimum": 0},
+            },
+        },
+    },
+}
+
+SUBTRACTOR_AUDIT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "persona",
+        "bloat_flag",
+        "voice_preservation_score",
+        "word_count_before",
+        "word_count_after",
+        "word_delta_pct",
+        "genre_fit_ok",
+        "redundancy_findings",
+        "trim_recommendations",
+        "summary",
+    ],
+    "properties": {
+        "persona": {"type": "string", "enum": ["Voice & Anti-Bloat Editor"]},
+        "bloat_flag": {"type": "boolean"},
+        "voice_preservation_score": {"type": "number", "minimum": 0.0, "maximum": 10.0},
+        "word_count_before": {"type": "integer", "minimum": 0},
+        "word_count_after": {"type": "integer", "minimum": 0},
+        "word_delta_pct": {"type": "number"},
+        "genre_fit_ok": {"type": "boolean"},
+        "redundancy_findings": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "trim_recommendations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["id", "target_section", "change"],
+                "properties": {
+                    "id": {"type": "string", "pattern": "^V-[0-9]{2}$"},
+                    "target_section": {"type": "string", "minLength": 1},
+                    "change": {"type": "string", "minLength": 3},
+                },
+            },
+        },
+        "summary": {"type": "string", "minLength": 5},
+    },
+}
+
 BEFORE_SCORECARD_SCHEMA: dict[str, Any] = {
     "type": "object",
     "required": ["persona", "scores", "strengths", "gaps", "recommendations"],
     "properties": {
         "persona": {
             "type": "string",
-            "enum": ["Reader Mode", "Subject Expert", "Technical Architect"],
+            "enum": ALL_REVIEW_PERSONAS,
         },
         "scores": {
             "type": "array",
-            "minItems": 4,
+            "minItems": 3,
             "maxItems": 4,
             "items": {
                 "type": "object",
                 "required": ["param_id", "name", "score", "rationale"],
                 "properties": {
-                    "param_id": {"type": "integer", "minimum": 1, "maximum": 12},
+                    "param_id": {"type": "integer", "minimum": 1, "maximum": 30},
                     "name": {"type": "string"},
                     "score": {"type": "number", "minimum": 0.0, "maximum": 10.0},
                     "rationale": {"type": "string"},
@@ -215,9 +472,19 @@ BEFORE_SCORECARD_SCHEMA: dict[str, Any] = {
             "type": "object",
             "properties": {
                 "logic_and_emotion": {"type": "string"},
+                "inner_architecture_and_presence": {"type": "string"},
                 "engineers_philosophy_check": {"type": "string"},
                 "interconnectivity_and_metadata": {"type": "string"},
+                "sovereignty_and_connective_tissue": {"type": "string"},
             },
+        },
+        "review_followups": {
+            "type": "array",
+            "items": REVIEW_FOLLOWUP_SCHEMA,
+        },
+        "freshness_horizon": {
+            "type": "string",
+            "enum": ["6 months", "12 months", "evergreen"],
         },
         "recommendations": {
             "type": "array",
@@ -233,8 +500,8 @@ BEFORE_SCORECARD_SCHEMA: dict[str, Any] = {
                     "invariant1_violation",
                 ],
                 "properties": {
-                    "id": {"type": "string", "pattern": "^(R|S|A)-[0-9]{2}$"},
-                    "param_id": {"type": "integer", "minimum": 1, "maximum": 12},
+                    "id": {"type": "string", "pattern": "^(R|S|A|G|O|H|D|E|V)-[0-9]{2}$"},
+                    "param_id": {"type": "integer", "minimum": 1, "maximum": 30},
                     "priority": {
                         "type": "string",
                         "enum": ["Critical", "High", "Medium", "Low"],
@@ -275,7 +542,7 @@ REMEDIATION_RESULT_SCHEMA: dict[str, Any] = {
         "changelog_summary": {"type": "string"},
         "applied_recommendation_ids": {
             "type": "array",
-            "items": {"type": "string", "pattern": "^(R|S|A)-[0-9]{2}$"},
+            "items": {"type": "string", "pattern": "^(R|S|A|G|O|H|D|E|V)-[0-9]{2}$"},
         },
     },
 }
@@ -291,17 +558,17 @@ AFTER_SCORECARD_SCHEMA: dict[str, Any] = {
     "properties": {
         "persona": {
             "type": "string",
-            "enum": ["Reader Mode", "Subject Expert", "Technical Architect"],
+            "enum": ALL_REVIEW_PERSONAS,
         },
         "scores": {
             "type": "array",
-            "minItems": 4,
+            "minItems": 3,
             "maxItems": 4,
             "items": {
                 "type": "object",
                 "required": ["param_id", "score", "key_improvement_applied"],
                 "properties": {
-                    "param_id": {"type": "integer", "minimum": 1, "maximum": 12},
+                    "param_id": {"type": "integer", "minimum": 1, "maximum": 30},
                     "score": {"type": "number", "minimum": 0.0, "maximum": 10.0},
                     "key_improvement_applied": {"type": "string"},
                 },
@@ -312,6 +579,14 @@ AFTER_SCORECARD_SCHEMA: dict[str, Any] = {
             "minItems": 1,
             "items": {"type": "string"},
         },
+        "review_followups": {
+            "type": "array",
+            "items": REVIEW_FOLLOWUP_SCHEMA,
+        },
+        "freshness_horizon": {
+            "type": "string",
+            "enum": ["6 months", "12 months", "evergreen"],
+        },
         "recommendation_outcomes": {
             "type": "array",
             "minItems": 1,
@@ -319,7 +594,7 @@ AFTER_SCORECARD_SCHEMA: dict[str, Any] = {
                 "type": "object",
                 "required": ["id", "status", "article_section_updated"],
                 "properties": {
-                    "id": {"type": "string", "pattern": "^(R|S|A)-[0-9]{2}$"},
+                    "id": {"type": "string", "pattern": "^(R|S|A|G|O|H|D|E|V)-[0-9]{2}$"},
                     "status": {"type": "string", "enum": ["Applied", "Deferred"]},
                     "article_section_updated": {"type": "string"},
                 },
@@ -1669,6 +1944,298 @@ def validate_triage_item_invariants(item: dict[str, Any], path: str = "$.triage_
         raise SchemaValidationError(f"{path}: status {status!r} requires non-null target_skill")
 
 
+def migrate_review_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Normalize v1 philosophy_alignment_notes aliases to Dec 2026 keys without dropping legacy fields."""
+    out = dict(payload)
+    notes = out.get("philosophy_alignment_notes")
+    if isinstance(notes, dict):
+        migrated_notes = dict(notes)
+        if (
+            "logic_and_emotion" in migrated_notes
+            and "inner_architecture_and_presence" not in migrated_notes
+        ):
+            migrated_notes["inner_architecture_and_presence"] = migrated_notes["logic_and_emotion"]
+        if (
+            "interconnectivity_and_metadata" in migrated_notes
+            and "sovereignty_and_connective_tissue" not in migrated_notes
+        ):
+            migrated_notes["sovereignty_and_connective_tissue"] = migrated_notes[
+                "interconnectivity_and_metadata"
+            ]
+        out["philosophy_alignment_notes"] = migrated_notes
+    return out
+
+
+def count_words(markdown_text: str) -> int:
+    """Count prose/content words outside fenced code blocks."""
+    cleaned = _strip_code_blocks(markdown_text)
+    return len(re.findall(r"\b\w+\b", cleaned))
+
+
+def check_liquid_safety(markdown_text: str) -> list[str]:
+    """Verify Jekyll/GitHub Pages Liquid safety (Check 12 parity)."""
+    findings: list[str] = []
+    liquid_token_re = re.compile(r"\{%-?\s*(raw|endraw)\s*-?%\}|\{%|\{\{")
+    in_raw = False
+    raw_open_line = 0
+    for m in liquid_token_re.finditer(markdown_text):
+        line_no = markdown_text.count("\n", 0, m.start()) + 1
+        tag_kind = m.group(1)
+        if tag_kind == "raw":
+            if in_raw:
+                findings.append(f"Nested Liquid raw tag at line {line_no} (already opened at line {raw_open_line}).")
+            else:
+                in_raw = True
+                raw_open_line = line_no
+        elif tag_kind == "endraw":
+            if not in_raw:
+                findings.append(f"Unmatched Liquid endraw tag at line {line_no}.")
+            else:
+                in_raw = False
+                raw_open_line = 0
+        elif not in_raw:
+            snippet = markdown_text[m.start() : m.start() + 30].replace("\n", " ")
+            findings.append(f"Unguarded Liquid delimiter at line {line_no}: {snippet!r}.")
+    if in_raw:
+        findings.append(f"Unclosed Liquid raw tag opened at line {raw_open_line}.")
+    return findings
+
+
+def _count_fenced_code_blocks(markdown_text: str) -> tuple[int, bool]:
+    """Count fenced code blocks and detect Mermaid diagram blocks."""
+    blocks = re.findall(
+        r"^[ \t]*(?:`{3,}|~{3,})([^\n]*)\n.*?^[ \t]*(?:`{3,}|~{3,})[ \t]*$",
+        markdown_text,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    has_mermaid = any(lang.strip().lower().startswith("mermaid") for lang in blocks)
+    return len(blocks), has_mermaid
+
+
+def _read_trails_membership(repo_root: Path, article_rel_path: str) -> list[str]:
+    """Return sorted ARC-XX and TRAIL-XX IDs containing article_rel_path in articles/trails.json."""
+    trails_path = repo_root / "articles" / "trails.json"
+    if not trails_path.is_file():
+        return []
+    try:
+        data = json.loads(trails_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    membership: list[str] = []
+    for arc in data.get("arcs", []):
+        if article_rel_path in arc.get("articles", []):
+            membership.append(str(arc.get("id", "")))
+    for trail in data.get("trails", []):
+        if article_rel_path in trail.get("articles", []):
+            membership.append(str(trail.get("id", "")))
+    return sorted(m for m in membership if m)
+
+
+def run_preflight_gate(
+    repo_root: Path | str,
+    article_rel_path: str,
+    *,
+    archetype_override: str | None = None,
+    roles_override: list[str] | None = None,
+    check_post_review_headers: bool = False,
+) -> dict[str, Any]:
+    """Execute Stage 0 deterministic compliance checks, static signals, and archetype routing."""
+    root = Path(repo_root)
+    rel_norm = article_rel_path.strip().removeprefix("./")
+    abs_article = safe_repo_path(root, rel_norm)
+    if not abs_article.is_file():
+        raise FileNotFoundError(f"Target article does not exist on disk: {abs_article}")
+
+    m = re.match(r"^articles/([a-z0-9-]+)/([a-z0-9-]+)\.md$", rel_norm)
+    if not m:
+        raise SchemaValidationError(
+            f"Article path must match Invariant 2 'articles/<category>/<kebab-case>.md', got {article_rel_path!r}"
+        )
+    category, slug = m.group(1), m.group(2)
+
+    text = abs_article.read_text(encoding="utf-8")
+    findings: list[str] = []
+
+    head = text[:2500]
+    if not re.search(r"^#\s+.+?$", head, flags=re.MULTILINE):
+        findings.append("Missing top-level '# Title' heading.")
+
+    date_m = re.search(r"^\*\*Date:\*\*\s*(.+?)\s*$", head, flags=re.MULTILINE)
+    if not date_m:
+        findings.append("Missing immutable '**Date:** Month Day, Year' header.")
+    else:
+        try:
+            datetime.strptime(date_m.group(1).strip(), "%B %d, %Y")
+        except ValueError:
+            findings.append(f"Invalid '**Date:**' format {date_m.group(1).strip()!r}.")
+
+    if check_post_review_headers:
+        lu_m = re.search(r"^\*\*Last Updated:\*\*\s*(.+?)\s*$", head, flags=re.MULTILINE)
+        if not lu_m:
+            findings.append("Missing '**Last Updated:** Month Day, Year' header.")
+        else:
+            try:
+                datetime.strptime(lu_m.group(1).strip(), "%B %d, %Y")
+            except ValueError:
+                findings.append(f"Invalid '**Last Updated:**' format {lu_m.group(1).strip()!r}.")
+        if not re.search(
+            r"^\*\*Review:\*\*\s*\[[^\]]+\]\([^)]+-review\.md\)\s*$",
+            head,
+            flags=re.MULTILINE,
+        ):
+            findings.append("Missing '**Review:** [Expert & Architecture Review Report](../../reviews/<category>/<slug>-review.md)' header.")
+
+    cleaned_headings = _strip_code_blocks(text)
+    cl_m = re.search(r"^## Changelog\s*$", cleaned_headings, flags=re.MULTILINE)
+    rel_m = re.search(r"^## Related Articles\s*$", cleaned_headings, flags=re.MULTILINE)
+    ref_m = re.search(r"^## References\s*$", cleaned_headings, flags=re.MULTILINE)
+    if not cl_m:
+        findings.append("Missing bottom '## Changelog' section.")
+    else:
+        after_cl = cleaned_headings[cl_m.end():]
+        trailing_h2 = re.search(r"^##\s+(.+)$", after_cl, flags=re.MULTILINE)
+        if trailing_h2:
+            findings.append(
+                f"'## Changelog' must be the bottom-most section (found '## {trailing_h2.group(1).strip()}' after it)."
+            )
+        if not re.search(r"^\s*[-*]\s+\*\*[^*]+:\*\*\s+.+$", after_cl, flags=re.MULTILINE):
+            findings.append("'## Changelog' lacks a '- **Mon DD, YYYY:** <summary>' entry.")
+        if rel_m and rel_m.start() > cl_m.start():
+            findings.append("'## Related Articles' must precede '## Changelog'.")
+        if ref_m and ref_m.start() > cl_m.start():
+            findings.append("'## References' must precede '## Changelog'.")
+    if rel_m and ref_m and rel_m.start() > ref_m.start():
+        findings.append("'## Related Articles' must precede '## References' per Invariant 3.")
+
+    findings.extend(check_liquid_safety(text))
+
+    all_links = extract_markdown_links(text)
+    article_dir = Path("articles") / category
+    outbound_article_links: list[str] = []
+    for link in sorted(all_links):
+        if link.startswith(("http://", "https://", "mailto:")):
+            continue
+        norm_target = os.path.normpath(os.path.join(article_dir.as_posix(), link)).replace("\\", "/")
+        if norm_target == "scratch" or norm_target.startswith("scratch/"):
+            findings.append(f"Published article links into unvalidated scratch/ zone: {link}")
+        if norm_target.startswith("articles/") and norm_target.endswith(".md") and norm_target != rel_norm:
+            outbound_article_links.append(norm_target)
+
+    related_count = 0
+    if rel_m:
+        rel_end = ref_m.start() if ref_m else (cl_m.start() if cl_m else len(cleaned_headings))
+        rel_block = cleaned_headings[rel_m.end() : rel_end]
+        related_count = len(re.findall(r"\[[^\]]+\]\([^)]+\.md(?:#[^)]+)?\)", rel_block))
+
+    fenced_blocks, has_mermaid = _count_fenced_code_blocks(text)
+    prose_without_code = _strip_code_blocks(text)
+    volatile_date_mentions = len(
+        re.findall(r"\b(?:202[4-9]|203[0-5]|v?\d+\.\d+(?:\.\d+)?)\b", prose_without_code)
+    )
+    tool_signal_matches = re.findall(
+        r"\b(?:Apache-2\.0|GPL-\d(?:\.\d)?(?:-or-later)?|LGPL-\d(?:\.\d)?(?:-or-later)?|"
+        r"BSD-[23]-Clause|MIT\b|ISC\b|MPL-2\.0|SPDX|CLI|SDK|Docker|Kubernetes|Helm|"
+        r"Prometheus|OpenTelemetry|OTLP|Terraform|PostgreSQL|Redis|Kafka|React|Neovim|"
+        r"WezTerm|Python|Rust|Golang|OpenAPI|OAuth|OIDC|Cosign|TUF|OSTree|Flatpak|Nix)\b",
+        prose_without_code,
+    )
+    software_tool_signals = len(tool_signal_matches)
+
+    has_scope_note = SCOPE_LICENSING_NOTE_TEXT in text
+    word_count = count_words(text)
+    trails_membership = _read_trails_membership(root, rel_norm)
+
+    if archetype_override is not None:
+        if archetype_override not in ARCHETYPE_PROFILES:
+            raise SchemaValidationError(
+                f"Invalid archetype_override {archetype_override!r}; expected one of {list(ARCHETYPE_PROFILES.keys())}"
+            )
+        archetype = archetype_override
+        archetype_reason = f"Explicit archetype override '{archetype_override}'."
+    elif category == "licensing":
+        archetype = "comparative-licensing"
+        archetype_reason = "Category 'licensing' defaults to comparative-licensing."
+    elif category in {"travel", "environment"}:
+        archetype = "practical-field-guide"
+        archetype_reason = f"Category '{category}' defaults to practical-field-guide."
+    elif category == "philosophy":
+        archetype = "reflective-philosophical"
+        archetype_reason = "Category 'philosophy' defaults to reflective-philosophical."
+    elif category == "design":
+        if fenced_blocks >= 1 or software_tool_signals >= 2 or has_mermaid:
+            archetype = "systems-tooling"
+            archetype_reason = (
+                f"Category 'design' classified as systems-tooling "
+                f"(code_blocks={fenced_blocks}, tool_signals={software_tool_signals}, mermaid={has_mermaid})."
+            )
+        else:
+            archetype = "reflective-philosophical"
+            archetype_reason = "Category 'design' without heavy tooling signals defaults to reflective-philosophical."
+    elif (
+        ("vs" in slug.split("-") or "comparison" in slug or "licensing" in slug)
+        and software_tool_signals >= 2
+        and "|" in prose_without_code
+    ):
+        archetype = "comparative-licensing"
+        archetype_reason = f"Category '{category}' matched comparative decision-matrix heuristics."
+    else:
+        archetype = "systems-tooling"
+        archetype_reason = f"Category '{category}' defaults to systems-tooling."
+
+    profile = ARCHETYPE_PROFILES[archetype]
+    requires_oss_mandate = bool(profile["requires_oss_default"]) or (
+        fenced_blocks >= 2 or software_tool_signals >= 3
+    )
+
+    if roles_override is not None:
+        cleaned_roles = [r.strip() for r in roles_override if r.strip()]
+        if len(cleaned_roles) < 3 or len(cleaned_roles) > 4:
+            raise SchemaValidationError(
+                f"roles_override must select 3–4 roles, got {len(cleaned_roles)}: {cleaned_roles}"
+            )
+        if len(set(cleaned_roles)) != len(cleaned_roles):
+            raise SchemaValidationError(f"roles_override contains duplicate roles: {cleaned_roles}")
+        invalid_roles = [r for r in cleaned_roles if r not in V2_ROLE_SPECS]
+        if invalid_roles:
+            raise SchemaValidationError(f"Unknown v2 role(s) in roles_override: {invalid_roles}")
+        active_roles = cleaned_roles
+    else:
+        active_roles = list(profile["roles"])
+        if requires_oss_mandate and "OSS Licensing Auditor" not in active_roles:
+            active_roles[-1] = "OSS Licensing Auditor"
+
+    if requires_oss_mandate and not has_scope_note:
+        findings.append("Missing verbatim Invariant 1 'Scope & Licensing Note' callout.")
+
+    payload = {
+        "schema_version": 1,
+        "article_path": rel_norm,
+        "category": category,
+        "slug": slug,
+        "word_count": word_count,
+        "archetype": archetype,
+        "archetype_reason": archetype_reason,
+        "compliance_gate": "PASS" if not findings else "FAIL",
+        "compliance_findings": findings,
+        "requires_oss_mandate": requires_oss_mandate,
+        "has_scope_licensing_note": has_scope_note,
+        "active_roles": active_roles,
+        "static_signals": {
+            "fenced_code_blocks": fenced_blocks,
+            "has_mermaid": has_mermaid,
+            "has_references_section": bool(ref_m),
+            "has_related_articles": bool(rel_m),
+            "related_articles_count": related_count,
+            "outbound_article_links": outbound_article_links,
+            "trails_membership": trails_membership,
+            "volatile_date_mentions": volatile_date_mentions,
+            "software_tool_signals": software_tool_signals,
+        },
+    }
+    validate_against_schema(payload, PREFLIGHT_GATE_SCHEMA, "preflight_gate")
+    return payload
+
+
 def format_delta(before: float, after: float) -> str:
     """Format a signed 1-decimal delta cleanly without -0.0 artifacts."""
     diff = round(after - before, 1)
@@ -1681,21 +2248,30 @@ def _index_persona_payloads(
     payloads: list[dict[str, Any]],
     schema: dict[str, Any],
     label: str,
+    expected_order: list[str] | None = None,
+    param_map: Mapping[str, tuple[int, ...]] | None = None,
 ) -> dict[str, dict[str, Any]]:
+    order = expected_order if expected_order is not None else PERSONA_ORDER
+    pmap: Mapping[str, tuple[int, ...]] = (
+        param_map if param_map is not None else PERSONA_PARAM_IDS
+    )
     by_persona: dict[str, dict[str, Any]] = {}
-    for payload in payloads:
+    for raw_payload in payloads:
+        payload = migrate_review_payload(raw_payload)
         validate_against_schema(payload, schema, label)
         persona = payload["persona"]
         if persona in by_persona:
             raise SchemaValidationError(f"{label}: duplicate persona {persona!r}")
-        expected_ids = set(PERSONA_PARAM_IDS[persona])
+        if persona not in pmap:
+            raise SchemaValidationError(f"{label}: unexpected persona {persona!r} for expected {order}")
+        expected_ids = set(pmap[persona])
         actual_ids = {item["param_id"] for item in payload["scores"]}
         if actual_ids != expected_ids:
             raise SchemaValidationError(
                 f"{label}.{persona}: expected param_ids {sorted(expected_ids)}, got {sorted(actual_ids)}"
             )
         by_persona[persona] = payload
-    missing = [p for p in PERSONA_ORDER if p not in by_persona]
+    missing = [p for p in order if p not in by_persona]
     if missing:
         raise SchemaValidationError(f"{label}: missing personas {missing}")
     return by_persona
@@ -1704,43 +2280,90 @@ def _index_persona_payloads(
 def compute_scorecard(
     before_list: list[dict[str, Any]],
     after_list: list[dict[str, Any]],
+    *,
+    active_roles: list[str] | None = None,
+    post_compliance_gate: str | None = None,
+    subtractor_audit: dict[str, Any] | None = None,
+    enable_web_verification: bool = False,
+    rubric_version: str | None = None,
 ) -> dict[str, Any]:
-    """Validate Stage 1/Stage 4 payloads, enforce anti-inflation clamping,
+    """Validate Stage 1/Stage 4 payloads, enforce anti-inflation & ceiling clamps,
     and deterministically compute parameter rows, sub-averages, composite scores, and deltas.
     """
-    before_by_persona = _index_persona_payloads(before_list, BEFORE_SCORECARD_SCHEMA, "before")
-    after_by_persona = _index_persona_payloads(after_list, AFTER_SCORECARD_SCHEMA, "after")
+    before_personas = {p.get("persona") for p in before_list if isinstance(p, dict)}
+    is_v2 = bool(
+        rubric_version == RUBRIC_VERSION
+        or active_roles is not None
+        or post_compliance_gate is not None
+        or subtractor_audit is not None
+        or (before_personas and before_personas != set(PERSONA_ORDER))
+    )
+
+    param_map: Mapping[str, tuple[int, ...]]
+    if is_v2:
+        roles_order = list(active_roles) if active_roles else [p["persona"] for p in before_list]
+        for role in roles_order:
+            if role not in V2_ROLE_SPECS:
+                raise SchemaValidationError(f"Unknown v2 review role: {role!r}")
+        param_map = {
+            role: tuple(V2_ROLE_SPECS[role]["param_ids"]) for role in roles_order
+        }
+        param_names = V2_PARAMETER_NAMES
+        resolved_version = RUBRIC_VERSION
+    else:
+        roles_order = list(PERSONA_ORDER)
+        param_map = PERSONA_PARAM_IDS
+        param_names = PARAMETER_NAMES
+        resolved_version = "1.0"
+
+    before_by_persona = _index_persona_payloads(
+        before_list, BEFORE_SCORECARD_SCHEMA, "before", expected_order=roles_order, param_map=param_map
+    )
+    after_by_persona = _index_persona_payloads(
+        after_list, AFTER_SCORECARD_SCHEMA, "after", expected_order=roles_order, param_map=param_map
+    )
 
     outcome_by_id: dict[str, dict[str, str]] = {}
-    for persona in PERSONA_ORDER:
+    for persona in roles_order:
         for outcome in after_by_persona[persona]["recommendation_outcomes"]:
             outcome_by_id[outcome["id"]] = outcome
 
-    # Group Stage 1 recommendations by parameter to enforce anti-inflation clamping.
-    recs_by_param: dict[int, list[dict[str, Any]]] = {pid: [] for pid in range(1, 13)}
+    all_param_ids = [pid for persona in roles_order for pid in param_map[persona]]
+    recs_by_param: dict[int, list[dict[str, Any]]] = {pid: [] for pid in all_param_ids}
     all_recommendations: list[dict[str, Any]] = []
-    for persona in PERSONA_ORDER:
+    for persona in roles_order:
         for rec in before_by_persona[persona]["recommendations"]:
-            recs_by_param[rec["param_id"]].append(rec)
+            pid = rec["param_id"]
+            if pid not in recs_by_param:
+                recs_by_param[pid] = []
+            recs_by_param[pid].append(rec)
             all_recommendations.append({"persona": persona, **rec})
 
     parameters: list[dict[str, Any]] = []
     persona_summaries: dict[str, dict[str, Any]] = {}
     anti_inflation_clamps: list[dict[str, Any]] = []
+    ceiling_gates_triggered: list[str] = []
 
-    for persona in PERSONA_ORDER:
+    bloat_active = bool(subtractor_audit and subtractor_audit.get("bloat_flag"))
+    if bloat_active:
+        ceiling_gates_triggered.append(
+            "Stage 3.5 Subtractor bloat_flag=true: Reader Mode Params 1–2 capped <= 8.0 and Overall After capped <= 8.5."
+        )
+
+    for persona in roles_order:
         before_scores = {s["param_id"]: s for s in before_by_persona[persona]["scores"]}
         after_scores = {s["param_id"]: s for s in after_by_persona[persona]["scores"]}
 
         p_before_vals: list[float] = []
         p_after_vals: list[float] = []
 
-        for pid in PERSONA_PARAM_IDS[persona]:
+        for pid in param_map[persona]:
             b_val = round(float(before_scores[pid]["score"]), 1)
             raw_a_val = round(float(after_scores[pid]["score"]), 1)
             a_val = raw_a_val
+            clamp_notes: list[str] = []
 
-            param_recs = recs_by_param[pid]
+            param_recs = recs_by_param.get(pid, [])
             if param_recs:
                 statuses = [
                     outcome_by_id.get(r["id"], {}).get("status", "Deferred")
@@ -1748,6 +2371,7 @@ def compute_scorecard(
                 ]
                 if all(st == "Deferred" for st in statuses) and a_val > b_val:
                     a_val = b_val
+                    clamp_notes.append("Score held at Before baseline: linked recommendations Deferred.")
                     anti_inflation_clamps.append(
                         {
                             "param_id": pid,
@@ -1758,17 +2382,47 @@ def compute_scorecard(
                         }
                     )
 
+            if is_v2 and pid == 30 and not enable_web_verification and a_val > 9.0:
+                prev_val = a_val
+                a_val = 9.0
+                clamp_notes.append("Capped <= 9.0 in offline verification mode.")
+                anti_inflation_clamps.append(
+                    {
+                        "param_id": pid,
+                        "persona": persona,
+                        "raw_after": prev_val,
+                        "clamped_after": a_val,
+                        "reason": "Offline verification mode caps Param 30 at <= 9.0.",
+                    }
+                )
+                if "Offline Param 30 citation cap <= 9.0." not in ceiling_gates_triggered:
+                    ceiling_gates_triggered.append("Offline Param 30 citation cap <= 9.0.")
+
+            if bloat_active and pid in {1, 2} and a_val > 8.0:
+                prev_val = a_val
+                a_val = 8.0
+                clamp_notes.append("Capped <= 8.0 due to Stage 3.5 Subtractor bloat_flag.")
+                anti_inflation_clamps.append(
+                    {
+                        "param_id": pid,
+                        "persona": persona,
+                        "raw_after": prev_val,
+                        "clamped_after": a_val,
+                        "reason": "Stage 3.5 Subtractor bloat_flag=true caps Reader Mode Params 1–2 at <= 8.0.",
+                    }
+                )
+
             p_before_vals.append(b_val)
             p_after_vals.append(a_val)
             improvement_note = after_scores[pid]["key_improvement_applied"].strip()
-            if a_val == b_val and any(c["param_id"] == pid for c in anti_inflation_clamps):
-                improvement_note = f"{improvement_note} *(Score held at Before baseline: linked recommendations Deferred.)*"
+            if clamp_notes:
+                improvement_note = f"{improvement_note} *({' '.join(clamp_notes)})*"
 
             parameters.append(
                 {
                     "param_id": pid,
                     "persona": persona,
-                    "name": PARAMETER_NAMES[pid],
+                    "name": param_names[pid],
                     "before": b_val,
                     "after": a_val,
                     "delta": format_delta(b_val, a_val),
@@ -1777,16 +2431,67 @@ def compute_scorecard(
                 }
             )
 
-        sub_before = round(sum(p_before_vals) / 4.0, 1)
-        sub_after = round(sum(p_after_vals) / 4.0, 1)
+        sub_before = round(sum(p_before_vals) / float(len(p_before_vals)), 1)
+        sub_after = round(sum(p_after_vals) / float(len(p_after_vals)), 1)
         persona_summaries[persona] = {
             "before": sub_before,
             "after": sub_after,
             "delta": format_delta(sub_before, sub_after),
         }
 
-    overall_before = round(sum(row["before"] for row in parameters) / 12.0, 1)
-    overall_after = round(sum(row["after"] for row in parameters) / 12.0, 1)
+    overall_before = round(sum(row["before"] for row in parameters) / float(len(parameters)), 1)
+    overall_after = round(sum(row["after"] for row in parameters) / float(len(parameters)), 1)
+
+    if bloat_active and overall_after > 8.5:
+        anti_inflation_clamps.append(
+            {
+                "param_id": 0,
+                "persona": "Overall",
+                "raw_after": overall_after,
+                "clamped_after": 8.5,
+                "reason": "Stage 3.5 Subtractor bloat_flag=true caps Overall After at <= 8.5.",
+            }
+        )
+        overall_after = 8.5
+
+    if is_v2 and "Devil's Advocate" in before_by_persona:
+        da_deferred_high = [
+            rec
+            for rec in before_by_persona["Devil's Advocate"]["recommendations"]
+            if rec["priority"] in {"Critical", "High"}
+            and outcome_by_id.get(rec["id"], {}).get("status", "Deferred") == "Deferred"
+        ]
+        if da_deferred_high:
+            ceiling_gates_triggered.append(
+                "Deferred Critical/High Devil's Advocate finding: Overall After capped <= 8.5."
+            )
+            if overall_after > 8.5:
+                anti_inflation_clamps.append(
+                    {
+                        "param_id": 0,
+                        "persona": "Devil's Advocate",
+                        "raw_after": overall_after,
+                        "clamped_after": 8.5,
+                        "reason": "Deferred Critical/High Devil's Advocate finding caps Overall After at <= 8.5.",
+                    }
+                )
+                overall_after = 8.5
+
+    if is_v2 and post_compliance_gate == "FAIL":
+        ceiling_gates_triggered.append(
+            "Stage 0/4 Compliance Gate FAIL: Overall After capped <= 6.9."
+        )
+        if overall_after > 6.9:
+            anti_inflation_clamps.append(
+                {
+                    "param_id": 0,
+                    "persona": "Compliance Gate",
+                    "raw_after": overall_after,
+                    "clamped_after": 6.9,
+                    "reason": "Compliance Gate FAIL caps Overall After at <= 6.9.",
+                }
+            )
+            overall_after = 6.9
 
     priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
     execution_log: list[dict[str, str]] = []
@@ -1803,7 +2508,19 @@ def compute_scorecard(
             }
         )
 
+    review_followups: list[dict[str, Any]] = []
+    freshness_horizon: str | None = None
+    for persona in roles_order:
+        for src in (before_by_persona[persona], after_by_persona[persona]):
+            for item in src.get("review_followups", []):
+                if item not in review_followups:
+                    review_followups.append(item)
+            if src.get("freshness_horizon"):
+                freshness_horizon = str(src["freshness_horizon"])
+
     return {
+        "rubric_version": resolved_version,
+        "active_roles": roles_order,
         "parameters": parameters,
         "persona_summaries": persona_summaries,
         "overall": {
@@ -1815,6 +2532,9 @@ def compute_scorecard(
         "after_by_persona": after_by_persona,
         "execution_log": execution_log,
         "anti_inflation_clamps": anti_inflation_clamps,
+        "ceiling_gates_triggered": ceiling_gates_triggered,
+        "review_followups": review_followups,
+        "freshness_horizon": freshness_horizon,
     }
 
 
@@ -1958,6 +2678,190 @@ def render_review_report(
         "## 6. Recommended Changes & Execution Log",
         "",
         "| ID | Lens | Priority | Recommendation | Status | Article Section Updated |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+    ])
+    for entry in scorecard["execution_log"]:
+        lines.append(
+            f"| `{entry['id']}` | {_escape_cell(entry['persona'])} | {entry['priority']} | "
+            f"{_escape_cell(entry['change'])} | {entry['status']} | "
+            f"{_escape_cell(entry['article_section_updated'])} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_review_report_v2(
+    article_title: str,
+    category: str,
+    slug: str,
+    review_date: str,
+    remediation: dict[str, Any],
+    scorecard: dict[str, Any],
+    preflight: dict[str, Any],
+    subtractor_audit: dict[str, Any] | None = None,
+    post_compliance_gate: str | None = None,
+) -> str:
+    """Render Rubric v2.0 reviews/<category>/<slug>-review.md compatible with Dual-Format Check 7 and reconcile_indexes.py."""
+    validate_against_schema(remediation, REMEDIATION_RESULT_SCHEMA, "remediation")
+    validate_against_schema(preflight, PREFLIGHT_GATE_SCHEMA, "preflight")
+    if subtractor_audit is not None:
+        validate_against_schema(subtractor_audit, SUBTRACTOR_AUDIT_SCHEMA, "subtractor_audit")
+
+    overall = scorecard["overall"]
+    ps = scorecard["persona_summaries"]
+    before_by_p = scorecard["before_by_persona"]
+    after_by_p = scorecard["after_by_persona"]
+    roles_order: list[str] = list(scorecard.get("active_roles") or preflight["active_roles"])
+    compliance_status = post_compliance_gate or preflight["compliance_gate"]
+    archetype = preflight["archetype"]
+    ceiling_gates = scorecard.get("ceiling_gates_triggered", [])
+
+    lines: list[str] = [
+        f"# Verification & Review Report: {article_title}",
+        "",
+        f"**Target Article:** [{article_title}](../../articles/{category}/{slug}.md)",
+        f"**Category:** `{category}`",
+        f"**Review Date:** {review_date}",
+        f"**Overall Score:** `{overall['before']:.1f} / 10` (Before) → `{overall['after']:.1f} / 10` (After) | **Delta:** `{overall['delta']}`",
+        "**Rubric Version:** v2",
+        f"**Archetype:** `{archetype}`",
+        f"**Compliance Gate:** `{compliance_status}`",
+        "",
+        "---",
+        "",
+        "## 1. Executive Summary & Architectural Verdict",
+        "",
+        f"* **Verdict:** `{remediation['verdict_label']}` — {remediation['verdict_summary']}",
+        f"* **Repo Concept Alignment Status:** `{remediation['alignment_status']}` with the *ThoughtsInWords* philosophy and Digital Garden model.",
+        f"* **Archetype Routing:** `{archetype}` ({preflight['archetype_reason']})",
+        "* **Sub-Scores Summary:**",
+    ]
+    for role in roles_order:
+        sub = ps[role]
+        lines.append(
+            f"  * **{role}:** `{sub['before']:.1f} / 10` → `{sub['after']:.1f} / 10` (`{sub['delta']}`)"
+        )
+    if ceiling_gates:
+        lines.append(f"* **Ceiling / Anti-Inflation Gates Triggered:** {'; '.join(ceiling_gates)}")
+
+    lines.extend([
+        "",
+        "---",
+        "",
+        "## 2. Before vs. After Scorecard (0–10)",
+        "",
+        "| Role Lens | # | Parameter | Before (0–10) | After (0–10) | Delta | Key Improvement Applied |",
+        "| :--- | :-: | :--- | :---: | :---: | :---: | :--- |",
+    ])
+
+    for role in roles_order:
+        r_rows = [r for r in scorecard["parameters"] if r["persona"] == role]
+        for row in r_rows:
+            lines.append(
+                f"| **{role}** | {row['param_id']} | {_escape_cell(row['name'])} | "
+                f"{row['before']:.1f} | {row['after']:.1f} | {row['delta']} | "
+                f"{_escape_cell(row['key_improvement'])} |"
+            )
+        sub = ps[role]
+        lines.append(
+            f"| **{role}** | — | **{role} Sub-Average** | "
+            f"**{sub['before']:.1f}** | **{sub['after']:.1f}** | **{sub['delta']}** | — |"
+        )
+
+    lines.append(
+        f"| **Composite** | **All** | **Overall Composite Score (0–10)** | "
+        f"**{overall['before']:.1f}** | **{overall['after']:.1f}** | **{overall['delta']}** | "
+        "**Verified via Rubric v2.0 archetype audit, Stage 0/3.5 gates & `verify_links.sh`** |"
+    )
+
+    sec_num = 3
+    for role in roles_order:
+        b_pay = before_by_p[role]
+        a_pay = after_by_p[role]
+        lines.extend([
+            "",
+            "---",
+            "",
+            f"## {sec_num}. {role} Review",
+            "",
+            "### Initial Assessment (Before)",
+            f"* **Strengths:** {'; '.join(b_pay['strengths'])}",
+            f"* **Gaps & Friction Points:** {'; '.join(b_pay['gaps'])}",
+        ])
+        if b_pay.get("pure_oss_audit"):
+            lines.append(f"* **Pure Open-Source & Licensing Audit:** {b_pay['pure_oss_audit']}")
+        notes = b_pay.get("philosophy_alignment_notes") or {}
+        if notes:
+            inner = notes.get("inner_architecture_and_presence") or notes.get("logic_and_emotion")
+            eng = notes.get("engineers_philosophy_check")
+            conn = notes.get("sovereignty_and_connective_tissue") or notes.get("interconnectivity_and_metadata")
+            if inner:
+                lines.append(f"* **Inner Architecture & Presence:** {inner}")
+            if eng:
+                lines.append(f"* **Engineer's Philosophy Anti-Oversimplification Check:** {eng}")
+            if conn:
+                lines.append(f"* **Sovereignty & Connective Tissue:** {conn}")
+        lines.extend(["", "### Verified Improvements (After)"])
+        for item in a_pay["verified_improvements"]:
+            lines.append(f"* {item}")
+        sec_num += 1
+
+    lines.extend([
+        "",
+        "---",
+        "",
+        f"## {sec_num}. Stage 3.5: Voice, Concision & Anti-Bloat Audit",
+        "",
+    ])
+    if subtractor_audit is not None:
+        red_text = "; ".join(subtractor_audit["redundancy_findings"]) if subtractor_audit["redundancy_findings"] else "None"
+        lines.extend([
+            f"* **Bloat Flag:** `{str(subtractor_audit['bloat_flag']).lower()}` | **Genre Fit OK:** `{str(subtractor_audit['genre_fit_ok']).lower()}` | **Voice Preservation Score:** `{subtractor_audit['voice_preservation_score']:.1f} / 10`",
+            f"* **Word Count Delta:** `{subtractor_audit['word_count_before']}` → `{subtractor_audit['word_count_after']}` (`{subtractor_audit['word_delta_pct']:+.1f}%`)",
+            f"* **Redundancy Findings:** {red_text}",
+            f"* **Editorial Summary:** {subtractor_audit['summary']}",
+        ])
+    else:
+        lines.append("* **Status:** Skipped (`skip_subtractor=true`).")
+    sec_num += 1
+
+    signals = preflight["static_signals"]
+    trails_text = ", ".join(signals["trails_membership"]) if signals["trails_membership"] else "Standalone (not yet in `articles/trails.json`)"
+    horizon = scorecard.get("freshness_horizon") or "Not specified"
+    followups = scorecard.get("review_followups", [])
+    lines.extend([
+        "",
+        "---",
+        "",
+        f"## {sec_num}. Garden Cartographer & Follow-Up Signals",
+        "",
+        f"* **Stage 0 `articles/trails.json` Membership:** {trails_text}",
+        f"* **Outbound Article Links / `## Related Articles`:** `{len(signals['outbound_article_links'])}` total outbound (`{signals['related_articles_count']}` in `## Related Articles`)",
+        f"* **Declared Freshness Horizon:** `{horizon}`",
+    ])
+    if followups:
+        lines.extend([
+            "",
+            "| Target Ledger | Suggested Target | Summary | Freshness Horizon |",
+            "| :--- | :--- | :--- | :--- |",
+        ])
+        for fu in followups:
+            fh = fu.get("freshness_horizon") or "—"
+            lines.append(
+                f"| `{fu['target_ledger']}` | `{_escape_cell(fu['suggested_target'])}` | "
+                f"{_escape_cell(fu['summary'])} | `{_escape_cell(fh)}` |"
+            )
+    else:
+        lines.append("* **Read-Only Ledger Follow-Ups:** None queued during this audit.")
+    sec_num += 1
+
+    lines.extend([
+        "",
+        "---",
+        "",
+        f"## {sec_num}. Recommended Changes & Execution Log",
+        "",
+        "| ID | Role | Priority | Recommendation | Status | Article Section Updated |",
         "| :--- | :--- | :--- | :--- | :--- | :--- |",
     ])
     for entry in scorecard["execution_log"]:
@@ -2704,9 +3608,358 @@ def _run_self_test() -> None:
         except SchemaValidationError:
             pass
 
+    # Phase 11 (Plan 10): Verify Rubric v2.0 schemas, Stage 0 preflight, migration,
+    # all 5 ceiling/anti-inflation clamps, and render_review_report_v2()
+    migrated_legacy = migrate_review_payload(
+        {
+            "persona": "Technical Architect",
+            "philosophy_alignment_notes": {
+                "logic_and_emotion": "Emotional signal intact.",
+                "engineers_philosophy_check": "Names org constraints.",
+                "interconnectivity_and_metadata": "Linked to 3 notes.",
+            },
+        }
+    )
+    assert (
+        migrated_legacy["philosophy_alignment_notes"]["inner_architecture_and_presence"]
+        == "Emotional signal intact."
+    )
+    assert (
+        migrated_legacy["philosophy_alignment_notes"]["sovereignty_and_connective_tissue"]
+        == "Linked to 3 notes."
+    )
+
+    with tempfile.TemporaryDirectory() as v2_tmp:
+        v2_root = Path(v2_tmp)
+        (v2_root / "articles" / "philosophy").mkdir(parents=True, exist_ok=True)
+        (v2_root / "articles" / "devops").mkdir(parents=True, exist_ok=True)
+        (v2_root / "articles" / "trails.json").write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "arcs": [
+                        {
+                            "id": "ARC-01",
+                            "title": "Test Arc",
+                            "slug": "test-arc",
+                            "status": "active",
+                            "thesis": "Arc thesis.",
+                            "articles": [
+                                "articles/philosophy/fable-note.md",
+                                "articles/philosophy/other-note.md",
+                            ],
+                        }
+                    ],
+                    "trails": [],
+                }
+            ),
+            encoding="utf-8",
+        )
+        phil_path = v2_root / "articles" / "philosophy" / "fable-note.md"
+        phil_path.write_text(
+            "# A Fable About Quiet Tools\n\n"
+            "**Date:** December 16, 2026\n\n"
+            "Short reflective essay without software tool inventories.\n\n"
+            "## Related Articles\n\n"
+            "- [Other](other-note.md) — sibling.\n\n"
+            "## Changelog\n\n"
+            "- **Dec 16, 2026:** Initial publication.\n",
+            encoding="utf-8",
+        )
+        preflight_phil = run_preflight_gate(v2_root, "articles/philosophy/fable-note.md")
+        assert preflight_phil["archetype"] == "reflective-philosophical"
+        assert preflight_phil["compliance_gate"] == "PASS"
+        assert preflight_phil["requires_oss_mandate"] is False
+        assert preflight_phil["static_signals"]["trails_membership"] == ["ARC-01"]
+        assert preflight_phil["active_roles"] == [
+            "Reader Mode",
+            "Human-Systems Reviewer",
+            "Devil's Advocate",
+            "Garden Cartographer",
+        ]
+
+        # Unguarded Liquid + missing Scope Note on systems-tooling triggers FAIL
+        sys_path = v2_root / "articles" / "devops" / "broken-guide.md"
+        sys_path.write_text(
+            "# Broken Guide\n\n"
+            "**Date:** December 16, 2026\n\n"
+            "Uses OpenTelemetry and Prometheus with {{ unguarded }}.\n\n"
+            "## Changelog\n\n"
+            "- **Dec 16, 2026:** Initial publication.\n",
+            encoding="utf-8",
+        )
+        preflight_sys = run_preflight_gate(v2_root, "articles/devops/broken-guide.md")
+        assert preflight_sys["archetype"] == "systems-tooling"
+        assert preflight_sys["compliance_gate"] == "FAIL"
+        assert any("Liquid" in f for f in preflight_sys["compliance_findings"])
+        assert any("Scope & Licensing Note" in f for f in preflight_sys["compliance_findings"])
+
+    v2_before = [
+        {
+            "persona": "Reader Mode",
+            "scores": [
+                {"param_id": 1, "name": "Clarity", "score": 7.5, "rationale": "Clear"},
+                {"param_id": 2, "name": "Flow", "score": 7.5, "rationale": "Smooth"},
+                {"param_id": 3, "name": "Visuals", "score": 8.0, "rationale": "Fable tone ok"},
+                {"param_id": 4, "name": "Takeaway", "score": 7.5, "rationale": "Memorable"},
+            ],
+            "strengths": ["Crisp narrative"],
+            "gaps": ["Summary could sharpen stake"],
+            "recommendations": [
+                {
+                    "id": "R-01",
+                    "param_id": 1,
+                    "priority": "Medium",
+                    "target_section": "## Summary",
+                    "change": "Sharpen opening stake",
+                    "invariant1_violation": False,
+                }
+            ],
+        },
+        {
+            "persona": "Human-Systems Reviewer",
+            "scores": [
+                {"param_id": 22, "name": "Emotional Signal", "score": 8.0, "rationale": "Honest"},
+                {"param_id": 23, "name": "Structural Limits", "score": 7.5, "rationale": "Realistic"},
+                {"param_id": 24, "name": "Boundaries", "score": 8.0, "rationale": "Clear agency"},
+            ],
+            "strengths": ["Treats emotion as signal"],
+            "gaps": ["Name structural fatigue constraints"],
+            "philosophy_alignment_notes": {
+                "inner_architecture_and_presence": "Respects quiet presence.",
+                "engineers_philosophy_check": "Avoids silver-bullet framing.",
+                "sovereignty_and_connective_tissue": "Connects to ARC-01.",
+            },
+            "recommendations": [
+                {
+                    "id": "H-01",
+                    "param_id": 23,
+                    "priority": "Medium",
+                    "target_section": "## Constraints",
+                    "change": "Add real-world fatigue context",
+                    "invariant1_violation": False,
+                }
+            ],
+        },
+        {
+            "persona": "Devil's Advocate",
+            "scores": [
+                {"param_id": 25, "name": "Counter-Argument", "score": 7.0, "rationale": "Thin rebuttal"},
+                {"param_id": 26, "name": "Anti-Oversimplification", "score": 8.0, "rationale": "Grounded"},
+                {"param_id": 27, "name": "Falsifiability", "score": 7.5, "rationale": "Needs bounds"},
+            ],
+            "strengths": ["Honest framing"],
+            "gaps": ["Needs steelmanned counter-argument"],
+            "recommendations": [
+                {
+                    "id": "D-01",
+                    "param_id": 25,
+                    "priority": "High",
+                    "target_section": "## Counterpoints",
+                    "change": "Address strongest opposing case",
+                    "invariant1_violation": False,
+                }
+            ],
+        },
+        {
+            "persona": "Garden Cartographer",
+            "scores": [
+                {"param_id": 19, "name": "Interconnectivity", "score": 7.5, "rationale": "1 link"},
+                {"param_id": 20, "name": "Arc/Trail", "score": 8.5, "rationale": "In ARC-01"},
+                {"param_id": 21, "name": "Canon Coherence", "score": 8.0, "rationale": "Aligned"},
+            ],
+            "strengths": ["ARC-01 fit"],
+            "gaps": ["Add second cross-category link"],
+            "review_followups": [
+                {
+                    "target_ledger": "trails",
+                    "summary": "Consider linking into TRAIL-04",
+                    "suggested_target": "TRAIL-04",
+                    "freshness_horizon": "evergreen",
+                }
+            ],
+            "freshness_horizon": "evergreen",
+            "recommendations": [
+                {
+                    "id": "G-01",
+                    "param_id": 19,
+                    "priority": "Low",
+                    "target_section": "## Related Articles",
+                    "change": "Add 2nd cross-category link",
+                    "invariant1_violation": False,
+                }
+            ],
+        },
+    ]
+    v2_after = [
+        {
+            "persona": "Reader Mode",
+            "scores": [
+                {"param_id": 1, "score": 9.5, "key_improvement_applied": "Sharpened hook"},
+                {"param_id": 2, "score": 9.5, "key_improvement_applied": "Clean flow"},
+                {"param_id": 3, "score": 9.0, "key_improvement_applied": "Preserved fable tone"},
+                {"param_id": 4, "score": 9.0, "key_improvement_applied": "Clear mental model"},
+            ],
+            "verified_improvements": ["Sharpened summary without forcing diagrams."],
+            "recommendation_outcomes": [
+                {"id": "R-01", "status": "Applied", "article_section_updated": "## Summary"}
+            ],
+        },
+        {
+            "persona": "Human-Systems Reviewer",
+            "scores": [
+                {"param_id": 22, "score": 9.0, "key_improvement_applied": "Grounded signal"},
+                {"param_id": 23, "score": 9.0, "key_improvement_applied": "Added fatigue context"},
+                {"param_id": 24, "score": 9.0, "key_improvement_applied": "Preserved agency"},
+            ],
+            "verified_improvements": ["Added lived fatigue constraints."],
+            "recommendation_outcomes": [
+                {"id": "H-01", "status": "Applied", "article_section_updated": "## Constraints"}
+            ],
+        },
+        {
+            "persona": "Devil's Advocate",
+            "scores": [
+                {"param_id": 25, "score": 9.5, "key_improvement_applied": "Attempted rebuttal"},
+                {"param_id": 26, "score": 9.0, "key_improvement_applied": "Anti-oversimplification"},
+                {"param_id": 27, "score": 9.0, "key_improvement_applied": "Named failure bounds"},
+            ],
+            "verified_improvements": ["Deferred D-01 counter-argument."],
+            "recommendation_outcomes": [
+                {"id": "D-01", "status": "Deferred", "article_section_updated": "## Counterpoints"}
+            ],
+        },
+        {
+            "persona": "Garden Cartographer",
+            "scores": [
+                {"param_id": 19, "score": 9.0, "key_improvement_applied": "Added 2nd link"},
+                {"param_id": 20, "score": 9.0, "key_improvement_applied": "ARC-01 verified"},
+                {"param_id": 21, "score": 9.0, "key_improvement_applied": "Consistent canon"},
+            ],
+            "verified_improvements": ["Added cross-category related link."],
+            "recommendation_outcomes": [
+                {"id": "G-01", "status": "Applied", "article_section_updated": "## Related Articles"}
+            ],
+        },
+    ]
+    subtractor_sample = {
+        "persona": "Voice & Anti-Bloat Editor",
+        "bloat_flag": True,
+        "voice_preservation_score": 7.5,
+        "word_count_before": 400,
+        "word_count_after": 950,
+        "word_delta_pct": 137.5,
+        "genre_fit_ok": False,
+        "redundancy_findings": ["Repeated summary thesis twice."],
+        "trim_recommendations": [
+            {"id": "V-01", "target_section": "## Summary", "change": "Trim redundant restatement"}
+        ],
+        "summary": "Expansion introduced unnecessary bloat on a short fable.",
+    }
+    validate_against_schema(subtractor_sample, SUBTRACTOR_AUDIT_SCHEMA, "subtractor_sample")
+
+    v2_sc = compute_scorecard(
+        v2_before,
+        v2_after,
+        active_roles=preflight_phil["active_roles"],
+        post_compliance_gate="PASS",
+        subtractor_audit=subtractor_sample,
+        rubric_version="2.0",
+    )
+    # Bloat clamp caps Reader Mode Params 1-2 <= 8.0, and deferred High D-01 + bloat caps overall <= 8.5
+    v2_p1 = next(r for r in v2_sc["parameters"] if r["param_id"] == 1)
+    assert v2_p1["after"] == 8.0, f"Expected bloat clamp on param 1 (<= 8.0), got {v2_p1['after']}"
+    assert v2_sc["overall"]["after"] <= 8.5, f"Expected ceiling clamp <= 8.5, got {v2_sc['overall']['after']}"
+    assert len(v2_sc["ceiling_gates_triggered"]) >= 2
+
+    # Compliance Gate FAIL must cap overall <= 6.9
+    v2_fail_sc = compute_scorecard(
+        v2_before,
+        v2_after,
+        active_roles=preflight_phil["active_roles"],
+        post_compliance_gate="FAIL",
+        subtractor_audit=dict(subtractor_sample, bloat_flag=False, genre_fit_ok=True),
+        rubric_version="2.0",
+    )
+    assert v2_fail_sc["overall"]["after"] <= 6.9
+
+    # Offline Param 30 cap <= 9.0
+    ev_before = [
+        {
+            "persona": "Evidence & Freshness Verifier",
+            "scores": [
+                {"param_id": 28, "name": "Grounding", "score": 8.0, "rationale": "Ok"},
+                {"param_id": 29, "name": "Temporal", "score": 8.0, "rationale": "Ok"},
+                {"param_id": 30, "name": "External", "score": 7.5, "rationale": "Offline"},
+            ],
+            "strengths": ["Dates explicit"],
+            "gaps": ["Offline unverified"],
+            "recommendations": [
+                {
+                    "id": "E-01",
+                    "param_id": 30,
+                    "priority": "Low",
+                    "target_section": "## References",
+                    "change": "Verify primary URLs",
+                    "invariant1_violation": False,
+                }
+            ],
+        }
+    ]
+    ev_after = [
+        {
+            "persona": "Evidence & Freshness Verifier",
+            "scores": [
+                {"param_id": 28, "score": 9.0, "key_improvement_applied": "Grounded"},
+                {"param_id": 29, "score": 9.0, "key_improvement_applied": "As-of dated"},
+                {"param_id": 30, "score": 10.0, "key_improvement_applied": "Applied URL check"},
+            ],
+            "verified_improvements": ["Updated citations."],
+            "recommendation_outcomes": [
+                {"id": "E-01", "status": "Applied", "article_section_updated": "## References"}
+            ],
+        }
+    ]
+    ev_sc = compute_scorecard(
+        ev_before,
+        ev_after,
+        active_roles=["Evidence & Freshness Verifier"],
+        post_compliance_gate="PASS",
+        enable_web_verification=False,
+        rubric_version="2.0",
+    )
+    assert next(r for r in ev_sc["parameters"] if r["param_id"] == 30)["after"] == 9.0
+
+    v2_report_md = render_review_report_v2(
+        article_title="A Fable About Quiet Tools",
+        category="philosophy",
+        slug="fable-note",
+        review_date="December 16, 2026",
+        remediation={
+            **remediation_sample,
+            "article_path": "articles/philosophy/fable-note.md",
+            "article_title": "A Fable About Quiet Tools",
+            "applied_recommendation_ids": ["R-01", "H-01", "G-01"],
+        },
+        scorecard=v2_sc,
+        preflight=preflight_phil,
+        subtractor_audit=dict(subtractor_sample, bloat_flag=False, genre_fit_ok=True),
+        post_compliance_gate="PASS",
+    )
+    assert "**Rubric Version:** v2" in v2_report_md
+    assert "**Archetype:** `reflective-philosophical`" in v2_report_md
+    assert "**Compliance Gate:** `PASS`" in v2_report_md
+    assert "## 7. Stage 3.5: Voice, Concision & Anti-Bloat Audit" in v2_report_md
+    assert "## 9. Recommended Changes & Execution Log" in v2_report_md
+    assert re.search(
+        r"\*\*Overall Score:\*\*\s*`[0-9.]+\s*/\s*10`\s*\(Before\)\s*→\s*`[0-9.]+\s*/\s*10`\s*\(After\)\s*\|\s*\*\*Delta:\*\*\s*`[^`]+`",
+        v2_report_md,
+    )
+    assert check_liquid_safety(v2_report_md) == []
+
     print(
-        "✅ schemas.py self-test passed (18 schemas, Invariant 3 & Invariant 5 mutation gates, "
-        "Phase 7 idea & Phase 8 triage scoring/invariants, Phase 10 trails manifest, locking/traversal/sanitization, anti-inflation clamp, math & Check 7 renderer verified)."
+        "✅ schemas.py self-test passed (21 schemas, Rubric v2.0 Stage 0 preflight & 5 ceiling clamps, "
+        "Invariant 3 & Invariant 5 mutation gates, Phase 7 idea & Phase 8 triage scoring/invariants, Phase 10 trails manifest, locking/traversal/sanitization, anti-inflation clamp, math & Dual-Format Check 7 renderer verified)."
     )
 
 

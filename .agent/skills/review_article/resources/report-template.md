@@ -4,40 +4,39 @@
 **Category:** `<category>`
 **Review Date:** Month Day, Year
 **Overall Score:** `X.X / 10` (Before) → `Y.Y / 10` (After) | **Delta:** `+Z.Z`
+**Rubric Version:** v2
+**Archetype:** `<systems-tooling | reflective-philosophical | practical-field-guide | comparative-licensing>`
+**Compliance Gate:** `<PASS | FAIL>`
+
+> **Legacy `v1` Compatibility:** The 27 historical `v1` reports (`Reader Mode`, `Subject Expert`, `Technical Architect`) remain valid under Dual-Format **Check 7** in [`verify_links.sh`](../../../../verify_links.sh). New `v2` reports use the archetype-routed structure below.
 
 ---
 
 ## 1. Executive Summary & Architectural Verdict
 
-* **Verdict:** `<Exemplary / Production-Ready / Developing / Needs Rework>` — concise 2–3 sentence summary of what the article got right initially, the primary architectural/readability/SME gaps uncovered, and the verified outcome after remediation.
+* **Verdict:** `<Evergreen / Exemplary | Strong / Production-Ready | Seedling / Developing | Draft / Needs Rework>` — concise summary of initial strengths, primary gaps uncovered across active roles, and verified outcome after Stage 3/3.5 remediation.
 * **Repo Concept Alignment Status:** `<Aligned / Partially Aligned -> Aligned>` with the *ThoughtsInWords* philosophy and Digital Garden model.
+* **Archetype Routing:** `<archetype>` (*Stage 0 classification rationale*).
 * **Sub-Scores Summary:**
   * **Reader Mode:** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
-  * **Subject Matter Expert (SME):** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
-  * **Technical Architect & Repo Concept:** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
+  * **<Active Role 2>:** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
+  * **<Active Role 3>:** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
+  * **<Active Role 4>:** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
+* **Ceiling / Anti-Inflation Gates Triggered:** *(List any triggered Stage 0/3.5/Adversarial/Offline clamps, or omit if none.)*
 
 ---
 
 ## 2. Before vs. After Scorecard (0–10)
 
-| Persona Lens | # | Parameter | Before (0–10) | After (0–10) | Delta | Key Improvement Applied |
+| Role Lens | # | Parameter | Before (0–10) | After (0–10) | Delta | Key Improvement Applied |
 | :--- | :-: | :--- | :---: | :---: | :---: | :--- |
-| **Reader Mode** | 1 | Executive Clarity & Hook (`## Summary` & `## Key Points`) | X.X | Y.Y | +Z.Z | *(Concrete change or "Already strong; refined...")* |
+| **Reader Mode** | 1 | Executive Clarity & Hook (`## Summary` & `## Key Points`) | X.X | Y.Y | +Z.Z | *(Concrete change)* |
 | **Reader Mode** | 2 | Narrative Flow & Cognitive Load | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Reader Mode** | 3 | Visual Aids & Scannability | X.X | Y.Y | +Z.Z | *(Concrete change)* |
+| **Reader Mode** | 3 | Genre-Fit Visuals & Scannability | X.X | Y.Y | +Z.Z | *(Concrete change)* |
 | **Reader Mode** | 4 | Accessibility & Actionable Takeaway | X.X | Y.Y | +Z.Z | *(Concrete change)* |
 | **Reader Mode** | — | **Reader Mode Sub-Average** | **X.X** | **Y.Y** | **+Z.Z** | — |
-| **Subject Expert** | 5 | Technical & Domain Accuracy | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Subject Expert** | 6 | Depth of Insight & Edge Cases | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Subject Expert** | 7 | Citations, Specifications & Evidence | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Subject Expert** | 8 | Domain Completeness & Currency | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Subject Expert** | — | **Subject Expert Sub-Average** | **X.X** | **Y.Y** | **+Z.Z** | — |
-| **Technical Architect** | 9 | Architectural Soundness & Trade-Off Rigor | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Technical Architect** | 10 | ThoughtsInWords Philosophy Alignment | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Technical Architect** | 11 | Digital Garden Interconnectivity | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Technical Architect** | 12 | Repository Lifecycle & Standards Compliance | X.X | Y.Y | +Z.Z | *(Concrete change)* |
-| **Technical Architect** | — | **Technical Architect Sub-Average** | **X.X** | **Y.Y** | **+Z.Z** | — |
-| **Composite** | **All** | **Overall Composite Score (0–10)** | **X.X** | **Y.Y** | **+Z.Z** | **Verified via multi-persona re-evaluation & `verify_links.sh`** |
+| **<Active Role 2–4>** | `...` | *(Owned role parameters `5–8` / `13–30`)* | X.X | Y.Y | +Z.Z | *(Concrete change)* |
+| **Composite** | **All** | **Overall Composite Score (0–10)** | **X.X** | **Y.Y** | **+Z.Z** | **Verified via Rubric v2.0 archetype audit, Stage 0/3.5 gates & `verify_links.sh`** |
 
 ---
 
@@ -45,44 +44,67 @@
 
 ### Initial Assessment (Before)
 * **Strengths:** ...
-* **Friction Points:** ...
+* **Gaps & Friction Points:** ...
 
 ### Verified Improvements (After)
 * ...
 
 ---
 
-## 4. Subject Matter Expert (SME) Review
+## 4. <Active Role 2> Review
 
 ### Initial Assessment (Before)
-* **Technical Accuracy & Depth Check:** ...
-* **Missing Edge Cases / Citations / Currency Gaps:** ...
+* **Strengths:** ...
+* **Gaps & Friction Points:** ...
 
 ### Verified Improvements (After)
 * ...
 
 ---
 
-## 5. Technical Architect & Repo Concept Review
+## 5. <Active Role 3> Review
 
-### Architecture & Trade-Off Verification
-* **Solution Viability, NFRs & Failure Modes:** ...
-* **Pure Open-Source Systems & Scope Note Audit:** *(Confirm whether only pure open-source systems are included, verify no premium/vendor-locked/community-edition systems remain, and confirm the `Scope & Licensing Note` is present.)* ...
-
-### ThoughtsInWords Concept & Philosophy Alignment
-* **Logic & Emotion / Intellectual Humility:** ...
-* **Engineer's Philosophy Pitfall Check (Anti-Oversimplification):** ...
-* **Digital Garden Interconnectivity & Metadata Compliance:** ...
+### Initial Assessment (Before)
+* **Strengths:** ...
+* **Gaps & Friction Points:** ...
 
 ### Verified Improvements (After)
 * ...
 
 ---
 
-## 6. Recommended Changes & Execution Log
+## 6. <Active Role 4> Review
 
-| ID | Lens | Priority | Recommendation | Status | Article Section Updated |
+### Initial Assessment (Before)
+* **Strengths:** ...
+* **Gaps & Friction Points:** ...
+
+### Verified Improvements (After)
+* ...
+
+---
+
+## 7. Stage 3.5: Voice, Concision & Anti-Bloat Audit
+
+* **Bloat Flag:** `false` | **Genre Fit OK:** `true` | **Voice Preservation Score:** `X.X / 10`
+* **Word Count Delta:** `N1` → `N2` (`+X.X%`)
+* **Redundancy Findings:** *(None or concise summary)*
+* **Editorial Summary:** *(Concise voice and concision assessment)*
+
+---
+
+## 8. Garden Cartographer & Follow-Up Signals
+
+* **Stage 0 `articles/trails.json` Membership:** `ARC-XX`, `TRAIL-XX` *(or Standalone)*
+* **Outbound Article Links / `## Related Articles`:** `N` total outbound (`M` in `## Related Articles`)
+* **Declared Freshness Horizon:** `<6 months | 12 months | evergreen | Not specified>`
+* **Read-Only Ledger Follow-Ups:** *(Optional table of read-only hints for `ideas/`, `triage/`, or `trails`)*
+
+---
+
+## 9. Recommended Changes & Execution Log
+
+| ID | Role | Priority | Recommendation | Status | Article Section Updated |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `R-01` | Reader Mode | High | *(Description)* | Applied | *(e.g., `## Summary`, Mermaid diagram)* |
-| `S-01` | Subject Expert | Critical | *(Description)* | Applied | *(e.g., `## 2. ...`, `## References`)* |
-| `A-01` | Technical Architect | High | *(Description)* | Applied | *(e.g., `## Trade-Offs & Failure Modes`, `## Related Articles`)* |
+| `R-01` | Reader Mode | High | *(Description)* | Applied | *(Section)* |
+| `O-01` | OSS Licensing Auditor | Critical | *(Description)* | Applied | *(Section)* |

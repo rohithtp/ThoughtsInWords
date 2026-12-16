@@ -1,7 +1,7 @@
 # 10 — Review Rubric & Multi-Persona Role Evolution Plan (Phase 11)
 
 **Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [09 — Narrative Arcs & Cross-Cutting Reading Trails Enhancement Plan](./09-arcs-and-cross-cutting-reading-trails-plan.md)  
-**Status:** Proposed (Phase 11A–11D Blueprint — December 16, 2026)  
+**Status:** Implemented (Phase 11A–11D Done — December 16, 2026)  
 **Created:** December 16, 2026  
 **Last Updated:** December 16, 2026  
 
@@ -241,9 +241,13 @@ All Stage 1/3.5/4 reviewers remain **strictly read-only** regarding repository l
 
 ---
 
-## 8. Proposal Implementation Checklist *(Pending Approval)*
+## 8. Proposal Implementation Checklist & Verification Record
 
-- [ ] **Phase 11A — Hygiene & Rubric Recalibration:** Sync [`rubric-and-repo-alignment.md`](../.agent/skills/review_article/references/rubric-and-repo-alignment.md) with Checks 12–13, `2–3` related links parity, Dec 2026 pillars, per-parameter behavioral anchors, and single-owner Invariant 1 rules; align `schemas.py` and `report-template.md` wording.
-- [ ] **Phase 11B — Stage 0 Gate, Archetypes & Role Split:** Implement `PREFLIGHT_GATE_SCHEMA`, `4`-archetype router, `Garden Cartographer`, `OSS Licensing Auditor`, `Human-Systems Reviewer`, `render_review_report_v2()`, and dual-format Check 7 in [`verify_links.sh`](../verify_links.sh).
-- [ ] **Phase 11C — Adversarial & Anti-Bloat Gates:** Add `Devil's Advocate` (`D-`), Stage 3.5 `Subtractor` (`V-`), and `compute_scorecard()` ceiling clamps; verify score spread on pilot articles.
-- [ ] **Phase 11D — Opt-In Evidence & Freshness Verifier:** Add opt-in `enable_web_verification` mode for `E-` and `triage/` freshness-horizon hints aligned with Phase 7D.
+- [x] **Phase 11A — Hygiene & Rubric Recalibration:** Synced [`rubric-and-repo-alignment.md`](../.agent/skills/review_article/references/rubric-and-repo-alignment.md) (`v2.0`) with Checks 12–13, `2–3` related links parity, Dec 2026 pillars, per-parameter behavioral anchors, and single-owner Invariant 1 rules; aligned [`schemas.py`](../.agent/skills/review_article/scripts/schemas.py) (`migrate_review_payload()`) and [`report-template.md`](../.agent/skills/review_article/resources/report-template.md).
+- [x] **Phase 11B — Stage 0 Gate, Archetypes & Role Split:** Implemented `PREFLIGHT_GATE_SCHEMA`, `run_preflight_gate()`, `4`-archetype router, `Garden Cartographer`, `OSS Licensing Auditor`, `Human-Systems Reviewer`, `render_review_report_v2()`, and dual-format Check 7 in [`verify_links.sh`](../verify_links.sh) (27 legacy `v1` reports preserved untouched).
+- [x] **Phase 11C — Adversarial & Anti-Bloat Gates:** Added `Devil's Advocate` (`D-`), Stage 3.5 `Subtractor` (`V-` / `SUBTRACTOR_AUDIT_SCHEMA` with max-1 bounded trim turn), and `compute_scorecard()` deterministic ceiling clamps (`<= 6.9` Compliance Gate `FAIL`, `<= 8.5` Subtractor bloat / deferred `Devil's Advocate`).
+- [x] **Phase 11D — Opt-In Evidence & Freshness Verifier:** Added `Evidence & Freshness Verifier` (`E-`), opt-in `enable_web_verification` mode, offline Param `30 <= 9.0` cap, and `freshness_horizon` / `REVIEW_FOLLOWUP_SCHEMA` read-only ledger hints.
+
+### Verification Summary (December 16, 2026)
+* `schemas.py --self-test` (`21` schemas, Stage 0 gate, 5 ceiling clamps, v1 + v2 rendering) and `run_review_workflow.py --self-test` (6-stage archetype routing, Stage 3.5 trim turn, Phase 11D flag, v1 fallback) passed (`exit 0`).
+* `bash verify_links.sh` passed all Checks 1–13 (`exit 0`), including Dual-Format Check 7 across all `27` existing `v1` reports and `.agent/skills/README.md` `< 20,480` bytes.
