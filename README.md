@@ -62,7 +62,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 
 ## Explore the Digital Garden
 
-* **[Browse Full Article Index (121 Articles)](./articles/README.md)**
+* **[Browse Full Article Index (122 Articles)](./articles/README.md)**
 * **[Explore Narrative Arcs (13) & Cross-Cutting Reading Trails (9)](./articles/README.md#narrative--technical-arcs)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
@@ -70,10 +70,9 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 * **[Browse Idea Backlog & Curation Queue](./ideas/README.md)**
 * **[Browse Article Lifecycle Triage & Supersession Queue](./triage/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](./articles/design/software-update-expectations-and-download-friction-drift.md) *(Dec 16, 2026)* `[NEW]`
   * [Deterministic Control Planes for Local-First Knowledge Gardens](./articles/ai/deterministic-control-planes-knowledge-gardens.md) *(Dec 12, 2026)* `[NEW]`
   * [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](./articles/tools/open-source-cross-device-credential-sync.md) *(Dec 8, 2026)* `[NEW]`
-  * [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](./articles/devops/open-source-autonomous-kubernetes-remediation.md) *(Dec 8, 2026)* `[NEW]`
-  * [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](./articles/ai/open-source-agentic-design-to-code-workflows.md) *(Dec 6, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
   * [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](./articles/devops/design-first-partner-api-openapi-architecture.md) *(Updated Dec 14, 2026 — Wrapped Hurl placeholder code block in HTML-comment raw tags for Jekyll / GitHub Pages Liquid safety)* `[UPDATED]`
   * [Chasing the Phantom in Information Development](./articles/philosophy/chasing-the-phantom-in-information-development.md) *(Updated Dec 14, 2026 — Added repository-standard **Last Updated:** header and ## Changelog metadata hygiene while affirming this essay as Part 1 of the 3-part Phantom arc)* `[UPDATED]`
@@ -87,7 +86,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 | :--- | :---: | :--- |
 | [AI](./articles/README.md#ai) | 17 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
 | [Cloud Native](./articles/README.md#cloud-native) | 5 | Air-gapped workflows, multi-tenant isolation, ephemeral sandboxes |
-| [Design](./articles/README.md#design) | 10 | UI/UX evolution, national SSO, disposable cores, utility architecture |
+| [Design](./articles/README.md#design) | 11 | UI/UX evolution, national SSO, disposable cores, utility architecture |
 | [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 24 | API specs, OAuth/OIDC/ABAC, Git/JJ, observability, Kubernetes & scaling |
 | [Distributed Systems](./articles/README.md#distributed-systems) | 5 | Distributed locks, Kafka alternatives, MITM mitigation, Sagas |
 | [Environment](./articles/README.md#environment) | 2 | Atmospheric water generation and planetary magnetospheres |

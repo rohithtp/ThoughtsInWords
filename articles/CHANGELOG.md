@@ -12,6 +12,11 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 16, 2026
+* **Reviewed & Updated:** [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](design/software-update-expectations-and-download-friction-drift.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/design/software-update-expectations-and-download-friction-drift-review.md)). *(Retains active `[NEW]` badge.)*
+* **Added:** [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](design/software-update-expectations-and-download-friction-drift.md) — Explored generalized user expectations for software updates, why organizations drift toward over-seamless or high-friction downloads across technical and business forces, and a pure open-source framework for calibrating intentional update friction.
+* **Rotated (`[NEW]`):** [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md) rotated out of the 5-article `Recent Additions` cap.
+* **Rotated (`[NEW]`):** [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md) rotated out of the 5-article `Recent Additions` cap.
 ### December 14, 2026
 * **Updated:** [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](devops/design-first-partner-api-openapi-architecture.md) — Wrapped Hurl placeholder code block in HTML-comment raw tags for Jekyll / GitHub Pages Liquid safety.
 * **Updated:** [Chasing the Phantom in Information Development](philosophy/chasing-the-phantom-in-information-development.md) — Added repository-standard **Last Updated:** header and ## Changelog metadata hygiene while affirming this essay as Part 1 of the 3-part Phantom arc.

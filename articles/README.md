@@ -23,7 +23,7 @@ articles/
 │   ├── Agents & Tooling
 │   └── Strategy & Impact
 ├── cloud-native/          # Cloud-native architecture & isolation (5)
-├── design/                # UI/UX & software design (10)
+├── design/                # UI/UX & software design (11)
 ├── devops/                # Infrastructure, APIs, Auth, Git, Platform (24)
 │   ├── APIs & Specifications
 │   ├── Authentication & Authorization
@@ -64,13 +64,13 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (121 Articles)
+## Category Directory (122 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
 | [AI](#ai) | 17 | Agents & Tooling (8), Strategy & Impact (9) |
 | [Cloud Native](#cloud-native) | 5 | — |
-| [Design](#design) | 10 | — |
+| [Design](#design) | 11 | — |
 | [DevOps & Infrastructure](#devops--infrastructure) | 24 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (5) |
 | [Distributed Systems](#distributed-systems) | 5 | — |
 | [Environment](#environment) | 2 | — |
@@ -137,7 +137,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Human in the Loop (HITL) AI](ai/human-in-the-loop.md)
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
 - [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md)
-- [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md) [NEW]
+- [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md)
 - [Tools in AI: The Rise of MCP and the Future of Agentic Systems](ai/tools-in-ai-mcp-and-future.md)
 - [Vercel AI SDK 6 Overview](ai/vercel-ai-sdk-6.md)
 
@@ -168,6 +168,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](design/local-first-zero-backend-utility-design.md)
 - [National-Scale SSO Requirements: A Checklist for a Billion Users](design/national-sso-requirements.md)
 - [Role-Based Access Control (RBAC) vs. Modular Role-Focused Applications](design/rbac-vs-modular-role-focused-applications.md)
+- [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](design/software-update-expectations-and-download-friction-drift.md) [NEW]
 - [The Architecture of the "Disposable" Core: Designing for Graceful Obsolescence](design/architecture-of-disposable-core.md)
 - [The Evolution of UI Interactions and Aesthetics](design/evolution-of-ui-interactions-and-aesthetics.md)
 - [The Purple Renaissance: Design Trends & Aesthetic Evolution (2025–2026)](design/purple-design-aesthetic-trends-2026.md)
@@ -204,7 +205,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 #### Observability & Operations
 
-- [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md) [NEW]
+- [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md)
 - [Telemetry: Capturing the Usage](devops/telemetry-capturing-the-usage.md)
 
 #### Platform & Scaling
