@@ -264,7 +264,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 #### Critical Thinking & Emotions
 
-- [Critical Thinking: Managing Emotions for Objective Results](philosophy/critical-thinking-managing-emotions.md)
+- [Critical Thinking: Managing Emotions for Objective Results](philosophy/critical-thinking-managing-emotions.md) [UPDATED]
 - [Critical Thinking: Navigating Emotional Multitudes](philosophy/critical-thinking-emotional-multitudes.md)
 - [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](philosophy/energy-resolving-into-stillness.md)
 - [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md)
@@ -303,7 +303,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives](tools/notepad-progression-and-alternatives.md) [UPDATED]
 - [Burp Proxy Alternatives: Open Source and Free Libraries](tools/burp-proxy-alternatives.md)
 - [Open-Source Alternatives to Taskade: Local-First Outliners, Self-Hosted Kanban, and Local AI Workspaces](tools/taskade-open-source-alternatives.md)
-- [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](tools/decoupling-modern-code-editor.md) [UPDATED]
+- [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](tools/decoupling-modern-code-editor.md)
 - [Go 1.26: Key Changes and Features](tools/go-1-26-changes.md)
 - [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md)
 - [Mac OS Shells: A Dive into Open Source Power](tools/mac-os-shells-open-source.md)

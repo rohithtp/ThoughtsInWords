@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Critical Thinking: Managing Emotions for Objective Results](../articles/philosophy/critical-thinking-managing-emotions.md) | `philosophy` | [Review Report](philosophy/critical-thinking-managing-emotions-review.md) | `5.1` | `8.9` | `+3.8` | Dec 16, 2026 |
 | [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](../articles/design/software-update-expectations-and-download-friction-drift.md) | `design` | [Review Report](design/software-update-expectations-and-download-friction-drift-review.md) | `7.8` | `9.3` | `+1.5` | Dec 16, 2026 |
 | [Adding Search to Your Static Site: Open Source & Free Libraries](../articles/frontend/static-site-search-open-source.md) | `frontend` | [Review Report](frontend/static-site-search-open-source-review.md) | `7.2` | `9.2` | `+2.0` | Dec 14, 2026 |
 | [Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives](../articles/tools/notepad-progression-and-alternatives.md) | `tools` | [Review Report](tools/notepad-progression-and-alternatives-review.md) | `8.5` | `9.4` | `+0.9` | Dec 14, 2026 |

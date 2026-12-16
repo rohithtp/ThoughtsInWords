@@ -485,7 +485,7 @@ for report in all_reviews:
         check7_ok = False
 
     # 6. Verify required 0-10 scorecard and persona sections (Dual-Format Check 7: v1 legacy + v2 archetype)
-    cleaned_report = strip_code(report_text)
+    cleaned_report = strip_fenced_code(report_text)
     is_v2_report = bool(re.search(r"^\*\*Rubric Version:\*\*\s*v2\b", cleaned_report, flags=re.MULTILINE))
     if is_v2_report:
         v2_report_count += 1
