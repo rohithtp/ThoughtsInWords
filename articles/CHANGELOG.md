@@ -12,6 +12,8 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 17, 2026
+* **Reviewed & Updated:** [Critical Thinking: Navigating Emotional Multitudes](philosophy/critical-thinking-emotional-multitudes.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements ([Review Report](../reviews/philosophy/critical-thinking-emotional-multitudes-review.md)).
 ### December 16, 2026
 * **Reviewed & Updated:** [Critical Thinking: Managing Emotions for Objective Results](philosophy/critical-thinking-managing-emotions.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements ([Review Report](../reviews/philosophy/critical-thinking-managing-emotions-review.md)).
 * **Reviewed & Updated:** [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](design/software-update-expectations-and-download-friction-drift.md) — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../reviews/design/software-update-expectations-and-download-friction-drift-review.md)). *(Retains active `[NEW]` badge.)*

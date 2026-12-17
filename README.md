@@ -74,11 +74,11 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
   * [Deterministic Control Planes for Local-First Knowledge Gardens](./articles/ai/deterministic-control-planes-knowledge-gardens.md) *(Dec 12, 2026)* `[NEW]`
   * [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](./articles/tools/open-source-cross-device-credential-sync.md) *(Dec 8, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [Critical Thinking: Navigating Emotional Multitudes](./articles/philosophy/critical-thinking-emotional-multitudes.md) *(Updated Dec 17, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements)* `[UPDATED]`
   * [Critical Thinking: Managing Emotions for Objective Results](./articles/philosophy/critical-thinking-managing-emotions.md) *(Updated Dec 16, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements)* `[UPDATED]`
   * [Design-First Partner APIs: Treating Your OpenAPI Specification as an Independent Product](./articles/devops/design-first-partner-api-openapi-architecture.md) *(Updated Dec 14, 2026 — Wrapped Hurl placeholder code block in HTML-comment raw tags for Jekyll / GitHub Pages Liquid safety)* `[UPDATED]`
   * [Chasing the Phantom in Information Development](./articles/philosophy/chasing-the-phantom-in-information-development.md) *(Updated Dec 14, 2026 — Added repository-standard **Last Updated:** header and ## Changelog metadata hygiene while affirming this essay as Part 1 of the 3-part Phantom arc)* `[UPDATED]`
   * [Adding Search to Your Static Site: Open Source & Free Libraries](./articles/frontend/static-site-search-open-source.md) *(Updated Dec 14, 2026 — Completed multi-persona review (Reader, SME, Technical Architect); applied improvements)* `[UPDATED]`
-  * [Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives](./articles/tools/notepad-progression-and-alternatives.md) *(Updated Dec 14, 2026 — Expanded huge-file and server-log handling (100 MB to 100+ GB) and completed follow-up multi-persona review (Reader, SME, Technical Architect); refined editor hardening flags, `lnav`/`klogg`/`less --follow-name`/streaming CLI failure modes, matrix readability, SPDX annotations, and primary references)* `[UPDATED]`
 
 ### Browse by Topic
 
