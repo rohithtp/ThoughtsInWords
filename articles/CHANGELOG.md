@@ -12,6 +12,8 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 18, 2026
+* **Reviewed & Updated:** [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements ([Review Report](../reviews/philosophy/postmortem-emotional-retrospective-review.md)).
 ### December 17, 2026
 * **Reviewed & Updated:** [Critical Thinking: Navigating Emotional Multitudes](philosophy/critical-thinking-emotional-multitudes.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements ([Review Report](../reviews/philosophy/critical-thinking-emotional-multitudes-review.md)).
 ### December 16, 2026

@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Postmortem: An Emotional Retrospective](../articles/philosophy/postmortem-emotional-retrospective.md) | `philosophy` | [Review Report](philosophy/postmortem-emotional-retrospective-review.md) | `4.7` | `8.8` | `+4.1` | Dec 18, 2026 |
 | [Critical Thinking: Navigating Emotional Multitudes](../articles/philosophy/critical-thinking-emotional-multitudes.md) | `philosophy` | [Review Report](philosophy/critical-thinking-emotional-multitudes-review.md) | `5.2` | `8.7` | `+3.5` | Dec 17, 2026 |
 | [Critical Thinking: Managing Emotions for Objective Results](../articles/philosophy/critical-thinking-managing-emotions.md) | `philosophy` | [Review Report](philosophy/critical-thinking-managing-emotions-review.md) | `5.1` | `8.9` | `+3.8` | Dec 16, 2026 |
 | [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](../articles/design/software-update-expectations-and-download-friction-drift.md) | `design` | [Review Report](design/software-update-expectations-and-download-friction-drift-review.md) | `7.8` | `9.3` | `+1.5` | Dec 16, 2026 |

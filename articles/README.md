@@ -231,7 +231,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 ### Frontend
 
-- [Adding Search to Your Static Site: Open Source & Free Libraries](frontend/static-site-search-open-source.md) [UPDATED]
+- [Adding Search to Your Static Site: Open Source & Free Libraries](frontend/static-site-search-open-source.md)
 - [Airgapped Production Font Deployment Guide: Auditing, Migrating, and Isolating Google Fonts in React](frontend/airgapped-production-font-deployment.md)
 - [Architectural Risk Assessment: Public Font CDNs in Airgapped Environments](frontend/airgapped-font-cdn-anti-pattern.md)
 - [Basecoat Alternatives: Framework-Agnostic Component Libraries](frontend/basecoat-alternatives.md)
@@ -267,7 +267,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Critical Thinking: Managing Emotions for Objective Results](philosophy/critical-thinking-managing-emotions.md) [UPDATED]
 - [Critical Thinking: Navigating Emotional Multitudes](philosophy/critical-thinking-emotional-multitudes.md) [UPDATED]
 - [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](philosophy/energy-resolving-into-stillness.md)
-- [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md)
+- [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md) [UPDATED]
 - [The Slow Navigator: Guardrails Against Stalls, Swerves, and Cognitive Sabotage](philosophy/the-slow-navigator-framework.md)
 - [The Split Inside the Human Mind](philosophy/the-split-inside-the-human-mind.md)
 

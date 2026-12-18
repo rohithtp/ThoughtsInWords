@@ -6,17 +6,17 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 
 ---
 
-## Queue Summary (Synced `2026-12-14` | 50 Findings + 69 `## Related Articles` Backfill Targets)
+## Queue Summary (Synced `2026-12-18` | 50 Findings + 69 `## Related Articles` Backfill Targets)
 
 ### Status Breakdown
 
 | Lifecycle Status | Count | Meaning |
 | :--- | :---: | :--- |
 | **Detected (`detected`)** | 0 | Flagged by static pre-scanner, awaiting read-only semantic analysis |
-| **Triaged (`triaged`)** | 5 | Scored below critical auto-queue threshold or awaiting review |
+| **Triaged (`triaged`)** | 4 | Scored below critical auto-queue threshold or awaiting review |
 | **Queued (`queued`)** | 27 | Verified findings awaiting explicit human `pick` into an execution skill |
 | **In Progress (`in_progress`)** | 0 | Explicitly picked and currently executing (`retire` / `review` / `update`) |
-| **Resolved (`resolved`)** | 14 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
+| **Resolved (`resolved`)** | 15 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
 | **Exempt (`exempt`)** | 4 | Valid false-positive / intentional format locked via `content_sha256` |
 | **Deferred (`deferred`)** | 0 | Intentionally parked for a later maintenance wave |
 
@@ -28,9 +28,9 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | [2. Archive Outright (Retire Without Replacement)](#2-archive-outright-retire-without-replacement) | 0 | 0 | 0 | 0 | `retire_article` (`mode="archive"`) |
 | [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 2 | 2 | 0 | 0 | `update_article` + `retire_article` |
 | [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 7 | 16 | 0 | `review_article` |
-| [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 1 | 16 | 0 | `update_article` / `simplify_article` |
+| [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 2 | 15 | 0 | `update_article` / `simplify_article` |
 | [Exemption Registry](#exemption-registry) | 4 | 0 | 0 | 4 | — |
-| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-9--69-complete) | 69 | 9 | 60 | 0 | `update_article` |
+| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-10--69-complete) | 69 | 10 | 59 | 0 | `update_article` |
 
 ---
 
@@ -113,7 +113,7 @@ Remaining undated articles (`git log` creation date backfill), ISO dates, YAML f
 | `TRIAGE-027` | [Implementing Self-Healing Test Scripts with Mocha and Chai](../articles/testing/self-healing-test-scripts-mocha-chai.md) | `testing` | 502 | `2.5` | `queued` | `update_article` | Missing **Date:**, citations, and ## Related Articles in the thin testing category (2 essays). **Next:** Recover **Date:** from git history, add Scope & Licensing Note (MIT Mocha/Chai), and add ## Related Articles (linking balancing-reuse-vs-functional-steps.md). |
 | `TRIAGE-032` | [Kubernetes vClusters: Evolution and Key Changes (2024-2026)](../articles/devops/vclusters-evolution-and-changes.md) | `devops` | 617 | `2.5` | `queued` | `update_article` | 617w guide (1 inbound link) missing **Date:** and ## Related Articles. **Next:** Recover **Date:** from git history, verify Apache-2.0 vCluster framing + Scope & Licensing Note, and add ## Related Articles. |
 | `TRIAGE-031` | [Understanding Third‑, Second‑, and First‑Party Providers: A Single‑Page Summary](../articles/devops/third-party-providers.md) | `devops` | 509 | `2.3` | `queued` | `update_article` | 509w reference summary (2 inbound links) missing **Date:** and ## Related Articles. **Next:** Recover **Date:** from git history and add ## Related Articles via update_article. |
-| `TRIAGE-046` | [Postmortem: An Emotional Retrospective](../articles/philosophy/postmortem-emotional-retrospective.md) | `philosophy` | 415 | `2.3` | `triaged` | `update_article` | Core Pillar 1 emotional retrospective cited in root README.md with zero software tooling recommendations (invariant1_oss_severity = 0.0; intentional concise prose at 415 words); missing Invariant 3 ## Related Articles and ## Changelog. **Next:** Run update_article to add Invariant 3 ## Related Articles (linking critical-thinking-managing-emotions.md and the-split-inside-the-human-mind.md) and ## Changelog. |
+| `TRIAGE-046` | [Postmortem: An Emotional Retrospective](../articles/philosophy/postmortem-emotional-retrospective.md) | `philosophy` | 415 | `2.3` | `resolved` | `update_article` | Core Pillar 1 emotional retrospective cited in root README.md with zero software tooling recommendations (invariant1_oss_severity = 0.0; intentional concise prose at 415 words); missing Invariant 3 ## Related Articles and ## Changelog. **Resolved:** [postmortem-emotional-retrospective-review.md](../reviews/philosophy/postmortem-emotional-retrospective-review.md) |
 | `TRIAGE-043` | [Job Sidequests vs. Hobbies: The Art of XP Management](../articles/philosophy/job-sidequests-vs-hobbies.md) | `philosophy` | 346 | `2.2` | `triaged` | `update_article` | Intentional concise Pillar 4 personal/career philosophy reflection with zero software tooling recommendations (invariant1_oss_severity = 0.0; Scope & Licensing Note N/A); flagged solely for missing Invariant 3 ## Related Articles and ## Changelog (and using ## Introduction instead of ## Summary). **Next:** Run update_article to add Invariant 3 ## Related Articles (linking navigating-layoff-strategic-guide.md, mid-career-pivot.md, and the-slow-navigator-framework.md) and ## Changelog, and normalize ## Introduction to ## Summary. |
 | `TRIAGE-028` | [Balancing Reuse vs. Functional Script Steps: Arguments and Counter-Arguments](../articles/testing/balancing-reuse-vs-functional-steps.md) | `testing` | 823 | `2.1` | `queued` | `update_article` | 823w substantive testing essay missing **Date:** and ## Related Articles. **Next:** Recover **Date:** from git history and add ## Related Articles via update_article. |
 | `TRIAGE-029` | [How to debug in Windows when git pull is not picking latest code](../articles/devops/debug-windows-git-pull-issues.md) | `devops` | 785 | `2.1` | `queued` | `update_article` | 785w practical troubleshooting note missing **Date:** and ## Related Articles. **Next:** Recover **Date:** from git history and add ## Related Articles (linking git-worktree-vs-branches.md and jj-usage-and-git-comparison.md). |
@@ -137,12 +137,12 @@ Articles verified as intentional prose or valid lock-in critiques are locked by 
 
 ---
 
-## Batch `## Related Articles` Backfill Tracker (9 / 69 Complete)
+## Batch `## Related Articles` Backfill Tracker (10 / 69 Complete)
 
-All **69** active articles tracked for `## Related Articles` backfill are listed below (`60` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
+All **69** active articles tracked for `## Related Articles` backfill are listed below (`59` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
 
 <details>
-<summary>View all 69 articles tracked for ## Related Articles (9 / 69 complete)</summary>
+<summary>View all 69 articles tracked for ## Related Articles (10 / 69 complete)</summary>
 
 | # | Article | Category | Primary Triage ID | Status |
 | :-: | :--- | :--- | :--- | :--- |
@@ -197,7 +197,7 @@ All **69** active articles tracked for `## Related Articles` backfill are listed
 | 49 | [Mid-Career Pivot: From Old Hand to New Bee](../articles/philosophy/mid-career-pivot.md) | `philosophy` | `TRIAGE-044` | `pending` |
 | 50 | [Nautical Task Organization for Exploration](../articles/philosophy/nautical-task-organization.md) | `philosophy` | — | `pending` |
 | 51 | [Organizing Thoughts: Different Approaches](../articles/philosophy/organizing-thoughts-different-approaches.md) | `philosophy` | — | `pending` |
-| 52 | [Postmortem: An Emotional Retrospective](../articles/philosophy/postmortem-emotional-retrospective.md) | `philosophy` | `TRIAGE-046` | `pending` |
+| 52 | [Postmortem: An Emotional Retrospective](../articles/philosophy/postmortem-emotional-retrospective.md) | `philosophy` | `TRIAGE-046` | `resolved` |
 | 53 | [Random Acts of Kindness](../articles/philosophy/random-acts-of-kindness.md) | `philosophy` | `TRIAGE-047` | `pending` |
 | 54 | [The Domino Effect: From Physical Mechanics to Systems Architecture and Human Behavior](../articles/philosophy/the-domino-effect-mechanics-systems-behavior.md) | `philosophy` | — | `pending` |
 | 55 | [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](../articles/philosophy/vendor-lock-in-fable.md) | `philosophy` | `TRIAGE-034` | `resolved` |

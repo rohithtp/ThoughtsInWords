@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-14",
+  "updated_date": "2026-12-18",
   "corpus_snapshot": {
     "active_articles": 122,
     "reviewed_articles": 17,
@@ -1661,12 +1661,12 @@
       "recommended_action": "Run update_article to add Invariant 3 ## Related Articles (linking critical-thinking-managing-emotions.md and the-split-inside-the-human-mind.md) and ## Changelog.",
       "recommended_replacement_slug": null,
       "target_skill": "update_article",
-      "status": "triaged",
+      "status": "resolved",
       "content_sha256": "8b1755e48e9623586ef900aa1de7bdc1a5efc9a940479ced479bd5e376a0476f",
       "detected_date": "2026-12-06",
-      "last_updated": "2026-12-06",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-18",
+      "resolved_date": "2026-12-18",
+      "resolution_ref": "reviews/philosophy/postmortem-emotional-retrospective-review.md",
       "disposition_reason": "Core Pillar 1 emotional retrospective cited in root README.md with zero software tooling recommendations (invariant1_oss_severity = 0.0; intentional concise prose at 415 words); missing Invariant 3 ## Related Articles and ## Changelog."
     },
     {
@@ -2222,8 +2222,9 @@
       "title": "Postmortem: An Emotional Retrospective",
       "category": "philosophy",
       "linked_triage_id": "TRIAGE-046",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "resolved",
+      "last_updated": "2026-12-18",
+      "resolution_ref": "reviews/philosophy/postmortem-emotional-retrospective-review.md"
     },
     {
       "article_path": "articles/philosophy/random-acts-of-kindness.md",
