@@ -12,6 +12,8 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 19, 2026
+* **Reviewed & Updated:** [The Split Inside the Human Mind](philosophy/the-split-inside-the-human-mind.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements ([Review Report](../reviews/philosophy/the-split-inside-the-human-mind-review.md)).
 ### December 18, 2026
 * **Reviewed & Updated:** [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements ([Review Report](../reviews/philosophy/postmortem-emotional-retrospective-review.md)).
 ### December 17, 2026

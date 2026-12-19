@@ -269,12 +269,12 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](philosophy/energy-resolving-into-stillness.md)
 - [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md) [UPDATED]
 - [The Slow Navigator: Guardrails Against Stalls, Swerves, and Cognitive Sabotage](philosophy/the-slow-navigator-framework.md)
-- [The Split Inside the Human Mind](philosophy/the-split-inside-the-human-mind.md)
+- [The Split Inside the Human Mind](philosophy/the-split-inside-the-human-mind.md) [UPDATED]
 
 #### Information & Thought
 
 - [Chasing Different Phantoms in Information Development: A Taxonomy](philosophy/chasing-different-phantoms-in-information-development.md)
-- [Chasing the Phantom in Information Development](philosophy/chasing-the-phantom-in-information-development.md) [UPDATED]
+- [Chasing the Phantom in Information Development](philosophy/chasing-the-phantom-in-information-development.md)
 - [Nautical Task Organization for Exploration](philosophy/nautical-task-organization.md)
 - [Organizing Thoughts: Different Approaches to Clarity and Structure](philosophy/organizing-thoughts-different-approaches.md)
 - [Phantoms in Development and Debugging: A Guide to Elusive Problems in Information Development](philosophy/phantoms-in-development-and-debugging.md)
