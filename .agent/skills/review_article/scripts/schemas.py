@@ -310,6 +310,61 @@ REVIEW_FOLLOWUP_SCHEMA: dict[str, Any] = {
     },
 }
 
+VISUAL_BRIEF_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "target_image_path",
+        "image_prompt",
+        "visual_style",
+        "alt_text",
+        "caption",
+        "placement_section",
+        "essence_alignment",
+    ],
+    "properties": {
+        "target_image_path": {
+            "type": "string",
+            "pattern": "^assets/images/[a-z0-9-]+/[a-z0-9-]+\\.png$",
+        },
+        "image_prompt": {"type": "string", "minLength": 20},
+        "visual_style": {"type": "string", "minLength": 3},
+        "alt_text": {"type": "string", "minLength": 10},
+        "caption": {"type": "string", "minLength": 5},
+        "placement_section": {"type": "string", "minLength": 2},
+        "essence_alignment": {"type": "string", "minLength": 10},
+    },
+}
+
+VISUAL_ASSET_RESULT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "article_path",
+        "image_path",
+        "markdown_embed",
+        "alt_text",
+        "caption",
+        "placement_section",
+        "prompt_summary",
+    ],
+    "properties": {
+        "article_path": {
+            "type": "string",
+            "pattern": "^articles/[a-z0-9-]+/[a-z0-9-]+\\.md$",
+        },
+        "image_path": {
+            "type": "string",
+            "pattern": "^assets/images/[a-z0-9-]+/[a-z0-9-]+\\.png$",
+        },
+        "markdown_embed": {"type": "string", "minLength": 10},
+        "alt_text": {"type": "string", "minLength": 10},
+        "caption": {"type": "string", "minLength": 5},
+        "placement_section": {"type": "string", "minLength": 2},
+        "prompt_summary": {"type": "string", "minLength": 10},
+    },
+}
+
 PREFLIGHT_GATE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
@@ -361,6 +416,9 @@ PREFLIGHT_GATE_SCHEMA: dict[str, Any] = {
             "required": [
                 "fenced_code_blocks",
                 "has_mermaid",
+                "mermaid_count",
+                "local_image_links",
+                "has_generated_image",
                 "has_references_section",
                 "has_related_articles",
                 "related_articles_count",
@@ -372,6 +430,12 @@ PREFLIGHT_GATE_SCHEMA: dict[str, Any] = {
             "properties": {
                 "fenced_code_blocks": {"type": "integer", "minimum": 0},
                 "has_mermaid": {"type": "boolean"},
+                "mermaid_count": {"type": "integer", "minimum": 0},
+                "local_image_links": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                },
+                "has_generated_image": {"type": "boolean"},
                 "has_references_section": {"type": "boolean"},
                 "has_related_articles": {"type": "boolean"},
                 "related_articles_count": {"type": "integer", "minimum": 0},
@@ -486,6 +550,7 @@ BEFORE_SCORECARD_SCHEMA: dict[str, Any] = {
             "type": "string",
             "enum": ["6 months", "12 months", "evergreen"],
         },
+        "visual_brief": VISUAL_BRIEF_SCHEMA,
         "recommendations": {
             "type": "array",
             "minItems": 1,
@@ -544,6 +609,7 @@ REMEDIATION_RESULT_SCHEMA: dict[str, Any] = {
             "type": "array",
             "items": {"type": "string", "pattern": "^(R|S|A|G|O|H|D|E|V)-[0-9]{2}$"},
         },
+        "generated_image_path": {"type": ["string", "null"]},
     },
 }
 
@@ -2001,15 +2067,55 @@ def check_liquid_safety(markdown_text: str) -> list[str]:
     return findings
 
 
-def _count_fenced_code_blocks(markdown_text: str) -> tuple[int, bool]:
-    """Count fenced code blocks and detect Mermaid diagram blocks."""
+def _count_fenced_code_blocks(markdown_text: str) -> tuple[int, bool, int]:
+    """Count fenced code blocks and Mermaid diagram blocks."""
     blocks = re.findall(
         r"^[ \t]*(?:`{3,}|~{3,})([^\n]*)\n.*?^[ \t]*(?:`{3,}|~{3,})[ \t]*$",
         markdown_text,
         flags=re.MULTILINE | re.DOTALL,
     )
-    has_mermaid = any(lang.strip().lower().startswith("mermaid") for lang in blocks)
-    return len(blocks), has_mermaid
+    mermaid_count = sum(1 for lang in blocks if lang.strip().lower().startswith("mermaid"))
+    return len(blocks), mermaid_count > 0, mermaid_count
+
+
+def _extract_local_image_links(markdown_text: str) -> list[tuple[str, str]]:
+    """Return (alt_text, target) pairs for non-remote Markdown image embeds outside code blocks."""
+    cleaned = _strip_code_blocks(markdown_text)
+    cleaned = re.sub(r"(`+)(?!`)(?:(?!\1)[^\n])+\1", "", cleaned)
+    images: list[tuple[str, str]] = []
+    for alt_raw, target_raw in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", cleaned):
+        without_title = re.sub(r"""\s+(?:"[^"]*"|'[^']*')\s*$""", "", target_raw.strip())
+        target = without_title.split("#", 1)[0].split("?", 1)[0].strip()
+        if not target or target.startswith(("http://", "https://", "data:")):
+            continue
+        images.append((alt_raw.strip(), target))
+    return images
+
+
+_PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+
+def verify_image_asset(repo_root: Path | str, image_rel_path: str) -> dict[str, Any]:
+    """Deterministically verify generated article PNG path safety, existence, non-zero size, and magic bytes."""
+    if not isinstance(image_rel_path, str) or not re.match(
+        r"^assets/images/[a-z0-9-]+/[a-z0-9-]+\.png$", image_rel_path
+    ):
+        raise SchemaValidationError(
+            f"Generated image path must match 'assets/images/<category>/<kebab-case>.png', got: {image_rel_path!r}"
+        )
+    abs_path = safe_repo_path(repo_root, image_rel_path)
+    if not abs_path.is_file():
+        raise SchemaValidationError(f"Generated image file does not exist on disk: {image_rel_path}")
+    size_bytes = abs_path.stat().st_size
+    if size_bytes < len(_PNG_MAGIC):
+        raise SchemaValidationError(f"Generated image file is empty or truncated ({size_bytes} bytes): {image_rel_path}")
+    with abs_path.open("rb") as fh:
+        header = fh.read(len(_PNG_MAGIC))
+    if header != _PNG_MAGIC:
+        raise SchemaValidationError(
+            f"Generated image file does not start with valid PNG signature bytes: {image_rel_path}"
+        )
+    return {"image_path": image_rel_path, "size_bytes": size_bytes}
 
 
 def _read_trails_membership(repo_root: Path, article_rel_path: str) -> list[str]:
@@ -2038,6 +2144,7 @@ def run_preflight_gate(
     archetype_override: str | None = None,
     roles_override: list[str] | None = None,
     check_post_review_headers: bool = False,
+    expected_image_path: str | None = None,
 ) -> dict[str, Any]:
     """Execute Stage 0 deterministic compliance checks, static signals, and archetype routing."""
     root = Path(repo_root)
@@ -2127,7 +2234,41 @@ def run_preflight_gate(
         rel_block = cleaned_headings[rel_m.end() : rel_end]
         related_count = len(re.findall(r"\[[^\]]+\]\([^)]+\.md(?:#[^)]+)?\)", rel_block))
 
-    fenced_blocks, has_mermaid = _count_fenced_code_blocks(text)
+    fenced_blocks, has_mermaid, mermaid_count = _count_fenced_code_blocks(text)
+    raw_local_images = _extract_local_image_links(text)
+    local_image_links_set: set[str] = set()
+    root_resolved = root.resolve()
+    embedded_images_by_norm: dict[str, list[str]] = {}
+    for alt_text, raw_img_target in raw_local_images:
+        norm_img = os.path.normpath(os.path.join(article_dir.as_posix(), raw_img_target)).replace("\\", "/")
+        if norm_img == "scratch" or norm_img.startswith("scratch/"):
+            findings.append(f"Published article embeds image from unvalidated scratch/ zone: {raw_img_target}")
+            continue
+        candidate_abs = (root_resolved / norm_img).resolve()
+        if not candidate_abs.is_relative_to(root_resolved):
+            findings.append(f"Published article embeds image escaping repository root: {raw_img_target}")
+            continue
+        local_image_links_set.add(norm_img)
+        embedded_images_by_norm.setdefault(norm_img, []).append(alt_text)
+        if not candidate_abs.is_file():
+            findings.append(f"Broken local image embed in article: {raw_img_target} -> {norm_img}")
+    local_image_links = sorted(local_image_links_set)
+    has_generated_image = any(p.startswith("assets/images/") for p in local_image_links)
+
+    if expected_image_path is not None:
+        exp_norm = expected_image_path.strip().removeprefix("./").replace("\\", "/")
+        try:
+            verify_image_asset(root, exp_norm)
+        except SchemaValidationError as exc:
+            findings.append(str(exc))
+        if exp_norm not in embedded_images_by_norm:
+            findings.append(
+                f"Expected generated content image '{exp_norm}' is not embedded in article Markdown."
+            )
+        elif not any(alt.strip() for alt in embedded_images_by_norm[exp_norm]):
+            findings.append(
+                f"Embedded generated content image '{exp_norm}' is missing accessible alt text."
+            )
     prose_without_code = _strip_code_blocks(text)
     volatile_date_mentions = len(
         re.findall(r"\b(?:202[4-9]|203[0-5]|v?\d+\.\d+(?:\.\d+)?)\b", prose_without_code)
@@ -2223,6 +2364,9 @@ def run_preflight_gate(
         "static_signals": {
             "fenced_code_blocks": fenced_blocks,
             "has_mermaid": has_mermaid,
+            "mermaid_count": mermaid_count,
+            "local_image_links": local_image_links,
+            "has_generated_image": has_generated_image,
             "has_references_section": bool(ref_m),
             "has_related_articles": bool(rel_m),
             "related_articles_count": related_count,
@@ -2700,12 +2844,16 @@ def render_review_report_v2(
     preflight: dict[str, Any],
     subtractor_audit: dict[str, Any] | None = None,
     post_compliance_gate: str | None = None,
+    visual_asset: dict[str, Any] | None = None,
+    post_mermaid_count: int | None = None,
 ) -> str:
     """Render Rubric v2.0 reviews/<category>/<slug>-review.md compatible with Dual-Format Check 7 and reconcile_indexes.py."""
     validate_against_schema(remediation, REMEDIATION_RESULT_SCHEMA, "remediation")
     validate_against_schema(preflight, PREFLIGHT_GATE_SCHEMA, "preflight")
     if subtractor_audit is not None:
         validate_against_schema(subtractor_audit, SUBTRACTOR_AUDIT_SCHEMA, "subtractor_audit")
+    if visual_asset is not None:
+        validate_against_schema(visual_asset, VISUAL_ASSET_RESULT_SCHEMA, "visual_asset")
 
     overall = scorecard["overall"]
     ps = scorecard["persona_summaries"]
@@ -2740,6 +2888,18 @@ def render_review_report_v2(
         sub = ps[role]
         lines.append(
             f"  * **{role}:** `{sub['before']:.1f} / 10` → `{sub['after']:.1f} / 10` (`{sub['delta']}`)"
+        )
+    if visual_asset is not None:
+        mermaid_n = (
+            post_mermaid_count
+            if post_mermaid_count is not None
+            else preflight["static_signals"]["mermaid_count"]
+        )
+        mermaid_label = "post-review" if post_mermaid_count is not None else "baseline"
+        lines.append(
+            f"* **Visual Assets (Reader Mode):** Generated content illustration "
+            f"[`{visual_asset['image_path']}`](../../{visual_asset['image_path']}) placed at "
+            f"`{visual_asset['placement_section']}` alongside `{mermaid_n}` Mermaid diagram(s) ({mermaid_label})."
         )
     if ceiling_gates:
         lines.append(f"* **Ceiling / Anti-Inflation Gates Triggered:** {'; '.join(ceiling_gates)}")
@@ -3694,6 +3854,124 @@ def _run_self_test() -> None:
         assert any("Liquid" in f for f in preflight_sys["compliance_findings"])
         assert any("Scope & Licensing Note" in f for f in preflight_sys["compliance_findings"])
 
+        # Reader Mode visual schemas, PNG verification, and Stage 0 image checks
+        visual_brief_sample = {
+            "target_image_path": "assets/images/devops/broken-guide.png",
+            "image_prompt": "Clean editorial isometric diagram of an open-source telemetry pipeline with calm indigo tones.",
+            "visual_style": "editorial minimalist vector illustration",
+            "alt_text": "Conceptual illustration of a self-hosted open-source observability pipeline",
+            "caption": "Self-hosted observability flow without external telemetry egress.",
+            "placement_section": "## Summary",
+            "essence_alignment": "Captures the local-first telemetry boundary and calm control-plane theme.",
+        }
+        validate_against_schema(visual_brief_sample, VISUAL_BRIEF_SCHEMA, "visual_brief_sample")
+        try:
+            validate_against_schema(
+                dict(visual_brief_sample, target_image_path="assets/images/devops/Bad_Name.jpg"),
+                VISUAL_BRIEF_SCHEMA,
+                "bad_visual_brief",
+            )
+            raise AssertionError("Expected SchemaValidationError for invalid target_image_path")
+        except SchemaValidationError:
+            pass
+
+        visual_asset_sample = {
+            "article_path": "articles/devops/broken-guide.md",
+            "image_path": "assets/images/devops/broken-guide.png",
+            "markdown_embed": "![Conceptual illustration of a self-hosted open-source observability pipeline](../../assets/images/devops/broken-guide.png)",
+            "alt_text": "Conceptual illustration of a self-hosted open-source observability pipeline",
+            "caption": "Self-hosted observability flow without external telemetry egress.",
+            "placement_section": "## Summary",
+            "prompt_summary": "Editorial isometric open-source telemetry pipeline illustration.",
+        }
+        validate_against_schema(visual_asset_sample, VISUAL_ASSET_RESULT_SCHEMA, "visual_asset_sample")
+        try:
+            validate_against_schema(
+                dict(visual_asset_sample, extra_key=True),
+                VISUAL_ASSET_RESULT_SCHEMA,
+                "bad_visual_asset",
+            )
+            raise AssertionError("Expected SchemaValidationError for extra_key in visual_asset")
+        except SchemaValidationError:
+            pass
+
+        img_file = v2_root / "assets" / "images" / "devops" / "broken-guide.png"
+        # Negative: missing image
+        try:
+            verify_image_asset(v2_root, "assets/images/devops/broken-guide.png")
+            raise AssertionError("Expected SchemaValidationError for missing image")
+        except SchemaValidationError:
+            pass
+        # Negative: invalid path
+        try:
+            verify_image_asset(v2_root, "articles/devops/broken-guide.png")
+            raise AssertionError("Expected SchemaValidationError for invalid image path")
+        except SchemaValidationError:
+            pass
+        # Negative: non-PNG magic bytes
+        img_file.parent.mkdir(parents=True, exist_ok=True)
+        img_file.write_bytes(b"NOTAPNGDATA12345")
+        try:
+            verify_image_asset(v2_root, "assets/images/devops/broken-guide.png")
+            raise AssertionError("Expected SchemaValidationError for non-PNG bytes")
+        except SchemaValidationError:
+            pass
+        # Valid minimal PNG bytes
+        img_file.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 16)
+        verified_img = verify_image_asset(v2_root, "assets/images/devops/broken-guide.png")
+        assert verified_img["size_bytes"] == 24
+
+        # Stage 0 checks: expected_image_path missing embed
+        pf_missing_embed = run_preflight_gate(
+            v2_root,
+            "articles/devops/broken-guide.md",
+            expected_image_path="assets/images/devops/broken-guide.png",
+        )
+        assert any("not embedded" in f for f in pf_missing_embed["compliance_findings"])
+
+        # Stage 0 checks: empty alt text, broken link, scratch link
+        img_test_art = v2_root / "articles" / "devops" / "visual-ok.md"
+        img_test_art.write_text(
+            "# Visual Check\n\n"
+            "**Date:** December 16, 2026\n\n"
+            f"{SCOPE_LICENSING_NOTE_TEXT}\n\n"
+            "![](../../assets/images/devops/broken-guide.png)\n\n"
+            "![Bad](../../scratch/draft.png)\n\n"
+            "![Missing](../../assets/images/devops/nope.png)\n\n"
+            "```mermaid\nflowchart LR\n  A --> B\n```\n\n"
+            "## Changelog\n\n"
+            "- **Dec 16, 2026:** Initial publication.\n",
+            encoding="utf-8",
+        )
+        pf_img_bad = run_preflight_gate(
+            v2_root,
+            "articles/devops/visual-ok.md",
+            expected_image_path="assets/images/devops/broken-guide.png",
+        )
+        assert pf_img_bad["static_signals"]["mermaid_count"] == 1
+        assert pf_img_bad["static_signals"]["has_generated_image"] is True
+        assert any("alt text" in f for f in pf_img_bad["compliance_findings"])
+        assert any("scratch/" in f for f in pf_img_bad["compliance_findings"])
+        assert any("Broken local image" in f for f in pf_img_bad["compliance_findings"])
+
+        # Stage 0 check: clean pass with expected_image_path
+        img_test_art.write_text(
+            "# Visual Check\n\n"
+            "**Date:** December 16, 2026\n\n"
+            f"{SCOPE_LICENSING_NOTE_TEXT}\n\n"
+            "![Self-hosted telemetry diagram](../../assets/images/devops/broken-guide.png)\n\n"
+            "```mermaid\nflowchart LR\n  A --> B\n```\n\n"
+            "## Changelog\n\n"
+            "- **Dec 16, 2026:** Initial publication.\n",
+            encoding="utf-8",
+        )
+        pf_img_ok = run_preflight_gate(
+            v2_root,
+            "articles/devops/visual-ok.md",
+            expected_image_path="assets/images/devops/broken-guide.png",
+        )
+        assert pf_img_ok["compliance_gate"] == "PASS", pf_img_ok["compliance_findings"]
+
     v2_before = [
         {
             "persona": "Reader Mode",
@@ -3957,8 +4235,39 @@ def _run_self_test() -> None:
     )
     assert check_liquid_safety(v2_report_md) == []
 
+    v2_report_with_img = render_review_report_v2(
+        article_title="A Fable About Quiet Tools",
+        category="philosophy",
+        slug="fable-note",
+        review_date="December 16, 2026",
+        remediation={
+            **remediation_sample,
+            "article_path": "articles/philosophy/fable-note.md",
+            "article_title": "A Fable About Quiet Tools",
+            "applied_recommendation_ids": ["R-01", "H-01", "G-01"],
+            "generated_image_path": "assets/images/philosophy/fable-note.png",
+        },
+        scorecard=v2_sc,
+        preflight=preflight_phil,
+        subtractor_audit=dict(subtractor_sample, bloat_flag=False, genre_fit_ok=True),
+        post_compliance_gate="PASS",
+        visual_asset={
+            "article_path": "articles/philosophy/fable-note.md",
+            "image_path": "assets/images/philosophy/fable-note.png",
+            "markdown_embed": "![Minimal editorial illustration of quiet tools](../../assets/images/philosophy/fable-note.png)",
+            "alt_text": "Minimal editorial illustration of quiet tools",
+            "caption": "Quiet tools keep attention calm and local-first.",
+            "placement_section": "## Summary",
+            "prompt_summary": "Minimalist calm editorial illustration of quiet tools.",
+        },
+        post_mermaid_count=2,
+    )
+    assert "**Visual Assets (Reader Mode):**" in v2_report_with_img
+    assert "assets/images/philosophy/fable-note.png" in v2_report_with_img
+    assert "`2` Mermaid diagram(s) (post-review)" in v2_report_with_img
+
     print(
-        "✅ schemas.py self-test passed (21 schemas, Rubric v2.0 Stage 0 preflight & 5 ceiling clamps, "
+        "✅ schemas.py self-test passed (23 schemas, Reader Mode visual asset validation, Rubric v2.0 Stage 0 preflight & 5 ceiling clamps, "
         "Invariant 3 & Invariant 5 mutation gates, Phase 7 idea & Phase 8 triage scoring/invariants, Phase 10 trails manifest, locking/traversal/sanitization, anti-inflation clamp, math & Dual-Format Check 7 renderer verified)."
     )
 

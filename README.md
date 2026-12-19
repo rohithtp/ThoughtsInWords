@@ -74,11 +74,11 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
   * [Deterministic Control Planes for Local-First Knowledge Gardens](./articles/ai/deterministic-control-planes-knowledge-gardens.md) *(Dec 12, 2026)* `[NEW]`
   * [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](./articles/tools/open-source-cross-device-credential-sync.md) *(Dec 8, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](./articles/devops/open-source-autonomous-kubernetes-remediation.md) *(Updated Dec 19, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements)* `[UPDATED]`
   * [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](./articles/philosophy/energy-resolving-into-stillness.md) *(Updated Dec 19, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements)* `[UPDATED]`
   * [The Split Inside the Human Mind](./articles/philosophy/the-split-inside-the-human-mind.md) *(Updated Dec 19, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements)* `[UPDATED]`
   * [Postmortem: An Emotional Retrospective](./articles/philosophy/postmortem-emotional-retrospective.md) *(Updated Dec 18, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements)* `[UPDATED]`
   * [Critical Thinking: Navigating Emotional Multitudes](./articles/philosophy/critical-thinking-emotional-multitudes.md) *(Updated Dec 17, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements)* `[UPDATED]`
-  * [Critical Thinking: Managing Emotions for Objective Results](./articles/philosophy/critical-thinking-managing-emotions.md) *(Updated Dec 16, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements)* `[UPDATED]`
 
 ### Browse by Topic
 

@@ -205,7 +205,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 #### Observability & Operations
 
-- [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md)
+- [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md) [UPDATED]
 - [Telemetry: Capturing the Usage](devops/telemetry-capturing-the-usage.md)
 
 #### Platform & Scaling
@@ -264,7 +264,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 #### Critical Thinking & Emotions
 
-- [Critical Thinking: Managing Emotions for Objective Results](philosophy/critical-thinking-managing-emotions.md) [UPDATED]
+- [Critical Thinking: Managing Emotions for Objective Results](philosophy/critical-thinking-managing-emotions.md)
 - [Critical Thinking: Navigating Emotional Multitudes](philosophy/critical-thinking-emotional-multitudes.md) [UPDATED]
 - [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](philosophy/energy-resolving-into-stillness.md) [UPDATED]
 - [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md) [UPDATED]

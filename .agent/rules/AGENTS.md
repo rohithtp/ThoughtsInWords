@@ -15,6 +15,7 @@ This rule governs all article authoring, updating, simplification, multi-persona
 
 * Store articles inside an existing topic category folder at `articles/<category>/<kebab-case-slug>.md`. Never use date-based (`YYYY/MM/DD`) directories, uppercase letters, underscores (`_`), or empty directories.
 * Store review reports at `reviews/<category>/<kebab-case-slug>-review.md`.
+* Store optional generated article images at `assets/images/<category>/<kebab-case-slug>.png` (zero empty directories under `assets/`), keeping `articles/` purely Markdown. Embed from `articles/<category>/<slug>.md` using relative paths `![Alt text](../../assets/images/<category>/<kebab-case-slug>.png)`.
 * Optional unvalidated rough drafts may live in `scratch/` (exempt from Checks 1–12 and Invariant 3 metadata); published `articles/` and indexes **MUST NOT** link into `scratch/`.
 
 ## Invariant 3 — Immutable Header Metadata & Bottom Section Ordering

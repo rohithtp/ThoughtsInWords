@@ -12,7 +12,7 @@ This skill orchestrates a schema-validated, stateful multi-role verification, ar
 * Repository governance invariants: [`.agent/rules/AGENTS.md`](../../rules/AGENTS.md)
 * Evaluation rubric v2.0, archetypes & 9-role catalog: [`rubric-and-repo-alignment.md`](./references/rubric-and-repo-alignment.md)
 * Canonical `v2` report template: [`report-template.md`](./resources/report-template.md)
-* JSON Schemas (21 total), Stage 0 gate, ceiling clamps & Dual-Format Check 7 renderers: [`schemas.py`](./scripts/schemas.py)
+* JSON Schemas (23 total, including `VISUAL_BRIEF_SCHEMA` & `VISUAL_ASSET_RESULT_SCHEMA`), Stage 0 gate, PNG integrity verification, ceiling clamps & Dual-Format Check 7 renderers: [`schemas.py`](./scripts/schemas.py)
 * Deterministic `run_workflow` orchestrator: [`run_review_workflow.py`](./scripts/run_review_workflow.py)
 * Single-writer reconciler: [`reconcile_indexes.py`](../organize_readme/scripts/reconcile_indexes.py)
 
@@ -37,6 +37,9 @@ run_workflow(
         # "roles": [...],                 # optional explicit 3-4 role override
         "enable_web_verification": False, # optional Phase 11D opt-in external check
         "skip_subtractor": False,         # optional Stage 3.5 diff gate bypass
+        "generate_image": False,          # optional Stage 2.5 Reader Mode AI editorial image (assets/images/<category>/<slug>.png)
+        "mermaid_essence": None,          # optional override: True | False (None = archetype default)
+        "image_style": "",                # optional style hint passed into Reader Mode's visual_brief
         "reviewer_type": "research",      # default read-only sandbox (or "self")
     },
     Description="Run 6-stage Rubric v2.0 archetype-routed article review",
@@ -51,7 +54,8 @@ run_workflow(
 2. **Stage 1 — Archetype-Routed Stateful Read-Only "Before" Audit (`parallel` + `BEFORE_SCORECARD_SCHEMA`):**
    * Launches persistent read-only handles for the selected roles (`Reader Mode`, `Subject Expert`, `Technical Architect & Security`, `OSS Licensing Auditor`, `Garden Cartographer`, `Human-Systems Reviewer`, `Devil's Advocate`, `Evidence & Freshness Verifier`) with single-owner Invariant boundaries (no duplicate Invariant 1 or Stage 0 lint findings).
 3. **Stage 2 & 3 — Scoped Synthesis & Article Remediation (`REMEDIATION_RESULT_SCHEMA` + `verify_article_mutation`):**
-   * Sorts Stage 1 recommendations + Stage 0 findings by priority and runs the single-writer `Article Remediator` on `articles/<category>/<slug>.md` only, preserving immutable `**Date:**`, `## References`, and genre-appropriate visuals, followed by `verify_article_mutation()` (+ max-1 bounded repair retry).
+   * Sorts Stage 1 recommendations + Stage 0 findings by priority and runs the single-writer `Article Remediator` on `articles/<category>/<slug>.md` only, preserving immutable `**Date:**`, `## References`, and genre-appropriate visuals (embedding the Stage 2.5 illustration with accessible alt text and italic caption when `generate_image=True`, and sharpening the essence-capturing Mermaid chart when active), followed by `verify_article_mutation()` (+ max-1 bounded repair retry).
+   * **Optional Stage 2.5 — Visual Asset Generation (`generate_image=True`):** Runs between Stage 1 and Stage 2 & 3 when enabled. A scoped single-writer `Visual Asset Producer` turns Reader Mode's read-only `visual_brief` (`VISUAL_BRIEF_SCHEMA`, benchmarked on `articles/devops/open-source-autonomous-kubernetes-remediation.md` for essence alignment and pure-OSS hygiene) into a verified PNG at `assets/images/<category>/<slug>.png` via `image-generator` (`VISUAL_ASSET_RESULT_SCHEMA` + `verify_image_asset()`).
 4. **Stage 3.5 — Voice, Concision & Anti-Bloat Diff Audit (`SUBTRACTOR_AUDIT_SCHEMA`):**
    * Runs the read-only `Voice & Anti-Bloat Editor` (*The Subtractor*) on `(before_article_text, after_article_text)` and word-count delta. If `bloat_flag == true`, triggers at most **1** bounded trim pass before Stage 4, followed by post-remediation `run_preflight_gate(..., check_post_review_headers=True)`.
 5. **Stage 4 — Stateful "After" Re-Verification, Ceiling Clamps & Report Rendering (`AFTER_SCORECARD_SCHEMA`):**

@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](../articles/devops/open-source-autonomous-kubernetes-remediation.md) | `devops` | [Review Report](devops/open-source-autonomous-kubernetes-remediation-review.md) | `7.4` | `8.9` | `+1.5` | Dec 19, 2026 |
 | [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](../articles/philosophy/energy-resolving-into-stillness.md) | `philosophy` | [Review Report](philosophy/energy-resolving-into-stillness-review.md) | `4.7` | `8.7` | `+4.0` | Dec 19, 2026 |
 | [The Split Inside the Human Mind](../articles/philosophy/the-split-inside-the-human-mind.md) | `philosophy` | [Review Report](philosophy/the-split-inside-the-human-mind-review.md) | `5.7` | `8.8` | `+3.1` | Dec 19, 2026 |
 | [Postmortem: An Emotional Retrospective](../articles/philosophy/postmortem-emotional-retrospective.md) | `philosophy` | [Review Report](philosophy/postmortem-emotional-retrospective-review.md) | `4.7` | `8.8` | `+4.1` | Dec 18, 2026 |

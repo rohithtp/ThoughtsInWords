@@ -44,9 +44,9 @@ def strip_fenced_code(text: str) -> str:
     )
 
 def strip_code(text: str) -> str:
-    # Remove fenced code blocks and inline code spans so example snippets are ignored
+    # Remove fenced code blocks and inline code spans (supporting multi-backtick spans) so example snippets are ignored
     text = strip_fenced_code(text)
-    text = re.sub(r"`[^`\n]+`", "", text)
+    text = re.sub(r"(`+)(?!`)(?:(?!\1)[^\n])+\1", "", text)
     return text
 
 def extract_md_links(text: str):
@@ -59,6 +59,17 @@ def extract_md_links(text: str):
             continue
         if target.endswith(".md"):
             links.append(target)
+    return links
+
+def extract_image_links(text: str):
+    cleaned = strip_code(text)
+    links = []
+    for raw in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", cleaned):
+        without_title = re.sub(r"""\s+(?:"[^"]*"|'[^']*')\s*$""", "", raw.strip())
+        target = without_title.split("#", 1)[0].split("?", 1)[0].strip()
+        if not target or target.startswith(("http://", "https://", "data:")):
+            continue
+        links.append(target)
     return links
 
 def is_scratch_path(norm_path: str) -> bool:
@@ -123,9 +134,10 @@ if unlisted:
 else:
     print(f"✅ Check 2 passed: All {len(all_articles)} articles on disk are indexed in articles/README.md (0 orphans).")
 
-# Check 3: Every relative .md link inside every article resolves cleanly
+# Check 3: Every relative .md link and local image embed inside every article resolves cleanly
 broken_internal = []
 internal_link_count = 0
+internal_image_count = 0
 linked_articles = 0
 
 for article in all_articles:
@@ -142,34 +154,60 @@ for article in all_articles:
             broken_internal.append((article, link, f"{target_path} (unvalidated scratch/ zone)"))
         elif not os.path.isfile(target_path):
             broken_internal.append((article, link, target_path))
+    for img_link in extract_image_links(content):
+        internal_image_count += 1
+        target_path = os.path.normpath(os.path.join(article_dir, img_link))
+        if is_scratch_path(target_path):
+            broken_internal.append((article, img_link, f"{target_path} (unvalidated scratch/ zone)"))
+        elif not os.path.isfile(target_path):
+            broken_internal.append((article, img_link, target_path))
 
 if broken_internal:
     for article, link, target_path in broken_internal:
         errors.append(f"[Check 3] Broken internal link in {article}: {link} -> {target_path}")
 else:
-    print(f"✅ Check 3 passed: All {internal_link_count} internal cross-links across {linked_articles} articles resolve cleanly.")
+    print(f"✅ Check 3 passed: All {internal_link_count} internal cross-links across {linked_articles} articles and {internal_image_count} local image embed(s) resolve cleanly.")
 
-# Check 4: Zero empty directories under articles/ and 100% lowercase kebab-case.md filenames
+# Check 4: Zero empty directories under articles/ (and assets/), and 100% lowercase kebab-case naming
 empty_dirs = []
 for root, dirs, files in os.walk("articles"):
     if not dirs and not files:
         empty_dirs.append(root)
 
 kebab_re = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\.md$")
+asset_kebab_re = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\.(png|jpe?g|webp|svg|gif)$")
 non_kebab = []
 for article in all_articles:
     basename = os.path.basename(article)
     if not kebab_re.match(basename):
         non_kebab.append(article)
 
+asset_errors = []
+if os.path.isdir("assets"):
+    for root, dirs, files in os.walk("assets"):
+        if not dirs and not files:
+            empty_dirs.append(root)
+    if os.path.isdir("assets/images"):
+        for root, _, files in os.walk("assets/images"):
+            for fname in files:
+                if fname.startswith("."):
+                    continue
+                rel_img = os.path.relpath(os.path.join(root, fname), "assets/images")
+                parts = rel_img.split(os.sep)
+                if len(parts) != 2 or not asset_kebab_re.match(fname):
+                    asset_errors.append(os.path.join("assets/images", rel_img))
+
 if empty_dirs:
     for d in empty_dirs:
-        errors.append(f"[Check 4] Empty directory under articles/: {d}")
+        errors.append(f"[Check 4] Empty directory detected: {d}")
 if non_kebab:
     for path in non_kebab:
         errors.append(f"[Check 4] Filename is not lowercase kebab-case.md: {path}")
-if not empty_dirs and not non_kebab:
-    print(f"✅ Check 4 passed: 0 empty directories and 100% lowercase kebab-case.md compliance ({len(all_articles)} files).")
+if asset_errors:
+    for path in asset_errors:
+        errors.append(f"[Check 4] Image asset must be assets/images/<category>/<kebab-case>.<ext>: {path}")
+if not empty_dirs and not non_kebab and not asset_errors:
+    print(f"✅ Check 4 passed: 0 empty directories and 100% lowercase kebab-case compliance ({len(all_articles)} article files; assets/images layout valid).")
 
 # Check 5: Hybrid Window [NEW] policy (7-day window from latest article date, min 3, max 5) & count parity
 article_dates = {}
@@ -716,6 +754,11 @@ if os.path.isdir("archive"):
             target_path = os.path.normpath(os.path.join(arch_dir, link))
             if not os.path.isfile(target_path):
                 errors.append(f"[Check 9] Broken internal link in {arch_file}: {link} -> {target_path}")
+                check9_ok = False
+        for img_link in extract_image_links(arch_text):
+            target_path = os.path.normpath(os.path.join(arch_dir, img_link))
+            if not os.path.isfile(target_path):
+                errors.append(f"[Check 9] Broken local image link in {arch_file}: {img_link} -> {target_path}")
                 check9_ok = False
 
     for arch_rev in all_archived_reviews:

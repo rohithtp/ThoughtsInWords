@@ -55,6 +55,8 @@ from schemas import (  # noqa: E402
     SUBTRACTOR_AUDIT_SCHEMA,
     V2_PARAMETER_NAMES,
     V2_ROLE_SPECS,
+    VISUAL_ASSET_RESULT_SCHEMA,
+    VISUAL_BRIEF_SCHEMA,
     SchemaValidationError,
     atomic_write_text,
     build_python_cmd,
@@ -68,6 +70,7 @@ from schemas import (  # noqa: E402
     safe_repo_path,
     validate_against_schema,
     verify_article_mutation,
+    verify_image_asset,
 )
 
 MAX_REPAIR_RETRIES = 1
@@ -75,8 +78,13 @@ MAX_REPAIR_RETRIES = 1
 _ROLE_SPECIFIC_GUIDANCE: dict[str, str] = {
     "Reader Mode": (
         "Evaluate executive clarity, narrative flow, genre-fit visual aids, and actionable takeaways. "
-        "Respect the archetype's mermaid_policy (NEVER force Mermaid diagrams or rigid checklists onto fables or short meditations). "
-        "Do NOT audit Invariant 1 licensing or mechanical Stage 0 metadata."
+        "Respect the archetype's mermaid_policy and optional mermaid_essence override "
+        "(for systems-tooling, comparative-licensing, and practical-field-guide articles, check for a crisp, "
+        "essence-capturing Mermaid chart inspired by `articles/devops/open-source-autonomous-kubernetes-remediation.md` "
+        "that distills the core architecture, workflow, or mental model while staying Liquid-safe and pure-OSS; "
+        "NEVER force Mermaid diagrams or rigid checklists onto fables or short meditations). "
+        "When generate_image is enabled, populate `visual_brief` matching VISUAL_BRIEF_SCHEMA for Stage 2.5 "
+        "while staying strictly read-only. Do NOT audit Invariant 1 licensing or mechanical Stage 0 metadata."
     ),
     "Subject Expert": (
         "Audit factual/domain accuracy, non-obvious edge cases, primary citations, and currency. "
@@ -116,21 +124,73 @@ _ROLE_SPECIFIC_GUIDANCE: dict[str, str] = {
 }
 
 
+def _resolve_mermaid_essence_enabled(archetype: str, mermaid_essence: bool | None) -> bool:
+    """Resolve whether Reader Mode should actively recommend an essence-capturing Mermaid chart."""
+    if mermaid_essence is not None:
+        return bool(mermaid_essence)
+    return archetype in {"systems-tooling", "comparative-licensing", "practical-field-guide"}
+
+
 def _build_role_standing(
     role_name: str,
     article_rel_path: str,
     preflight: dict[str, Any],
     enable_web_verification: bool,
+    *,
+    generate_image: bool = False,
+    mermaid_essence: bool | None = None,
+    image_style: str = "",
 ) -> str:
     """Build a single-owner read-only standing prompt for a Rubric v2.0 Stage 1 role."""
     spec = V2_ROLE_SPECS[role_name]
     archetype = preflight["archetype"]
     mermaid_policy = ARCHETYPE_PROFILES[archetype]["mermaid_policy"]
+    category = preflight["category"]
+    slug = preflight["slug"]
     param_lines = "\n".join(
         f"- param_id {pid}: {V2_PARAMETER_NAMES[pid]}" for pid in spec["param_ids"]
     )
     extra_note = ""
-    if role_name == "Evidence & Freshness Verifier":
+    if role_name == "Reader Mode":
+        essence_on = _resolve_mermaid_essence_enabled(archetype, mermaid_essence)
+        if essence_on:
+            extra_note += (
+                "\nMermaid Essence Standard (Param 3 — ACTIVE): Verify the article contains at least one concise, "
+                "essence-capturing Mermaid chart distilling the core architecture, flow, or mental model "
+                "(reference benchmark: `articles/devops/open-source-autonomous-kubernetes-remediation.md`, where a crisp "
+                "flowchart frames the end-to-end pure-OSS loop). If absent or overly cluttered, emit an `R-` recommendation "
+                "to add or sharpen one (pure-OSS labels only when Invariant 1 applies, zero unguarded Liquid delimiters)."
+            )
+        else:
+            extra_note += (
+                "\nMermaid Essence Standard (Param 3 — OPT-IN / VETOED): Do NOT force Mermaid diagrams or rigid checklists "
+                "onto fables, short meditations, or reflective essays where prose carries the piece."
+            )
+        if generate_image:
+            target_img = f"assets/images/{category}/{slug}.png"
+            style_hint = image_style or (
+                "calm editorial technical illustration, clean isometric/layered composition, crisp contrast, subtle teal/slate/amber palette, minimal or no embedded text"
+                if archetype != "reflective-philosophical"
+                else "calm minimalist editorial illustration, warm muted palette, evocative visual metaphor, no embedded text"
+            )
+            oss_visual_rule = (
+                " Exclude ALL proprietary vendor logos, SaaS trademarks, and closed-source brand marks."
+                if preflight["requires_oss_mandate"]
+                else ""
+            )
+            extra_note += (
+                f"\nOpt-In Content Image Generation (`generate_image=True`): Populate `visual_brief` "
+                f"(matching VISUAL_BRIEF_SCHEMA) inside your Stage 1 BEFORE_SCORECARD_SCHEMA payload:\n"
+                f"  - `target_image_path`: `{target_img}`\n"
+                f"  - `visual_style`: `{style_hint}`\n"
+                f"  - `image_prompt`: concrete, content-grounded editorial visual capturing the article's essence "
+                f"(avoid garbled embedded text).{oss_visual_rule}\n"
+                f"  - `alt_text`, `caption`, `placement_section` (typically `## Summary` or after `## Key Points`), "
+                f"and `essence_alignment`.\n"
+                "  - Include an `R-` recommendation under `param_id: 3` to embed the generated illustration cleanly "
+                "with accessible alt text and concise italic caption. Stay strictly read-only — Stage 2.5 generates the PNG."
+            )
+    elif role_name == "Evidence & Freshness Verifier":
         if enable_web_verification:
             extra_note = (
                 "\nWeb Verification Enabled (Phase 11D): Verify live URLs, DOIs, SPDX classifications, "
@@ -169,9 +229,20 @@ def _build_role_standing(
     )
 
 
-def _build_subtractor_standing(article_rel_path: str, archetype: str) -> str:
+def _build_subtractor_standing(
+    article_rel_path: str,
+    archetype: str,
+    *,
+    has_opt_in_image: bool = False,
+) -> str:
     """Build the read-only Stage 3.5 Voice, Concision & Anti-Bloat Editor standing prompt."""
     mermaid_policy = ARCHETYPE_PROFILES[archetype]["mermaid_policy"]
+    opt_in_note = (
+        "\n4. Opt-in content image (`generate_image=True`) is explicitly requested by the user — "
+        "do NOT flag the embedded `assets/images/...` illustration itself as bloat; audit only caption concision and surrounding prose flow."
+        if has_opt_in_image
+        else ""
+    )
     return (
         "You are the Stage 3.5 Voice, Concision & Anti-Bloat Editor ('The Subtractor', `editorial-craft-reviewer`) "
         "for ThoughtsInWords.\n"
@@ -182,6 +253,7 @@ def _build_subtractor_standing(article_rel_path: str, archetype: str) -> str:
         "1. Detect additive LLM boilerplate, 'checklist padding', or repeated examples across consecutive sections.\n"
         "2. Protect the author's voice and genre fidelity (flag forced Mermaid diagrams or NFR tables on fables/meditations).\n"
         "3. Set `bloat_flag: true` and provide concise `V-01`, `V-02` trim_recommendations only when genuine bloat or genre mismatch occurred."
+        f"{opt_in_note}"
     )
 
 
@@ -282,6 +354,10 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     )
     enable_web_verification = bool(wf_args.get("enable_web_verification", False))
     skip_subtractor = bool(wf_args.get("skip_subtractor", False)) or (rubric_version == "1.0")
+    generate_image = bool(wf_args.get("generate_image", False))
+    raw_mermaid_essence = wf_args.get("mermaid_essence")
+    mermaid_essence: bool | None = None if raw_mermaid_essence is None else bool(raw_mermaid_essence)
+    image_style = str(wf_args.get("image_style") or "").strip()
     reviewer_type = str(wf_args.get("reviewer_type") or "research")
     reviewer_model = wf_args.get("reviewer_model")
     remediator_model = wf_args.get("remediator_model")
@@ -564,6 +640,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             preflight_meta: dict[str, Any] | None = None
             post_gate_status: str | None = None
             subtractor_audit: dict[str, Any] | None = None
+            generated_image_rel = None
         else:
             # ------------------------------------------------------------------
             # Stage 0: Deterministic Pre-Flight Compliance Gate & Archetype Route
@@ -592,7 +669,13 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             before_tasks: list[tuple[Any, str]] = []
             for role_name in active_roles:
                 standing = _build_role_standing(
-                    role_name, article_rel_path, preflight, enable_web_verification
+                    role_name,
+                    article_rel_path,
+                    preflight,
+                    enable_web_verification,
+                    generate_image=generate_image,
+                    mermaid_essence=mermaid_essence,
+                    image_style=image_style,
                 )
                 handle = agent_fn(standing, role=f"{role_name} ({slug})", **reviewer_kwargs)
                 role_handles.append((role_name, handle))
@@ -611,6 +694,122 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 lambda item: item[0](item[1], schema=BEFORE_SCORECARD_SCHEMA),
             )
             del before_tasks
+
+            # ------------------------------------------------------------------
+            # Stage 2.5: Optional Opt-In Content Image Generation (Reader Mode)
+            # ------------------------------------------------------------------
+            expected_image_path = f"assets/images/{category}/{slug}.png"
+            visual_asset: dict[str, Any] | None = None
+            if generate_image:
+                phase_fn(f"Stage 2.5: Generate Content Visual Asset ({slug})")
+                reader_before = next((p for p in before_payloads if p["persona"] == "Reader Mode"), None)
+                visual_brief = reader_before.get("visual_brief") if reader_before else None
+                if visual_brief is not None:
+                    validate_against_schema(visual_brief, VISUAL_BRIEF_SCHEMA, f"visual_brief[{slug}]")
+                    if visual_brief["target_image_path"] != expected_image_path:
+                        visual_brief = dict(visual_brief, target_image_path=expected_image_path)
+                else:
+                    fallback_style = image_style or (
+                        "clean editorial technical illustration, soft slate/teal/amber palette, layered geometric composition, zero garbled text"
+                        if archetype != "reflective-philosophical"
+                        else "calm minimalist editorial illustration, muted warm palette, quiet visual metaphor, no text"
+                    )
+                    log_fn(
+                        f"Reader Mode omitted visual_brief for {slug}; using deterministic fallback brief targeting {expected_image_path}."
+                    )
+                    visual_brief = {
+                        "target_image_path": expected_image_path,
+                        "image_prompt": (
+                            f"Editorial conceptual illustration capturing the core essence of '{initial_title}' "
+                            f"(archetype: {archetype}). Clean, balanced 16:9 composition with calm technical elegance "
+                            "and zero cluttered text labels."
+                        ),
+                        "visual_style": fallback_style,
+                        "alt_text": f"Editorial conceptual illustration capturing the essence of {initial_title}",
+                        "caption": f"Conceptual overview of {initial_title}.",
+                        "placement_section": "## Summary",
+                        "essence_alignment": f"Synthesizes the central theme of {initial_title} as a calm editorial anchor.",
+                    }
+                    validate_against_schema(visual_brief, VISUAL_BRIEF_SCHEMA, f"visual_brief_fallback[{slug}]")
+
+                oss_img_constraint = (
+                    "\n- Pure-OSS Mandate (Invariant 1): Do NOT depict proprietary vendor logos, SaaS trademarks, "
+                    "or commercial cloud branding."
+                    if preflight["requires_oss_mandate"]
+                    else ""
+                )
+                visual_standing = (
+                    f"You are the scoped Visual Asset Producer for ThoughtsInWords (Stage 2.5).\n"
+                    f"Target Article: `{article_rel_path}`\n"
+                    f"Target PNG Path: `{expected_image_path}`\n\n"
+                    "STRICT SINGLE-WRITER SCOPE:\n"
+                    f"- You may create/write ONLY `{expected_image_path}` (and its parent directory `assets/images/{category}/`).\n"
+                    "- Do NOT edit any Markdown files (`articles/`, `reviews/`, `README.md`, etc.).\n\n"
+                    "Execution Steps:\n"
+                    f"1. Call `invoke_subagent` with `TypeName=\"image-generator\"`, `Role=\"Article Illustrator ({slug})\"`, "
+                    "and a rich 16:9 editorial prompt built from the supplied `visual_brief`.\n"
+                    "2. Stop calling tools so the system wakes you when `image-generator` replies with the saved image path.\n"
+                    f"3. Once you receive the generated file path, copy it to `{expected_image_path}` (`mkdir -p assets/images/{category}`). "
+                    f"If the file is not already valid PNG (check magic bytes with Python or `file`), convert it with "
+                    f"`sips -s format png <src> --out {expected_image_path}`. "
+                    f"If the resulting PNG exceeds `1,000,000` bytes (`jj`'s 1.0 MiB default `snapshot.max-new-file-size`), "
+                    f"resample it with `sips --resampleWidth 1100 {expected_image_path} --out {expected_image_path}` so it snapshots cleanly.\n"
+                    f"4. Verify `{expected_image_path}` exists and begins with PNG magic bytes, then call `finish` matching `VISUAL_ASSET_RESULT_SCHEMA` "
+                    f"with `markdown_embed` set to `![<alt_text>](../../{expected_image_path})`."
+                    f"{oss_img_constraint}"
+                )
+                visual_prompt = (
+                    "VISUAL_BRIEF_TO_GENERATE:\n"
+                    f"```json\n{json.dumps(visual_brief, indent=2)}\n```\n\n"
+                    f"Generate the editorial illustration for `{article_rel_path}` and save a valid PNG strictly at "
+                    f"`{expected_image_path}`. Return your result strictly via `finish` matching VISUAL_ASSET_RESULT_SCHEMA."
+                )
+                producer_kwargs: dict[str, Any] = {
+                    "role": f"Visual Asset Producer ({slug})",
+                    "workspace": "inherit",
+                }
+                if remediator_model:
+                    producer_kwargs["model"] = remediator_model
+                visual_producer = agent_fn(visual_standing, **producer_kwargs)
+                try:
+                    v_retries = 0
+                    v_res = await visual_producer(visual_prompt, schema=VISUAL_ASSET_RESULT_SCHEMA)
+                    while True:
+                        try:
+                            validate_against_schema(v_res, VISUAL_ASSET_RESULT_SCHEMA, f"visual_asset[{slug}]")
+                            if v_res["article_path"] != article_rel_path:
+                                raise SchemaValidationError(
+                                    f"Visual producer returned mismatched article_path {v_res['article_path']!r}; expected {article_rel_path!r}."
+                                )
+                            if v_res["image_path"] != expected_image_path:
+                                raise SchemaValidationError(
+                                    f"Visual producer returned mismatched image_path {v_res['image_path']!r}; expected {expected_image_path!r}."
+                                )
+                            verified_png = verify_image_asset(repo_root, expected_image_path)
+                            log_fn(
+                                f"Stage 2.5 verified PNG asset {expected_image_path} ({verified_png['size_bytes']} bytes)."
+                            )
+                            visual_asset = v_res
+                            break
+                        except SchemaValidationError as exc:
+                            if v_retries >= MAX_REPAIR_RETRIES:
+                                log_fn(
+                                    f"VISUAL_GATE_FAILED [retries_exhausted={v_retries}] {article_rel_path}: {exc}"
+                                )
+                                raise
+                            v_retries += 1
+                            log_fn(
+                                f"RETRY [{v_retries}/{MAX_REPAIR_RETRIES}] Stage 2.5 image gate failed for "
+                                f"{article_rel_path}: {exc}. Requesting bounded repair turn."
+                            )
+                            v_res = await visual_producer(
+                                f"STAGE 2.5 VISUAL GATE FAILURE:\n`{exc}`\n\n"
+                                f"Ensure `{expected_image_path}` is a valid non-empty PNG file (convert via `sips -s format png` if needed), "
+                                "do not edit any Markdown files, and re-submit VISUAL_ASSET_RESULT_SCHEMA via `finish`.",
+                                schema=VISUAL_ASSET_RESULT_SCHEMA,
+                            )
+                finally:
+                    del visual_producer
 
             # ------------------------------------------------------------------
             # Stage 2 & 3: Synthesize & Remediate Target Article
@@ -663,10 +862,21 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 if preflight["compliance_findings"]
                 else ""
             )
+            visual_embed_block = (
+                "\n\nVISUAL_ASSET_TO_EMBED (verified PNG generated in Stage 2.5 — MUST embed cleanly):\n"
+                f"```json\n{json.dumps(visual_asset, indent=2)}\n```\n"
+                f"- Place `{visual_asset['markdown_embed']}` directly in `{visual_asset['placement_section']}` "
+                "(NEVER above `# Title` or splitting `**Date:**`/`**Last Updated:**`/`**Review:**`/`Scope & Licensing Note`).\n"
+                f"- Add a concise italic caption line directly beneath it: `*{visual_asset['caption']}*`.\n"
+                f"- Set `generated_image_path` to `\"{visual_asset['image_path']}\"` in REMEDIATION_RESULT_SCHEMA.\n"
+                "- Preserve or sharpen the essence-capturing Mermaid chart(s) (pure-OSS labels, Jekyll Liquid safe)."
+                if visual_asset is not None
+                else ""
+            )
             remediator_turn1 = (
                 "Prioritized Stage 1 Recommendations to Apply:\n"
                 f"```json\n{json.dumps(merged_recs, indent=2)}\n```"
-                f"{stage0_notes}\n\n"
+                f"{stage0_notes}{visual_embed_block}\n\n"
                 "Preserve authorial voice and avoid additive boilerplate or redundant restatements. "
                 "Return your result strictly via `finish` matching REMEDIATION_RESULT_SCHEMA."
             )
@@ -683,7 +893,11 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 # ------------------------------------------------------------------
                 if not skip_subtractor:
                     phase_fn(f"Stage 3.5: Voice, Concision & Anti-Bloat Diff Audit ({slug})")
-                    subtractor_standing = _build_subtractor_standing(article_rel_path, archetype)
+                    subtractor_standing = _build_subtractor_standing(
+                        article_rel_path,
+                        archetype,
+                        has_opt_in_image=bool(visual_asset),
+                    )
                     subtractor = agent_fn(
                         subtractor_standing,
                         role=f"Voice & Anti-Bloat Editor ({slug})",
@@ -743,8 +957,10 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 archetype_override=archetype,
                 roles_override=active_roles,
                 check_post_review_headers=True,
+                expected_image_path=expected_image_path if generate_image else None,
             )
             post_gate_status = post_preflight["compliance_gate"]
+            post_mermaid_count = post_preflight["static_signals"]["mermaid_count"]
 
             # ------------------------------------------------------------------
             # Stage 4: Stateful After Re-Verification & Ceiling-Gated Scorecard
@@ -754,6 +970,13 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             def _make_after_prompt_v2(role_name: str, before_data: dict[str, Any]) -> str:
                 pids = list(V2_ROLE_SPECS[role_name]["param_ids"])
                 rec_ids = [r["id"] for r in before_data["recommendations"]]
+                visual_check_note = ""
+                if role_name == "Reader Mode" and visual_asset is not None:
+                    visual_check_note = (
+                        f"\nVisual Asset Verification (Param 3): Verify the embedded content illustration "
+                        f"`{visual_asset['image_path']}` (accessible alt text, concise caption, clean placement, "
+                        "essence alignment) AND the essence-capturing Mermaid chart(s) when re-scoring Param 3."
+                    )
                 return (
                     f"The target article `{article_rel_path}` has now been revised (Stage 3/3.5).\n"
                     f"Post-remediation Compliance Gate: `{post_gate_status}`.\n"
@@ -764,7 +987,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                     "2. Verify every Stage 1 recommendation you raised and mark `'Applied'` or `'Deferred'` accurately.\n"
                     "3. Re-score ONLY your owned parameters (0.0–10.0, 0.5/1.0 increments) strictly against the actual text on disk. "
                     "Remember: 9.0+ is reserved for earned Evergreen quality.\n"
-                    f"4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`.{guidance_block}"
+                    f"4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`.{visual_check_note}{guidance_block}"
                 )
 
             after_tasks = [
@@ -802,8 +1025,11 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 preflight=preflight,
                 subtractor_audit=subtractor_audit,
                 post_compliance_gate=post_gate_status,
+                visual_asset=visual_asset,
+                post_mermaid_count=post_mermaid_count,
             )
             preflight_meta = preflight
+            generated_image_rel: str | None = visual_asset["image_path"] if visual_asset else None
 
         atomic_write_text(abs_report_path, report_md)
         log_fn(f"Wrote deterministic Check 7 report to {report_rel_path}")
@@ -851,6 +1077,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                     "subtractor_audit": subtractor_audit,
                     "freshness_horizon": scorecard["freshness_horizon"],
                     "review_followups": scorecard["review_followups"],
+                    "generated_image_path": generated_image_rel,
                 }
             )
         return article_summary, handoff_payload
@@ -1009,7 +1236,7 @@ def _run_self_test() -> None:
 
                 if self.role.startswith("Reader Mode"):
                     if turn == 1:
-                        return {
+                        payload: dict[str, Any] = {
                             "persona": "Reader Mode",
                             "scores": [
                                 {"param_id": 1, "name": "Clarity", "score": 7.0, "rationale": "Hook ok"},
@@ -1030,6 +1257,19 @@ def _run_self_test() -> None:
                                 }
                             ],
                         }
+                        if "generate_image=True" in self.standing:
+                            m_img = re.search(r"`target_image_path`: `([^`]+)`", self.standing)
+                            target_img = m_img.group(1) if m_img else "assets/images/devops/sample-article.png"
+                            payload["visual_brief"] = {
+                                "target_image_path": target_img,
+                                "image_prompt": "Editorial layered diagram illustrating a calm pure open-source control loop.",
+                                "visual_style": "editorial minimalist vector illustration",
+                                "alt_text": "Editorial conceptual illustration of a calm open-source control loop",
+                                "caption": "Conceptual view of the pure open-source remediation loop.",
+                                "placement_section": "## Summary",
+                                "essence_alignment": "Distills the closed-loop pure-OSS workflow into a calm visual anchor.",
+                            }
+                        return payload
                     return {
                         "persona": "Reader Mode",
                         "scores": [
@@ -1384,13 +1624,23 @@ def _run_self_test() -> None:
                     if target_cat == "devops"
                     else ""
                 )
+                embed_block = ""
+                generated_img_path = None
+                if "VISUAL_ASSET_TO_EMBED" in prompt:
+                    generated_img_path = f"assets/images/{target_cat}/{target_slug}.png"
+                    embed_block = (
+                        f"![Editorial conceptual illustration of a calm open-source control loop](../../{generated_img_path})\n"
+                        "*Conceptual view of the pure open-source remediation loop.*\n\n"
+                    )
                 (tmp_root / target_rel).write_text(
                     f"# Sample {target_cat.title()} Article\n\n"
                     f"**Date:** {orig_date}\n"
                     "**Last Updated:** November 19, 2026\n"
                     f"{review_line}\n"
                     f"{scope_block}"
+                    f"{embed_block}"
                     "Revised body with crisp boundaries and context.\n\n"
+                    "```mermaid\nflowchart LR\n  A[Detect] --> B[Triage] --> C[Remediate]\n```\n\n"
                     "## Related Articles\n\n"
                     "- [Other](other.md) — baseline context.\n\n"
                     "## Changelog\n\n"
@@ -1398,7 +1648,7 @@ def _run_self_test() -> None:
                     f"- **{'Dec 1, 2026' if target_cat != 'devops' else 'Nov 18, 2026'}:** Initial publication.\n",
                     encoding="utf-8",
                 )
-                return {
+                rem_payload: dict[str, Any] = {
                     "article_path": target_rel,
                     "article_title": f"Sample {target_cat.title()} Article",
                     "date": orig_date,
@@ -1409,11 +1659,42 @@ def _run_self_test() -> None:
                     "changelog_summary": "Applied multi-role review recommendations",
                     "applied_recommendation_ids": ["R-01", "S-01", "A-01", "O-01"],
                 }
+                if generated_img_path is not None:
+                    rem_payload["generated_image_path"] = generated_img_path
+                return rem_payload
+
+        class _MockVisualProducerHandle:
+            def __init__(self, standing_prompt: str, role: str) -> None:
+                self.standing_prompt = standing_prompt
+                self.role = role
+                handle_turns[role] = 0
+
+            async def __call__(self, prompt: str, schema: dict[str, Any] | None = None) -> dict[str, Any]:
+                assert schema == VISUAL_ASSET_RESULT_SCHEMA
+                handle_turns[self.role] += 1
+                m_target = re.search(r"Target Article:\s*`([^`]+)`", self.standing_prompt)
+                m_img = re.search(r"Target PNG Path:\s*`([^`]+)`", self.standing_prompt)
+                target_rel = m_target.group(1) if m_target else "articles/devops/sample-article.md"
+                img_rel = m_img.group(1) if m_img else "assets/images/devops/sample-article.png"
+                img_abs = tmp_root / img_rel
+                img_abs.parent.mkdir(parents=True, exist_ok=True)
+                img_abs.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 32)
+                return {
+                    "article_path": target_rel,
+                    "image_path": img_rel,
+                    "markdown_embed": f"![Editorial conceptual illustration of a calm open-source control loop](../../{img_rel})",
+                    "alt_text": "Editorial conceptual illustration of a calm open-source control loop",
+                    "caption": "Conceptual view of the pure open-source remediation loop.",
+                    "placement_section": "## Summary",
+                    "prompt_summary": "Editorial layered diagram of a calm pure-OSS control loop.",
+                }
 
         def _mock_agent(prompt: str | None = None, schema: dict[str, Any] | None = None, role: str = "", **kw: Any) -> Any:
             assert schema is None, "Reviewers and remediators must be instantiated as stateful handles"
             if role.startswith("Article Remediator"):
                 return _MockRemediatorHandle(prompt or "", role)
+            if role.startswith("Visual Asset Producer"):
+                return _MockVisualProducerHandle(prompt or "", role)
             assert kw.get("type_name") == "research"
             if kw.get("model") is not None:
                 assert kw.get("model") == "flash"
@@ -1663,9 +1944,39 @@ def _run_self_test() -> None:
         resolve_triage_item(tmp_root, tid, t_rev["report_path"], today_iso="2026-12-06")
         assert verify_triage_integrity(tmp_root) == []
 
+        # 9. Opt-in Reader Mode content image generation (Stage 2.5) + Mermaid essence check
+        article_path.write_text(
+            "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body using OpenTelemetry.\n",
+            encoding="utf-8",
+        )
+        handle_turns.clear()
+        phases_seen.clear()
+        img_res = asyncio.run(
+            run_pipeline(
+                {
+                    **mock_env,
+                    "args": {
+                        "article_path": "articles/devops/sample-article.md",
+                        "generate_image": True,
+                        "mermaid_essence": True,
+                        "dry_run": True,
+                    },
+                }
+            )
+        )
+        assert len(phases_seen) == 7, f"Expected 7 stages with Stage 2.5, got {len(phases_seen)}: {phases_seen}"
+        assert img_res["compliance_gate"] == "PASS"
+        assert img_res["generated_image_path"] == "assets/images/devops/sample-article.png"
+        assert (tmp_root / "assets" / "images" / "devops" / "sample-article.png").is_file()
+        assert handle_turns["Visual Asset Producer (sample-article)"] == 1
+        img_report_text = generated_report.read_text(encoding="utf-8")
+        assert "**Visual Assets (Reader Mode):**" in img_report_text
+        assert "assets/images/devops/sample-article.png" in img_report_text
+        assert "`1` Mermaid diagram(s) (post-review)" in img_report_text
+
         print(
             "✅ run_review_workflow.py self-test passed "
-            "(Rubric v2.0 6-stage archetype routing, Stage 3.5 Subtractor trim turn, Devil's Advocate ceiling clamp, "
+            "(Rubric v2.0 6-stage archetype routing, Stage 2.5 opt-in content image generation, Stage 3.5 Subtractor trim turn, Devil's Advocate ceiling clamp, "
             "Phase 11D web-verification flag, v1 fallback, Stage 3 mutation gate, batch article_paths & triage resolve verified)."
         )
 
