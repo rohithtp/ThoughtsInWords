@@ -62,17 +62,18 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 
 ## Explore the Digital Garden
 
-* **[Browse Full Article Index (122 Articles)](./articles/README.md)**
-* **[Explore Narrative Arcs (13) & Cross-Cutting Reading Trails (9)](./articles/README.md#narrative--technical-arcs)**
+* **[Browse Full Article Index (125 Articles)](./articles/README.md)**
+* **[Explore Narrative Arcs (14) & Cross-Cutting Reading Trails (9)](./articles/README.md#narrative--technical-arcs)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
 * **[Browse Retired & Archived Articles](./archive/README.md)**
 * **[Browse Idea Backlog & Curation Queue](./ideas/README.md)**
 * **[Browse Article Lifecycle Triage & Supersession Queue](./triage/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [Platform Architecture — Part 1: CRUD and Data at Rest](./articles/devops/platform-architecture-crud-data-at-rest.md) *(Dec 20, 2026)* `[NEW]`
+  * [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](./articles/devops/platform-architecture-workflow-of-workflows-meta-orchestration.md) *(Dec 20, 2026)* `[NEW]`
+  * [Platform Architecture — Part 2: Workflows and Data in Motion](./articles/devops/platform-architecture-workflows-data-in-motion.md) *(Dec 20, 2026)* `[NEW]`
   * [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](./articles/design/software-update-expectations-and-download-friction-drift.md) *(Dec 16, 2026)* `[NEW]`
-  * [Deterministic Control Planes for Local-First Knowledge Gardens](./articles/ai/deterministic-control-planes-knowledge-gardens.md) *(Dec 12, 2026)* `[NEW]`
-  * [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](./articles/tools/open-source-cross-device-credential-sync.md) *(Dec 8, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
   * [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](./articles/devops/open-source-autonomous-kubernetes-remediation.md) *(Updated Dec 19, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements)* `[UPDATED]`
   * [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](./articles/philosophy/energy-resolving-into-stillness.md) *(Updated Dec 19, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Human-Systems Reviewer, Devil's Advocate, Garden Cartographer); applied improvements)* `[UPDATED]`
@@ -87,7 +88,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 | [AI](./articles/README.md#ai) | 17 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
 | [Cloud Native](./articles/README.md#cloud-native) | 5 | Air-gapped workflows, multi-tenant isolation, ephemeral sandboxes |
 | [Design](./articles/README.md#design) | 11 | UI/UX evolution, national SSO, disposable cores, utility architecture |
-| [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 24 | API specs, OAuth/OIDC/ABAC, Git/JJ, observability, Kubernetes & scaling |
+| [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 27 | API specs, OAuth/OIDC/ABAC, Git/JJ, observability, Kubernetes & scaling |
 | [Distributed Systems](./articles/README.md#distributed-systems) | 5 | Distributed locks, Kafka alternatives, MITM mitigation, Sagas |
 | [Environment](./articles/README.md#environment) | 2 | Atmospheric water generation and planetary magnetospheres |
 | [Frontend](./articles/README.md#frontend) | 16 | React, Expo, static search, air-gapped fonts, TypeScript, UI frameworks |

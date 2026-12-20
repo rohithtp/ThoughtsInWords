@@ -24,7 +24,7 @@ articles/
 │   └── Strategy & Impact
 ├── cloud-native/          # Cloud-native architecture & isolation (5)
 ├── design/                # UI/UX & software design (11)
-├── devops/                # Infrastructure, APIs, Auth, Git, Platform (24)
+├── devops/                # Infrastructure, APIs, Auth, Git, Platform (27)
 │   ├── APIs & Specifications
 │   ├── Authentication & Authorization
 │   ├── Git & Version Control
@@ -64,14 +64,14 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (122 Articles)
+## Category Directory (125 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
 | [AI](#ai) | 17 | Agents & Tooling (8), Strategy & Impact (9) |
 | [Cloud Native](#cloud-native) | 5 | — |
 | [Design](#design) | 11 | — |
-| [DevOps & Infrastructure](#devops--infrastructure) | 24 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (5) |
+| [DevOps & Infrastructure](#devops--infrastructure) | 27 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (8) |
 | [Distributed Systems](#distributed-systems) | 5 | — |
 | [Environment](#environment) | 2 | — |
 | [Frontend](#frontend) | 16 | — |
@@ -101,6 +101,7 @@ Sequential multi-part series (`Part 1 → Part N`) exploring one evolving thesis
 | `ARC-11` | **Git, Worktrees, Monorepos & Jujutsu Workflows** — Compares parallel Git worktrees, Jujutsu revision workflows, monorepo vs. polyrepo trade-offs, and practical Windows troubleshooting. | `devops` | [Git Worktree vs. Git Branches: Parallel vs. Sequential Workflow Strategies](devops/git-worktree-vs-branches.md) → [JJ Usage and Git Comparison](devops/jj-usage-and-git-comparison.md) → [Monorepo vs. Polyrepo: Heterogeneous Projects and the Single Developer Journey](devops/monorepo-polyrepo-single-developer.md) → [How to Debug Windows Git Pull Issues](devops/debug-windows-git-pull-issues.md) |
 | `ARC-12` | **Sovereign Editing, Terminal & Publishing Workbench** — Assembles a pure open-source writing and coding stack from lightweight buffers and Neovim to decoupled sandboxes, WezTerm, and portable Markdown publishing. | `tools` | [Pure Open-Source Lightweight Text Editors: Buffer Architecture, Encoding Fidelity, and Modern Alternatives](tools/notepad-progression-and-alternatives.md) → [Why Neovim Is the Future of Text Editing](tools/neovim-guide.md) → [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](tools/decoupling-modern-code-editor.md) → [Why I Chose WezTerm over Alacritty and Kitty](tools/wezterm-choice.md) → [Open-Source Markdown Authoring and Portable Document Publishing Workflows](tools/markdown-editors-for-scribd-upload.md) |
 | `ARC-13` | **Digital Garden & Open-Source Licensing Foundations** — Contrasts public-domain waivers with dual-asset CC BY 4.0 + MIT governance for hybrid prose-and-code repositories. | `licensing` | [Comparison of The Unlicense and Creative Commons Zero (CC0) License](licensing/unlicense-vs-cc0-comparison.md) → [Why We Migrated to Dual-Asset Licensing (CC BY 4.0 + MIT): Evaluating License Models for Digital Gardens and Hybrid Repositories](licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) |
+| `ARC-14` | **Platform Architecture: From CRUD to Workflow of Workflows** — Traces how platform data architecture evolves as systems scale from static entity records (CRUD) to durable event-driven state transitions (Workflows) and distributed meta-orchestration (Workflow of Workflows). | `devops` | [Platform Architecture — Part 1: CRUD and Data at Rest](devops/platform-architecture-crud-data-at-rest.md) → [Platform Architecture — Part 2: Workflows and Data in Motion](devops/platform-architecture-workflows-data-in-motion.md) → [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](devops/platform-architecture-workflow-of-workflows-meta-orchestration.md) |
 
 ## Cross-Cutting Reading Trails
 
@@ -132,7 +133,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 #### Agents & Tooling
 
-- [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md) [NEW]
+- [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md)
 - [Generative UI for Agents](ai/generative-ui-for-agents.md)
 - [Human in the Loop (HITL) AI](ai/human-in-the-loop.md)
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
@@ -213,6 +214,9 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Evolving Platforms and Future Landscapes: From Monoliths to AI-Native IDPs](devops/evolving-platforms-and-future-landscapes.md)
 - [From One Machine to Many: The Complete Guide to Learning Docker Compose and Kubernetes](devops/docker-compose-to-kubernetes-guide.md)
 - [Kubernetes vClusters: Evolution and Key Changes (2024–2026)](devops/vclusters-evolution-and-changes.md)
+- [Platform Architecture — Part 1: CRUD and Data at Rest](devops/platform-architecture-crud-data-at-rest.md) [NEW]
+- [Platform Architecture — Part 2: Workflows and Data in Motion](devops/platform-architecture-workflows-data-in-motion.md) [NEW]
+- [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](devops/platform-architecture-workflow-of-workflows-meta-orchestration.md) [NEW]
 - [Scaling From 0 to a Million Users: A Comprehensive Guide](devops/scaling-from-0-to-million.md)
 - [Understanding Third-, Second-, and First-Party Providers: A Single-Page Summary](devops/third-party-providers.md)
 
@@ -307,7 +311,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Go 1.26: Key Changes and Features](tools/go-1-26-changes.md)
 - [Java Evolution (JDK 1.0 to Java 27): Version Milestones, LTS Support, and Modern JVM Architecture](tools/java-evolution-versions-and-lts-timeline.md)
 - [Mac OS Shells: A Dive into Open Source Power](tools/mac-os-shells-open-source.md)
-- [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](tools/open-source-cross-device-credential-sync.md) [NEW]
+- [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](tools/open-source-cross-device-credential-sync.md)
 - [Open-Source Markdown Authoring and Portable Document Publishing Workflows](tools/markdown-editors-for-scribd-upload.md)
 - [PodPDF: Free & Open Source Markdown-to-PDF Generator (Bun & Puppeteer)](tools/podpdf-usage-guide.md)
 - [Why I Chose WezTerm over Alacritty and Kitty](tools/wezterm-choice.md)

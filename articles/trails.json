@@ -198,6 +198,18 @@
         "IDEA-005",
         "IDEA-009"
       ]
+    },
+    {
+      "id": "ARC-14",
+      "title": "Platform Architecture: From CRUD to Workflow of Workflows",
+      "slug": "platform-architecture-crud-to-workflow-of-workflows",
+      "status": "active",
+      "thesis": "Traces how platform data architecture evolves as systems scale from static entity records (CRUD) to durable event-driven state transitions (Workflows) and distributed meta-orchestration (Workflow of Workflows).",
+      "articles": [
+        "articles/devops/platform-architecture-crud-data-at-rest.md",
+        "articles/devops/platform-architecture-workflows-data-in-motion.md",
+        "articles/devops/platform-architecture-workflow-of-workflows-meta-orchestration.md"
+      ]
     }
   ],
   "trails": [
