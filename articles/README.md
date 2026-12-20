@@ -269,7 +269,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 #### Critical Thinking & Emotions
 
 - [Critical Thinking: Managing Emotions for Objective Results](philosophy/critical-thinking-managing-emotions.md)
-- [Critical Thinking: Navigating Emotional Multitudes](philosophy/critical-thinking-emotional-multitudes.md) [UPDATED]
+- [Critical Thinking: Navigating Emotional Multitudes](philosophy/critical-thinking-emotional-multitudes.md)
 - [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](philosophy/energy-resolving-into-stillness.md) [UPDATED]
 - [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md) [UPDATED]
 - [The Slow Navigator: Guardrails Against Stalls, Swerves, and Cognitive Sabotage](philosophy/the-slow-navigator-framework.md)
@@ -320,5 +320,5 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 ### Travel
 
 - [Glowmads & Wellness Retreats: The New Era of Travel](travel/glowmads-and-wellness-retreats.md)
-- [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md)
+- [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) [UPDATED]
 - [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](travel/irctc-prediction-apps-2026.md)

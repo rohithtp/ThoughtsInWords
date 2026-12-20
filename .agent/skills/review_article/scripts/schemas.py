@@ -2324,8 +2324,9 @@ def run_preflight_gate(
         archetype_reason = f"Category '{category}' defaults to systems-tooling."
 
     profile = ARCHETYPE_PROFILES[archetype]
+    non_mermaid_fenced_blocks = max(0, fenced_blocks - mermaid_count)
     requires_oss_mandate = bool(profile["requires_oss_default"]) or (
-        fenced_blocks >= 2 or software_tool_signals >= 3
+        non_mermaid_fenced_blocks >= 2 or software_tool_signals >= 3
     )
 
     if roles_override is not None:
@@ -3837,6 +3838,28 @@ def _run_self_test() -> None:
             "Devil's Advocate",
             "Garden Cartographer",
         ]
+
+        # Non-tooling practical-field-guide with 2 Mermaid diagrams must NOT trigger Invariant 1 Scope Note
+        travel_path = v2_root / "articles" / "travel" / "visa-flow-guide.md"
+        travel_path.parent.mkdir(parents=True, exist_ok=True)
+        travel_path.write_text(
+            "# Visa Flow Guide\n\n"
+            "**Date:** December 16, 2026\n\n"
+            "Step-by-step border process guide without software tooling.\n\n"
+            "```mermaid\nflowchart TD\n    A[Start] --> B[Apply]\n```\n\n"
+            "```mermaid\nflowchart TD\n    C[Arrive] --> D[Clear]\n```\n\n"
+            "## Related Articles\n\n"
+            "- [Other](../philosophy/fable-note.md) — sibling.\n\n"
+            "## Changelog\n\n"
+            "- **Dec 16, 2026:** Initial publication.\n",
+            encoding="utf-8",
+        )
+        preflight_travel = run_preflight_gate(v2_root, "articles/travel/visa-flow-guide.md")
+        assert preflight_travel["archetype"] == "practical-field-guide"
+        assert preflight_travel["requires_oss_mandate"] is False
+        assert preflight_travel["compliance_gate"] == "PASS"
+        assert preflight_travel["static_signals"]["mermaid_count"] == 2
+        assert "Evidence & Freshness Verifier" in preflight_travel["active_roles"]
 
         # Unguarded Liquid + missing Scope Note on systems-tooling triggers FAIL
         sys_path = v2_root / "articles" / "devops" / "broken-guide.md"
