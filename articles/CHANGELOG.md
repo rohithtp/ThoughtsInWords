@@ -12,6 +12,8 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 21, 2026
+* **Updated:** [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md) — Updated per Reader Mode rubric: tightened executive clarity and key-point scannability, glossed specialist terms, embedded editorial illustration, upgraded the 24-hour circadian Mermaid loop, and added an alarm-vs-alarm-free decision flowchart.
 ### December 20, 2026
 * **Updated:** [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) — Updated per Reader Mode rubric: tightened executive clarity and baseline packet scannability, glossed specialist terms, upgraded Section 1 Mermaid chart into a 3-gate essence architecture, added Section 5 VFTF/separate-ticket decision flowchart, and embedded Reader Mode editorial illustration.
 * **Reviewed & Updated:** [Platform Architecture — Part 1: CRUD and Data at Rest](devops/platform-architecture-crud-data-at-rest.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements ([Review Report](../reviews/devops/platform-architecture-crud-data-at-rest-review.md)). *(Retains active `[NEW]` badge.)*
