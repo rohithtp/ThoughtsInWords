@@ -6,7 +6,7 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 
 ---
 
-## Queue Summary (Synced `2026-12-18` | 50 Findings + 69 `## Related Articles` Backfill Targets)
+## Queue Summary (Synced `2026-12-21` | 50 Findings + 69 `## Related Articles` Backfill Targets)
 
 ### Status Breakdown
 
@@ -14,9 +14,9 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | :--- | :---: | :--- |
 | **Detected (`detected`)** | 0 | Flagged by static pre-scanner, awaiting read-only semantic analysis |
 | **Triaged (`triaged`)** | 4 | Scored below critical auto-queue threshold or awaiting review |
-| **Queued (`queued`)** | 27 | Verified findings awaiting explicit human `pick` into an execution skill |
+| **Queued (`queued`)** | 26 | Verified findings awaiting explicit human `pick` into an execution skill |
 | **In Progress (`in_progress`)** | 0 | Explicitly picked and currently executing (`retire` / `review` / `update`) |
-| **Resolved (`resolved`)** | 15 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
+| **Resolved (`resolved`)** | 16 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
 | **Exempt (`exempt`)** | 4 | Valid false-positive / intentional format locked via `content_sha256` |
 | **Deferred (`deferred`)** | 0 | Intentionally parked for a later maintenance wave |
 
@@ -27,10 +27,10 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | [1. Supersede (Pure-OSS Replacement)](#1-supersede-pure-oss-replacement) | 4 | 4 | 0 | 0 | `retire_article` (`mode="supersede"`) |
 | [2. Archive Outright (Retire Without Replacement)](#2-archive-outright-retire-without-replacement) | 0 | 0 | 0 | 0 | `retire_article` (`mode="archive"`) |
 | [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 2 | 2 | 0 | 0 | `update_article` + `retire_article` |
-| [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 7 | 16 | 0 | `review_article` |
+| [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 8 | 15 | 0 | `review_article` |
 | [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 2 | 15 | 0 | `update_article` / `simplify_article` |
 | [Exemption Registry](#exemption-registry) | 4 | 0 | 0 | 4 | — |
-| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-10--69-complete) | 69 | 10 | 59 | 0 | `update_article` |
+| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-11--69-complete) | 69 | 11 | 58 | 0 | `update_article` |
 
 ---
 
@@ -93,7 +93,7 @@ Substantive slugs degraded by partial Invariant 1 violations (paid/open-core tie
 | `TRIAGE-039` | [OpenFeature API Specification: A Vendor-Agnostic Standard for Feature Flags](../articles/devops/openfeature-api-spec.md) | `devops` | 949 | `3.2` | `queued` | `review_article` | 949w spec guide references proprietary LaunchDarkly and open-core Flagsmith/Unleash at line 39 without Scope & Licensing Note, pure-OSS providers (flagd, GO Feature Flag), failure-mode trade-offs, ## Related Articles, or ## Changelog; linked by 2 audited architecture guides. **Next:** Remediate via review_article: replace LaunchDarkly/Flagsmith/Unleash examples at line 39 with pure-OSS CNCF providers (flagd, GO Feature Flag), add Scope & Licensing Note, evaluation-latency/flag-debt trade-offs, ## Related Articles, and ## Changelog. |
 | `TRIAGE-036` | [Human in the Loop (HITL) AI](../articles/ai/human-in-the-loop.md) | `ai` | 372 | `3.1` | `resolved` | `review_article` | Conceptual HITL AI overview contains no proprietary or commercial software recommendations (invariant1_oss_severity = 0.0; Scope & Licensing Note is not triggered without tooling coverage), but it is missing the Invariant 3 ## Changelog section and is a 372-word stub with zero external citations or failure-mode depth. **Resolved:** [human-in-the-loop-review.md](../reviews/ai/human-in-the-loop-review.md) |
 | `TRIAGE-041` | [Migrating our DOM to Zig](../articles/frontend/migrating-dom-to-zig.md) | `frontend` | 384 | `3.0` | `queued` | `review_article` | Covers open-source components (Lightpanda AGPL-3.0, Zig, html5ever, V8) with only a descriptive mention of Claude in the author's retrospective note, but lacks the Scope & Licensing Note, Invariant 3 ## Related Articles and ## Changelog, and is a thin 384-word orphan summary. **Next:** Run review_article to expand architectural analysis of zigdom memory/event layouts, add the Scope & Licensing Note, and add ## Related Articles (connecting to frontend/systems essays) and ## Changelog. |
-| `TRIAGE-050` | [Glowmads & Wellness Retreats: The New Era of Travel](../articles/travel/glowmads-and-wellness-retreats.md) | `travel` | 286 | `2.8` | `queued` | `review_article` | 286w marketing-trend blurb citing a generic google.com/search?q=Glowmads URL, now linked by 2 evergreen travel/ guides yet missing ## Related Articles and ## Changelog. **Next:** Deepen via review_article into an evergreen slow-travel and restorative-travel essay (replacing the google.com/search source, adding critical trade-offs, ## Related Articles, and ## Changelog) to match the other 2 evergreen travel/ guides. |
+| `TRIAGE-050` | [Glowmads & Wellness Retreats: The New Era of Travel](../articles/travel/glowmads-and-wellness-retreats.md) | `travel` | 286 | `2.8` | `resolved` | `review_article` | 286w marketing-trend blurb citing a generic google.com/search?q=Glowmads URL, now linked by 2 evergreen travel/ guides yet missing ## Related Articles and ## Changelog. **Resolved:** [glowmads-and-wellness-retreats-review.md](../reviews/travel/glowmads-and-wellness-retreats-review.md) |
 | `TRIAGE-038` | [OpenAPI Specification v3.2.0: Highlights and Changes](../articles/devops/openapi-spec-v3-2-0-highlights.md) | `devops` | 427 | `2.5` | `queued` | `review_article` | Covers an open standard (OpenAPI Specification v3.2.0) with no proprietary tooling (invariant1_oss_severity = 1.0) and already satisfies Invariant 3 header, ## Related Articles, and ## Changelog rules; flagged solely for sub-450w depth (427 words) lacking concrete OpenAPI YAML examples and a dedicated ## References section. **Next:** Run review_article (low urgency) to add concrete OpenAPI v3.2.0 YAML examples (e.g., QUERY method, itemSchema, multipurpose tags) and a dedicated ## References section linking directly to OAS v3.2.0 specification documents. |
 
 ---
@@ -137,12 +137,12 @@ Articles verified as intentional prose or valid lock-in critiques are locked by 
 
 ---
 
-## Batch `## Related Articles` Backfill Tracker (10 / 69 Complete)
+## Batch `## Related Articles` Backfill Tracker (11 / 69 Complete)
 
-All **69** active articles tracked for `## Related Articles` backfill are listed below (`59` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
+All **69** active articles tracked for `## Related Articles` backfill are listed below (`58` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
 
 <details>
-<summary>View all 69 articles tracked for ## Related Articles (10 / 69 complete)</summary>
+<summary>View all 69 articles tracked for ## Related Articles (11 / 69 complete)</summary>
 
 | # | Article | Category | Primary Triage ID | Status |
 | :-: | :--- | :--- | :--- | :--- |
@@ -212,7 +212,7 @@ All **69** active articles tracked for `## Related Articles` backfill are listed
 | 64 | [Alternatives and Progression of NotePad in Windows Environment and Open Source Alternatives](../articles/tools/notepad-progression-and-alternatives.md) | `tools` | `TRIAGE-015` | `resolved` |
 | 65 | [PodPDF: Free & Open Source PDF Generator](../articles/tools/podpdf-usage-guide.md) | `tools` | `TRIAGE-022` | `pending` |
 | 66 | [Compare Open source alternauves to taskade](../articles/tools/taskade-open-source-alternatives.md) | `tools` | `TRIAGE-011` | `resolved` |
-| 67 | [Glowmads & Wellness Retreats: The New Era of Travel](../articles/travel/glowmads-and-wellness-retreats.md) | `travel` | `TRIAGE-050` | `pending` |
+| 67 | [Glowmads & Wellness Retreats: The New Era of Travel](../articles/travel/glowmads-and-wellness-retreats.md) | `travel` | `TRIAGE-050` | `resolved` |
 | 68 | [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](../articles/travel/irctc-prediction-apps-2026.md) | `travel` | `TRIAGE-006` | `resolved` |
 | 69 | [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](../articles/travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) | `travel` | `TRIAGE-007` | `resolved` |
 

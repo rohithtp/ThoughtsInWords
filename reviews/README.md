@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](../articles/travel/glowmads-and-wellness-retreats.md) | `travel` | [Review Report](travel/glowmads-and-wellness-retreats-review.md) | `2.5` | `8.8` | `+6.3` | Dec 21, 2026 |
 | [Platform Architecture — Part 1: CRUD and Data at Rest](../articles/devops/platform-architecture-crud-data-at-rest.md) | `devops` | [Review Report](devops/platform-architecture-crud-data-at-rest-review.md) | `6.6` | `8.5` | `+1.9` | Dec 20, 2026 |
 | [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](../articles/devops/platform-architecture-workflow-of-workflows-meta-orchestration.md) | `devops` | [Review Report](devops/platform-architecture-workflow-of-workflows-meta-orchestration-review.md) | `6.4` | `8.6` | `+2.2` | Dec 20, 2026 |
 | [Platform Architecture — Part 2: Workflows and Data in Motion](../articles/devops/platform-architecture-workflows-data-in-motion.md) | `devops` | [Review Report](devops/platform-architecture-workflows-data-in-motion-review.md) | `6.4` | `8.6` | `+2.2` | Dec 20, 2026 |

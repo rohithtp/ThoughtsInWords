@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-18",
+  "updated_date": "2026-12-21",
   "corpus_snapshot": {
     "active_articles": 122,
     "reviewed_articles": 17,
@@ -1798,12 +1798,12 @@
       "recommended_action": "Deepen via review_article into an evergreen slow-travel and restorative-travel essay (replacing the google.com/search source, adding critical trade-offs, ## Related Articles, and ## Changelog) to match the other 2 evergreen travel/ guides.",
       "recommended_replacement_slug": null,
       "target_skill": "review_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "fee2cb1cc86434e51e9f3fd445a3df42a85fe3f7129dc624d72222f6c824f931",
       "detected_date": "2026-12-06",
-      "last_updated": "2026-12-06",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-21",
+      "resolved_date": "2026-12-21",
+      "resolution_ref": "reviews/travel/glowmads-and-wellness-retreats-review.md",
       "disposition_reason": "286w marketing-trend blurb citing a generic google.com/search?q=Glowmads URL, now linked by 2 evergreen travel/ guides yet missing ## Related Articles and ## Changelog."
     }
   ],
@@ -2349,8 +2349,9 @@
       "title": "Glowmads & Wellness Retreats: The New Era of Travel",
       "category": "travel",
       "linked_triage_id": "TRIAGE-050",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "resolved",
+      "last_updated": "2026-12-21",
+      "resolution_ref": "reviews/travel/glowmads-and-wellness-retreats-review.md"
     },
     {
       "article_path": "articles/travel/irctc-prediction-apps-2026.md",
