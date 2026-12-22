@@ -270,7 +270,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 - [Critical Thinking: Managing Emotions for Objective Results](philosophy/critical-thinking-managing-emotions.md)
 - [Critical Thinking: Navigating Emotional Multitudes](philosophy/critical-thinking-emotional-multitudes.md)
-- [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](philosophy/energy-resolving-into-stillness.md) [UPDATED]
+- [Energy Resolving into Stillness: State Transitions Within a Single Consciousness](philosophy/energy-resolving-into-stillness.md)
 - [Postmortem: An Emotional Retrospective](philosophy/postmortem-emotional-retrospective.md)
 - [The Slow Navigator: Guardrails Against Stalls, Swerves, and Cognitive Sabotage](philosophy/the-slow-navigator-framework.md)
 - [The Split Inside the Human Mind](philosophy/the-split-inside-the-human-mind.md)
@@ -287,7 +287,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 #### Personal & Wellness
 
 - [Random Acts of Kindness](philosophy/random-acts-of-kindness.md)
-- [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md)
+- [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md) [UPDATED]
 - [The Hero's Journey in Tech: A Framework for Understanding Product Transformation](philosophy/heros-journey-tech-quest.md)
 - [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md) [UPDATED]
 

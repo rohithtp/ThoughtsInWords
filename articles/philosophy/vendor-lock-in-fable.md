@@ -1,22 +1,26 @@
 # The Day the Observatory Went Dark: A Fable About Vendor Lock-in
 
 **Date:** January 14, 2026
-**Last Updated:** December 13, 2026
+**Last Updated:** December 22, 2026
 **Review:** [Expert & Architecture Review Report](../../reviews/philosophy/vendor-lock-in-fable-review.md)
 
 > **Scope & Licensing Note:** This article strictly covers pure open-source systems. Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.
 
 ## Summary
 
-Vendor lock-in rarely hurts on day one; it strikes hardest when a platform provider unilaterally changes pricing, restricts API access, or locks the door altogether. This piece opens with an allegorical fable about the **Little Watchers**—forced out of a proprietary **Great Gilded Observatory** and into the **Community Brickyard**—and then translates that story into concrete observability and portability architecture. As automated workflows and AI agents replace manual dashboard-gazing, proprietary human-centric GUIs lose their monopoly over telemetry value. Durable resilience comes from separating instrumentation from storage using open standards like **OpenTelemetry**, while recognizing that pure open-source stacks eliminate *licensing* lock-in rather than *operational* toil.
+Vendor lock-in rarely hurts on day one; it strikes hardest when a platform provider raises prices, restricts API access, or locks the door altogether. This essay pairs an allegorical fable about the **Little Watchers**—forced out of a proprietary **Great Gilded Observatory** into the **Community Brickyard**—with a concrete observability portability architecture. As automated workflows and AI agents replace manual dashboard-gazing, closed human-centric graphical user interfaces (GUIs) lose their monopoly over telemetry value. Durable resilience comes from separating instrumentation from storage using open standards like **OpenTelemetry**, while recognizing that pure open source removes *licensing* lock-in, not *operational* toil.
 
 ## Key Points
 
-* **Why Lock-In Hurts Most During Platform Shifts:** Dependency on a single third-party SaaS platform exposes teams not only to rising invoices and egress fees, but to unilateral account suspension or API deprecation when vendor priorities diverge from yours.
-* **Where Lock-In Actually Lives:** True switching friction spans five layers—proprietary instrumentation agents, closed wire formats and query dialects, vendor-specific alert/dashboard state, historical data egress, and institutional muscle memory.
-* **Open Standards as the Portability Boundary:** Routing signals through **OpenTelemetry** (`OTLP` and Semantic Conventions) and **W3C Trace Context** decouples application code from interchangeable pure open-source backends such as **Prometheus**, **Jaeger**, **OpenSearch**, and **ClickHouse**.
-* **AI Agents Still Need Structured Data Planes:** "You just need the data" is a dangerous half-truth—automated agents degrade rapidly on noisy, uncurated, or high-cardinality streams unless telemetry is bounded, schema-consistent, and scrubbed of secrets at the collector edge.
-* **Avoid the "Engineer's Philosophy" Pitfall:** Pure open source removes vendor gatekeeping, not SRE labor, storage bills, or compaction complexity. Lean teams can adopt open-protocol instrumentation for exit portability without immediately self-hosting every stateful cluster.
+* **Lock-In Hits Hardest During Shifts:** Relying on one third-party platform exposes teams to rising bills, egress fees, API deprecation, and sudden account termination when vendor incentives diverge.
+* **Switching Friction Spans Five Layers:** Lock-in accumulates across proprietary agents, closed wire formats and query languages, UI-trapped alerts/dashboards, historical data egress, and team muscle memory.
+* **Open Standards Define the Exit Boundary:** Routing signals through **OpenTelemetry** (OpenTelemetry Protocol, `OTLP`, and Semantic Conventions) and **W3C Trace Context** decouples apps from interchangeable pure open-source backends (**Prometheus**, **Jaeger**, **OpenSearch**, **ClickHouse**).
+* **AI Agents Still Need Structured Data Planes:** "You just need the data" is a half-truth—agents degrade on noisy, high-cardinality streams unless telemetry is bounded, schema-consistent, and scrubbed of secrets at the collector edge.
+* **Avoid the "Engineer's Philosophy" Pitfall:** Pure open source eliminates vendor gatekeeping, not Site Reliability Engineering (SRE) labor, storage bills, or compaction work. Standardize on open protocols first; self-host stateful clusters only when staffed for it.
+
+![Calm editorial illustration showing a locked, dark gilded observatory tower with a padlocked golden gate atop a twilight snowy hill on the left, linked by a winding path to a sunlit terracotta community brickyard on the right where teal-and-amber signal streams weave through open archways past flying geometric helper robots toward observers on an open viewing deck.](../../assets/images/philosophy/vendor-lock-in-fable.png)
+
+*From a locked proprietary observatory to an open-standards community brickyard where both human operators and automated agents operate freely.*
 
 ---
 
@@ -78,7 +82,7 @@ To turn the allegory into an engineering defense, we have to map each character 
 | Fable Element | Real-World Equivalent | Lock-In Mechanism & Failure Mode |
 | :--- | :--- | :--- |
 | **Little Watchers** | Engineering, SRE, and product teams | Dependent on continuous operational visibility; paralyzed when telemetry stalls during an incident. |
-| **Great Gilded Observatory** | Proprietary, vertically integrated observability SaaS | Bundles proprietary host agents, closed wire formats, custom query DSLs, and polished GUIs into one non-portable silo. |
+| **Great Gilded Observatory** | Proprietary, vertically integrated observability Software-as-a-Service (SaaS) | Bundles proprietary host agents, closed wire formats, custom query domain-specific languages (DSLs), and polished GUIs into one non-portable silo. |
 | **Big Landlord** | Single external SaaS vendor holding unilateral control | Can hike per-host or custom-metric pricing, deprecate APIs, impose rate limits, or terminate accounts with little notice. |
 | **Community Brickyard** | Pure open-source observability commons & open standards | Built from OSI-approved components and documented wire specifications that cannot be revoked by one vendor. |
 | **Magic Robot Helpers** | Automated remediation scripts, anomaly detectors & AI agents | Query structured metrics, traces, and logs programmatically via open APIs rather than staring at proprietary browser charts. |
@@ -87,7 +91,7 @@ Real-world observability lock-in operates across five stacked layers—and losin
 
 1. **SDK & Agent Instrumentation:** Embedding vendor-specific tracing SDKs or host collectors across dozens of microservices makes every backend change a multi-quarter code-rewrite project. Just as the [OpenFeature API Specification](../devops/openfeature-api-spec.md) decouples runtime feature evaluation from a specific flag vendor, telemetry instrumentation must target a vendor-neutral contract.
 2. **Proprietary Wire Formats & Query Dialects:** When metrics and logs travel in closed binary protocols and are queried in vendor-exclusive languages, teams cannot point new storage engines or automated tooling at the stream.
-3. **Alert & Dashboard State:** Years of hard-won SLO definitions, composite alerts, and runbook links often live inside a vendor's web UI rather than version-controlled files—meaning a lockout erases operational memory alongside charts.
+3. **Alert & Dashboard State:** Years of hard-won Service Level Objective (SLO) definitions, composite alerts, and runbook links often live inside a vendor's web UI rather than version-controlled files—meaning a lockout erases operational memory alongside charts.
 4. **Historical Data Egress:** Even when contracts permit export, moving terabytes of historical traces or logs out of a proprietary cloud incurs steep egress fees, throttling limits, and schema loss.
 5. **Unilateral API & Account Termination:** As the fable illustrates, contractual disputes, compliance flags, or sudden competitive overlaps can sever access overnight.
 
@@ -98,21 +102,22 @@ Groundwork in the **Community Brickyard** succeeds when every component in the p
 ```mermaid
 flowchart LR
     subgraph Closed["Locked Gilded Observatory Silo"]
-        App1["Applications and Hosts"] --> PropAgent["Proprietary Agent"]
-        PropAgent -->|"Closed Wire Format"| Silo["Vendor Cloud Silo and Proprietary UI"]
-        Silo -.->|"Unilateral Lockout or High Egress"| Blind["Team Flying Blind"]
+        App1["Applications & Hosts"] --> PropAgent["Proprietary Agent"]
+        PropAgent -->|"Closed Wire Format"| Silo["Vendor Cloud Silo &<br/>Proprietary UI"]
+        Silo -.->|"Unilateral Lockout or<br/>High Egress"| Blind["Team Flying Blind"]
     end
 
-    subgraph OpenPlane["OpenTelemetry Decoupled Data Plane"]
-        App2["Services (OTel SDK + W3C Trace Context)"] -->|"OTLP"| Collector["OpenTelemetry Collector (Apache-2.0)"]
-        Host["Logs and Nodes (Fluent Bit, Apache-2.0)"] -->|"OTLP"| Collector
-        Collector -->|"OpenMetrics / Remote Write"| Prom["Prometheus + Alertmanager (Apache-2.0)"]
-        Collector -->|"OTLP Traces"| Jaeger["Jaeger (Apache-2.0)"]
-        Collector -->|"Structured Events and Logs"| Store["OpenSearch or ClickHouse (Apache-2.0)"]
-        Prom --> Dash["Perses Dashboards (Apache-2.0)"]
+    subgraph OpenPlane["OpenTelemetry Decoupled Data Plane (Pure OSS)"]
+        App2["Services<br/>(OTel SDK + W3C Trace Context)"] -->|"OTLP"| Collector["OpenTelemetry Collector<br/>(Apache-2.0)<br/>Edge PII/Secret Redaction & Routing"]
+        Host["Logs & Nodes<br/>(Fluent Bit, Apache-2.0)"] -->|"OTLP"| Collector
+        Collector -->|"OpenMetrics /<br/>Remote Write"| Prom["Prometheus + Alertmanager<br/>(Apache-2.0)"]
+        Collector -->|"OTLP Traces"| Jaeger["Jaeger<br/>(Apache-2.0)"]
+        Collector -->|"Structured Events<br/>& Logs"| Store["OpenSearch or ClickHouse<br/>(Apache-2.0)"]
+        Collector -.->|"Shadow Dual-Ship"| Standby["Standby Pure-OSS Stack<br/>(Exit Drill Target)"]
+        Prom --> Dash["Perses Dashboards<br/>(Apache-2.0 · Human Glass)"]
         Jaeger --> Dash
         Store --> Dash
-        Prom --> Agents["Automated Scripts and Local Open-Weight AI"]
+        Prom --> Agents["Automated Scripts &<br/>Local Open-Weight AI"]
         Store --> Agents
     end
 ```
@@ -121,7 +126,7 @@ Each layer of this pure open-source stack fulfills a distinct, replaceable role:
 
 * **Instrumentation & Wire Decoupling:** **OpenTelemetry** (`Apache-2.0`) provides vendor-neutral SDKs, the **OpenTelemetry Protocol (OTLP)**, and **Semantic Conventions** for traces, metrics, and logs, paired with the **W3C Trace Context** standard for cross-service correlation.
 * **Edge Collection & Routing:** **Fluent Bit** (`Apache-2.0`) and the **OpenTelemetry Collector** (`Apache-2.0`) buffer, filter, redact, and fan out telemetry to one or more backends without changing application code.
-* **Metrics & Alerting:** **Prometheus** and **Alertmanager** (`Apache-2.0`), speaking **OpenMetrics** and PromQL, handle time-series scraping, recording rules, and alert routing.
+* **Metrics & Alerting:** **Prometheus** and **Alertmanager** (`Apache-2.0`), speaking **OpenMetrics** and **Prometheus Query Language (PromQL)**, handle time-series scraping, recording rules, and alert routing.
 * **Distributed Tracing:** **Jaeger** (`Apache-2.0`) ingests OTLP spans directly for latency analysis and service dependency graphs.
 * **Log & High-Volume Event Storage:** **OpenSearch** (`Apache-2.0`) supports full-text log search and analytics, while **ClickHouse** (`Apache-2.0`) provides fast columnar aggregation over wide, structured observability events.
 * **Human Visualization:** **Perses** (`Apache-2.0`) provides CNCF-backed, Git-friendly dashboards-as-code so human operators retain clear visibility alongside automated consumers.
@@ -144,9 +149,9 @@ Moving out of a hosted observatory trades vendor risk for engineering constraint
 
 * **Switching Friction Is Never Zero:** Even with OTLP in place, migrating historical retention, rewriting proprietary query alerts into PromQL or SQL, and absorbing dual-shipping bandwidth costs during cutover carry real engineering and cloud egress expense.
 * **High-Cardinality Explosions:** Allowing unbounded identifiers (such as raw user IDs, request UUIDs, or full URLs) into metric labels can trigger out-of-memory (OOM) crashes, index bloat, and severe compaction backpressure in self-hosted **Prometheus**, **OpenSearch**, or **ClickHouse** clusters.
-* **Meta-Monitoring Independence:** If your observability cluster runs on the exact same Kubernetes cluster, VPC, or power/network failure domain as your production workloads, a major outage will knock out your telemetry at the moment you need it most. Monitoring infrastructure must live in an isolated failure domain with independent alerting paths.
-* **Collector-Edge PII & Secret Redaction:** Feeding raw logs and traces to automated agents increases the blast radius of accidental credential or PII leakage. Redaction, attribute allowlisting, and sampling policies belong in the **OpenTelemetry Collector** *before* telemetry hits disk or agent APIs.
-* **Agent Hallucination on Uncalibrated Signals:** When instrumentation has clock skew, dropped spans due to aggressive tail sampling, or uncalibrated thresholds, AI consumers can confidently fabricate causal links unless backed by deterministic queries and human verification.
+* **Meta-Monitoring Independence:** If your observability cluster runs on the exact same Kubernetes cluster, Virtual Private Cloud (VPC), or power/network failure domain as your production workloads, a major outage will knock out your telemetry at the moment you need it most. Monitoring infrastructure must live in an isolated failure domain with independent alerting paths.
+* **Collector-Edge PII & Secret Redaction:** Feeding raw logs and traces to automated agents increases the blast radius of accidental credential or personally identifiable information (PII) leakage. Redaction, attribute allowlisting, and sampling policies belong in the **OpenTelemetry Collector** *before* telemetry hits disk or agent APIs.
+* **Agent Hallucination on Uncalibrated Signals:** When instrumentation has clock skew, dropped spans due to aggressive tail sampling *(retaining traces only after completion)*, or uncalibrated thresholds, AI consumers can confidently fabricate causal links unless backed by deterministic queries and human verification.
 
 ---
 
@@ -159,9 +164,9 @@ Choosing open standards does not require every team to self-host every database 
 | **Ingestion & Query Latency** | Low; vendor-tuned multi-tenant pipelines | Low to moderate; depends on provider tier | Predictable only if tuned and capacity-planned in-house |
 | **High-Cardinality Risk** | Billed steeply via overage invoices | Capped by quota or managed tier limits | Direct OOM, disk I/O, and compaction failure risk |
 | **Retention & Compaction Ops** | Zero client-side maintenance | Handled by hosting operator | Full SRE ownership (rollups, snapshots, object storage lifecycle) |
-| **HA & Outage Blast Radius** | Externalized (vulnerable to vendor outages or lockouts) | Isolated from your app cluster, subject to provider SLA | Fully controlled, *if* deployed in an isolated meta-monitoring domain |
+| **High Availability (HA) & Outage Blast Radius** | Externalized (vulnerable to vendor outages or lockouts) | Isolated from your app cluster, subject to provider Service Level Agreement (SLA) | Fully controlled, *if* deployed in an isolated meta-monitoring domain |
 | **Egress & Switching Cost** | Very high (code, queries, alerts, and data trapped) | Low to moderate (swap backends via OTLP endpoint change) | Lowest vendor lock-in; portable across any cloud or bare metal |
-| **Operational Toil** | Minimal day-to-day; high commercial/contractual friction | Low ops toil while preserving exit portability | High (upgrades, CVE patching, RBAC, storage scaling, on-call) |
+| **Operational Toil** | Minimal day-to-day; high commercial/contractual friction | Low ops toil while preserving exit portability | High (upgrades, Common Vulnerabilities and Exposures [CVE] patching, Role-Based Access Control [RBAC], storage scaling, on-call) |
 
 ### Guarding Against the "Engineer's Philosophy" Pitfall
 
@@ -174,7 +179,21 @@ Pure open source guarantees freedom from *licensing* and *gatekeeper* lock-in, *
 
 ### When NOT to Build Your Own Brickyard
 
-Separating **wire-protocol portability** from **stateful cluster ownership** prevents premature infrastructure sprawl:
+Separating **wire-protocol portability** from **stateful cluster ownership** prevents premature infrastructure sprawl. Use this decision gate to pick the right topology for your team:
+
+```mermaid
+flowchart TD
+    Q1{"Apps emitting OTLP through a<br/>vendor-neutral Collector?"} -->|"No"| A1["Standardize Instrumentation First<br/>(OTel SDK + W3C Trace Context + Collector)"]
+    A1 --> Q2{"Alerts, SLOs, and dashboards<br/>version-controlled in Git?"}
+    Q1 -->|"Yes"| Q2
+    Q2 -->|"No"| A2["Codify Detection Logic in Git<br/>(PromQL, Alertmanager, Perses YAML)"]
+    A2 --> Q3{"Dedicated SRE capacity + isolated<br/>meta-monitoring failure domain?"}
+    Q2 -->|"Yes"| Q3
+    Q3 -->|"No"| A3["Topology 2: Open Standards +<br/>Managed Pure-OSS Hosting<br/>(Retain OTLP Exit Hatch)"]
+    Q3 -->|"Yes"| Q4{"Strict sovereignty, bare-metal, or<br/>high-volume egress pressure?"}
+    Q4 -->|"No"| A3
+    Q4 -->|"Yes"| A4["Topology 3: Self-Hosted Pure-OSS<br/>Community Brickyard<br/>(Shadow Dual-Ship + Quarterly Exit Drills)"]
+```
 
 * **Do NOT self-host a full stateful observability stack** if you are a lean team without dedicated SRE/platform capacity, if your team cannot maintain an isolated failure domain for meta-monitoring, or if managing storage compaction would pull focus from core product reliability.
 * **DO standardize on OpenTelemetry (`OTLP`), OpenMetrics, and Git-managed alerts/dashboards immediately**—regardless of whether your backend is self-hosted or a managed open-protocol host. That single boundary guarantees that if a Big Landlord ever raises the rent or threatens the locks, you can walk down the hill without rewriting your applications.
@@ -223,5 +242,6 @@ Treat exit readiness as a routine engineering lifecycle rather than an emergency
 
 ## Changelog
 
+- **Dec 22, 2026:** Updated per Reader Mode rubric: tightened executive summary and key-point scannability, glossed specialist observability terms, embedded editorial illustration, upgraded the OpenTelemetry data-plane Mermaid diagram with edge redaction and shadow dual-shipping boundaries, and added a topology and exit-readiness decision flowchart.
 - **Dec 13, 2026:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../reviews/philosophy/vendor-lock-in-fable-review.md)).
 - **Jan 14, 2026:** Initial publication.

@@ -12,6 +12,8 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 22, 2026
+* **Updated:** [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md) — Updated per Reader Mode rubric: tightened executive clarity and key-point scannability, glossed specialist observability terms, embedded editorial illustration, upgraded the OpenTelemetry data-plane Mermaid diagram, and added a topology and exit-readiness decision flowchart.
 ### December 21, 2026
 * **Reviewed & Updated:** [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](travel/glowmads-and-wellness-retreats.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Human-Systems Reviewer, Evidence & Freshness Verifier); applied improvements ([Review Report](../reviews/travel/glowmads-and-wellness-retreats-review.md)).
 * **Updated:** [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md) — Updated per Reader Mode rubric: tightened executive clarity and key-point scannability, glossed specialist terms, embedded editorial illustration, upgraded the 24-hour circadian Mermaid loop, and added an alarm-vs-alarm-free decision flowchart.
