@@ -1,9 +1,9 @@
 # 11 — Reader Mode Visual Assets & Mermaid Essence Plan (Phase 12)
 
-**Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [10 — Review Rubric & Multi-Persona Role Evolution Plan](./10-review-rubric-and-role-evolution-plan.md)  
+**Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [10 — Review Rubric & Multi-Persona Role Evolution Plan](./10-review-rubric-and-role-evolution-plan.md) | **Next:** [12 — GitHub Pages In-Page Mermaid Rendering Plan](./12-github-pages-mermaid-rendering-plan.md)  
 **Status:** Implemented (Phase 12 Done — December 19, 2026)  
 **Created:** December 19, 2026  
-**Last Updated:** December 19, 2026  
+**Last Updated:** December 22, 2026  
 
 ---
 
@@ -38,7 +38,7 @@ Evaluated against repository purity, single-writer isolation, toolchain minimali
 | **Weighted Composite Score (`0–10`)** | `100%` | **`6.4`** | **`6.1`** | **`7.6`** | **`9.5`** |
 
 ### Why Option M4 (`9.5`) Over M1 (`6.4`), M2 (`6.1`), and M3 (`7.6`)
-* **Why not Option M1 (`6.4` — Static Mermaid Export Only):** GitHub and Jekyll already render fenced `mermaid` blocks natively. Adding `@mermaid-js/mermaid-cli` (`mmdc`) plus headless Chromium introduces a heavy Node/browser dependency to a pure-Python control plane while providing no conceptual editorial illustration beyond the inline diagram.
+* **Why not Option M1 (`6.4` — Static Mermaid Export Only):** GitHub renders fenced `mermaid` blocks natively in repository blob views, while GitHub Pages (Jekyll `jekyll-theme-primer`) renders them cleanly client-side via [Plan 12](./12-github-pages-mermaid-rendering-plan.md) (`_includes/head-custom.html` + lazy-loaded pinned Mermaid v11 ESM). Adding `@mermaid-js/mermaid-cli` (`mmdc`) plus headless Chromium would introduce a heavy Node/browser dependency to a pure-Python control plane while providing no conceptual editorial illustration beyond the inline diagram.
 * **Why not Option M2 (`6.1` — Always-On Inside Stage 1 or Stage 3):** Generating images inside Stage 1 breaks the read-only auditor invariant; generating them inside Stage 3 mixes binary asset creation with Markdown remediation in a single retry loop. Running unconditionally on every review also bloats Git binary history and risks imposing visuals on quiet fables or short meditations.
 * **Why not Option M3 (`7.6` — Flat or Co-Located Asset Folders):** A flat `assets/` directory loses category namespacing and collides visually at scale; co-locating `articles/<category>/assets/` mixes binary PNGs into `articles/`, weakening pure-Markdown scans and Check 2/4 boundaries.
 * **Why Option M4 (`9.5`):** Preserves strict read-only Stage 1 briefs (`VISUAL_BRIEF_SCHEMA`), isolates PNG creation in a dedicated single-writer **Stage 2.5** (`Visual Asset Producer` → `image-generator`), enforces deterministic PNG signature and alt-text verification via `verify_image_asset()` and `verify_links.sh` Checks 3/4/9, mirrors category folders cleanly under `assets/images/`, and keeps image generation strictly opt-in (`generate_image=False` default).

@@ -838,11 +838,52 @@ if os.path.isdir("triage"):
 else:
     print("✅ Check 11 passed: No triage ledger present (triage/ not yet initialized).")
 
-# Check 12: Jekyll / GitHub Pages Liquid Syntax Safety across published Markdown files
+# Check 12: Jekyll / GitHub Pages Liquid Syntax Safety & Tier 0 Mermaid Hygiene/Pin Gate (12b)
 liquid_checked_files = 0
 liquid_check_ok = True
+mermaid_blocks_checked = 0
+mermaid_check_ok = True
+mermaid_pin = "none"
 liquid_skip_dirs = {"scratch", "node_modules", "__pycache__", "build", "dist", "venv", "env"}
 liquid_token_re = re.compile(r"\{%-?\s*(raw|endraw)\s*-?%\}|\{%|\{\{")
+mermaid_fence_re = re.compile(
+    r"^[ \t]*`{3,}mermaid[ \t]*\n(.*?)^[ \t]*`{3,}[ \t]*$",
+    re.MULTILINE | re.DOTALL,
+)
+mermaid_keywords = {
+    "flowchart",
+    "graph",
+    "sequenceDiagram",
+    "stateDiagram",
+    "stateDiagram-v2",
+    "classDiagram",
+    "classDiagram-v2",
+    "erDiagram",
+    "journey",
+    "gantt",
+    "pie",
+    "mindmap",
+    "timeline",
+    "quadrantChart",
+    "xychart-beta",
+    "gitGraph",
+    "C4Context",
+    "C4Container",
+    "C4Component",
+    "C4Dynamic",
+    "C4Deployment",
+    "sankey-beta",
+    "block-beta",
+    "packet-beta",
+    "kanban",
+    "architecture-beta",
+    "requirementDiagram",
+    "zenuml",
+    "radar-beta",
+    "treemap-beta",
+    "venn-beta",
+    "ishikawa",
+}
 
 for root, dirs, files in os.walk("."):
     dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in liquid_skip_dirs)
@@ -895,10 +936,78 @@ for root, dirs, files in os.walk("."):
             )
             liquid_check_ok = False
 
-if liquid_check_ok:
+        # Check 12b: Tier 0 static Mermaid fenced-block hygiene
+        for mm in mermaid_fence_re.finditer(raw_text):
+            mermaid_blocks_checked += 1
+            block_line = raw_text.count("\n", 0, mm.start()) + 1
+            non_comment = [
+                ln.strip()
+                for ln in mm.group(1).splitlines()
+                if ln.strip() and not ln.strip().startswith("%%")
+            ]
+            if not non_comment:
+                errors.append(
+                    f"[Check 12b] Empty mermaid fenced block in {rel_path}:{block_line}."
+                )
+                mermaid_check_ok = False
+                continue
+            header_token = non_comment[0].split()[0].rstrip(":{")
+            if header_token not in mermaid_keywords:
+                errors.append(
+                    f"[Check 12b] Unrecognized Mermaid diagram header {header_token!r} in {rel_path}:{block_line}."
+                )
+                mermaid_check_ok = False
+
+# Check 12b: GitHub Pages Mermaid wiring & exact-semver pin validation
+head_custom_path = "_includes/head-custom.html"
+mermaid_js_path = "assets/js/mermaid-init.js"
+mermaid_css_path = "assets/css/mermaid.css"
+if os.path.isfile(head_custom_path) or os.path.isfile(mermaid_js_path):
+    for req_asset in (head_custom_path, mermaid_js_path, mermaid_css_path):
+        if not os.path.isfile(req_asset):
+            errors.append(f"[Check 12b] Missing required GitHub Pages Mermaid asset: {req_asset}")
+            mermaid_check_ok = False
+    if os.path.isfile(head_custom_path):
+        with open(head_custom_path, encoding="utf-8") as fh:
+            head_html = fh.read()
+        for expected_ref in ("/assets/css/mermaid.css", "/assets/js/mermaid-init.js", "relative_url"):
+            if expected_ref not in head_html:
+                errors.append(
+                    f"[Check 12b] {head_custom_path} missing expected reference/filter: {expected_ref!r}"
+                )
+                mermaid_check_ok = False
+    if os.path.isfile(mermaid_js_path):
+        with open(mermaid_js_path, encoding="utf-8") as fh:
+            mermaid_js = fh.read()
+        pin_match = re.search(r"""MERMAID_MODULE_URL\s*=\s*["']([^"']+)["']""", mermaid_js)
+        if not pin_match:
+            errors.append(f"[Check 12b] {mermaid_js_path} missing MERMAID_MODULE_URL constant.")
+            mermaid_check_ok = False
+        else:
+            mod_url = pin_match.group(1).strip()
+            cdn_pin_match = re.match(
+                r"^https://[^\s]+/mermaid@(\d+\.\d+\.\d+)/dist/mermaid\.esm\.min\.mjs$",
+                mod_url,
+            )
+            if cdn_pin_match:
+                mermaid_pin = f"mermaid@{cdn_pin_match.group(1)}"
+            else:
+                local_rel = mod_url.lstrip("./").lstrip("/")
+                if local_rel.startswith("assets/vendor/") and os.path.isfile(local_rel):
+                    mermaid_pin = "local-vendored"
+                else:
+                    errors.append(
+                        f"[Check 12b] MERMAID_MODULE_URL in {mermaid_js_path} must be pinned to an exact "
+                        f"semver CDN ESM URL (mermaid@X.Y.Z/dist/mermaid.esm.min.mjs) or an existing file "
+                        f"under assets/vendor/: got {mod_url!r}."
+                    )
+                    mermaid_check_ok = False
+
+if liquid_check_ok and mermaid_check_ok:
     print(
         f"✅ Check 12 passed: Jekyll / GitHub Pages Liquid safety verified across "
-        f"{liquid_checked_files} Markdown file(s) (0 unguarded/unbalanced Liquid tags)."
+        f"{liquid_checked_files} Markdown file(s) (0 unguarded/unbalanced Liquid tags) & "
+        f"Mermaid hygiene passed ({mermaid_blocks_checked} diagram(s), pin: {mermaid_pin})."
     )
 
 # Check 13: Arc & Cross-Cutting Reading Trail Topology Integrity (articles/trails.json)
