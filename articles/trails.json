@@ -107,14 +107,15 @@
     },
     {
       "id": "ARC-08",
-      "title": "Local AI Compute: GPU Sizing, Migration & Ollama Lifecycle",
+      "title": "Local AI Compute: GPU Sizing, Ollama Lifecycle & Open-Weight Sovereignty",
       "slug": "local-ai-compute-gpu-ollama-lifecycle",
       "status": "active",
-      "thesis": "Guides self-hosted inference from VRAM math and CPU-to-GPU migration to reproducible local Ollama model lifecycle operations.",
+      "thesis": "Guides self-hosted inference from VRAM math and CPU-to-GPU migration to reproducible Ollama model operations and OSAID 1.0 open-weight licensing sovereignty.",
       "articles": [
         "articles/ai/estimating-gpu-for-ai-requirements.md",
         "articles/ai/cpu-to-gpu-transition-strategy.md",
-        "articles/ai/local-llm-lifecycle-ollama-model-management.md"
+        "articles/ai/local-llm-lifecycle-ollama-model-management.md",
+        "articles/ai/open-weight-models.md"
       ]
     },
     {
@@ -294,7 +295,7 @@
       "id": "TRAIL-04",
       "title": "Inner Architecture, Presence & Sovereign Systems",
       "status": "active",
-      "thesis": "Bridges undivided human presence and honest intent-vs-actuality gaps to File-Over-App tools, calm interfaces, dual-asset licensing, and deterministic garden control planes.",
+      "thesis": "Bridges undivided human presence, honest intent-vs-actuality gaps, and update friction drift to File-Over-App tools, calm interfaces, dual-asset licensing, and deterministic garden control planes.",
       "audience": "Reflective technologists and sovereign digital-garden architects",
       "arc_refs": [
         "ARC-02",
@@ -305,6 +306,7 @@
         "articles/philosophy/energy-resolving-into-stillness.md",
         "articles/philosophy/the-slow-navigator-framework.md",
         "articles/design/varying-goals-and-actualities-in-design.md",
+        "articles/design/software-update-expectations-and-download-friction-drift.md",
         "articles/philosophy/file-over-app-manifesto.md",
         "articles/philosophy/vendor-lock-in-fable.md",
         "articles/design/local-first-zero-backend-utility-design.md",
@@ -317,7 +319,7 @@
       "id": "TRAIL-05",
       "title": "Sovereign AI, Agentic Control Planes & Local Inference",
       "status": "active",
-      "thesis": "Connects MCP tool protocols and human-in-the-loop oversight with GPU sizing, local Ollama fleets, autonomous GitOps remediation, and deterministic control planes.",
+      "thesis": "Connects MCP tool protocols and human-in-the-loop oversight with GPU sizing, local Ollama fleets, open-weight licensing sovereignty, autonomous GitOps remediation, and deterministic control planes.",
       "audience": "AI systems architects and local-first infrastructure builders",
       "arc_refs": [
         "ARC-07",
@@ -330,6 +332,7 @@
         "articles/ai/estimating-gpu-for-ai-requirements.md",
         "articles/ai/cpu-to-gpu-transition-strategy.md",
         "articles/ai/local-llm-lifecycle-ollama-model-management.md",
+        "articles/ai/open-weight-models.md",
         "articles/ai/open-source-agentic-design-to-code-workflows.md",
         "articles/devops/open-source-autonomous-kubernetes-remediation.md",
         "articles/ai/deterministic-control-planes-knowledge-gardens.md"
@@ -339,10 +342,11 @@
       "id": "TRAIL-06",
       "title": "API-First Platforms, Distributed Systems & Scaling",
       "status": "active",
-      "thesis": "Links partner API contracts and hexagonal gateways to distributed locks, Saga transactions, physical-vs-digital consistency, and 0-to-1M scaling.",
+      "thesis": "Links partner API contracts and hexagonal gateways through the CRUD → Workflows → Meta-Orchestration evolution (ARC-14) to distributed locks, Saga transactions, physical-vs-digital consistency, and 0-to-1M scaling.",
       "audience": "Backend, platform, and distributed-systems engineers",
       "arc_refs": [
         "ARC-06",
+        "ARC-14",
         "ARC-09"
       ],
       "articles": [
@@ -352,6 +356,9 @@
         "articles/devops/high-throughput-api-gateways-device-certification-sandboxes.md",
         "articles/devops/east-west-api-gateway-hexagonal-architecture-mock-to-live.md",
         "articles/ai/api-capabilities-platforms-and-ai.md",
+        "articles/devops/platform-architecture-crud-data-at-rest.md",
+        "articles/devops/platform-architecture-workflows-data-in-motion.md",
+        "articles/devops/platform-architecture-workflow-of-workflows-meta-orchestration.md",
         "articles/distributed-systems/anatomy-of-distributed-lock.md",
         "articles/distributed-systems/saga-pattern-distributed-transactions.md",
         "articles/distributed-systems/quick-commerce-eventual-consistency-architecture-gap.md",

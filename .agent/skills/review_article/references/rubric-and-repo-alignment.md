@@ -168,7 +168,7 @@ Per the root [README.md](../../../../README.md) and [articles/README.md](../../.
    * *Critical check from `README.md`:* Analytical deconstruction **risks over-simplifying deep-seated systemic, organizational, socio-legal, or psychological problems by treating them as simple "bugs" fixed by a quick perspective shift or silver-bullet pattern.**
    * **Verify:** Does the article acknowledge organizational incentives, legacy constraints, socio-technical friction, or migration costs—rather than pretending a diagram or single abstraction eliminates systemic complexity?
 6. **Radical Responsibility, Craft & Control-Plane Integrity:**
-   * Takes ownership of precision in language ("words") and architecture ("thoughts"), ensuring references, trade-offs, deviations, failure modes, Check 12 Jekyll Liquid safety, and Check 13 `trails.json` topology parity are respected.
+   * Takes ownership of precision in language ("words") and architecture ("thoughts"), ensuring references, trade-offs, deviations, failure modes, Check 12 Jekyll Liquid safety, Check 13 `trails.json` topology parity, and Check 14 companion utilities (`utils/`) integrity are respected.
 7. **Pure Open-Source Systems Mandate (Invariant 1):**
    * Articles covering tools, frameworks, or software architectures must include **only pure open-source systems** governed by OSI-approved open-source licenses with the full feature set self-hostable and free of vendor lock-in or paywalled tiers.
    * **Exclude:** Premium/commercial-only systems, proprietary/vendor-locked systems, and community-based/open-core ("Community Edition") or source-available (`BSL`, `SSPL`, `ELv2`) systems.

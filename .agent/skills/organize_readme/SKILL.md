@@ -46,7 +46,7 @@ When the user asks to `"organize readme"`, `"fix links"`, or `"update index"`:
    * Recomputes the exact **Hybrid Window `[NEW]`** cohort (`min(5, max(3, count_within_7_days))` anchored to the newest `**Date:**`) and top-5 **`[UPDATED]`** revision trail (**Invariant 4** exclusivity), enforcing 1-to-1 parity between `README.md` and `articles/README.md` and recording `* **Rotated (\`[NEW]\`):**` notices in `articles/CHANGELOG.md`.
    * Delegates Narrative Arcs & Cross-Cutting Reading Trails rendering and retirement rewiring to [`manage_trails.py`](./scripts/manage_trails.py) against [`articles/trails.json`](../../../articles/trails.json).
    * Syncs unlisted `reviews/<category>/<slug>-review.md` reports into `reviews/README.md`.
-   * Executes `bash verify_links.sh` (Checks 1–13) as its completion gate.
+   * Executes `bash verify_links.sh` (Checks 1–14) as its completion gate.
 
 2. **LLM Fallback for Ambiguous Cross-Links or Deletions:**
-   * If `verify_links.sh` reports Check 1/3 internal cross-link failures inside article bodies or deleted/ambiguous targets that cannot be auto-resolved by unique filename matching, inspect the reported files, repair the broken relative `.md` paths (or check `## Related Articles`), and re-run `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/organize_readme/scripts/reconcile_indexes.py` until Checks 1–13 exit `0`.
+   * If `verify_links.sh` reports Check 1/3 internal cross-link failures inside article bodies or deleted/ambiguous targets that cannot be auto-resolved by unique filename matching, inspect the reported files, repair the broken relative `.md` paths (or check `## Related Articles`), and re-run `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/organize_readme/scripts/reconcile_indexes.py` until Checks 1–14 exit `0`.

@@ -6,22 +6,23 @@ Every report in `reviews/<category>/<slug>-review.md` documents a structured mul
 
 ## Multi-Persona Review Architecture
 
-Each article is evaluated independently across three complementary lenses before and after remediation:
+New audits follow **[Rubric v2.0](../.agent/skills/review_article/references/rubric-and-repo-alignment.md)** (`12` `v2` reports on disk, backward-compatible with `27` legacy `v1` reports):
 
-1. **Reader Mode (`reader-mode-reviewer`):** Evaluates executive clarity, narrative flow, cognitive load, visual aids (Mermaid diagrams, tables), and actionable takeaways.
-2. **Subject Matter Expert (`subject-expert-reviewer`):** Audits technical and domain accuracy, production edge cases, authoritative citations, and currency.
-3. **Technical Architect & Repo Concept Steward (`technical-architect-reviewer`):** Evaluates architectural trade-offs (scalability, consistency, NFRs, blast radius, licensing), alignment with the [ThoughtsInWords Philosophy](../README.md) (guarding against over-simplifying systemic complexities into trivial "bugs"), digital garden interconnectivity, and lifecycle metadata standards.
+* **Stage 0 Deterministic Compliance Gate:** Binary `PASS / FAIL` check enforcing Invariant 2 naming/paths, Invariant 3 immutable metadata and bottom section ordering, Check 12 Liquid safety, Check 13 `trails.json` topology signals, and Invariant 1 `Scope & Licensing Note` applicability.
+* **4 Canonical Archetypes & 9 Specialist Roles (`<= 4` Stage 1 Personas per Run):** Articles are routed into `systems-tooling`, `reflective-philosophical`, `practical-field-guide`, or `comparative-licensing`, selecting up to 4 independent read-only lenses from `Reader Mode`, `Subject Expert`, `Technical Architect & Security`, `OSS Licensing Auditor`, `Garden Cartographer`, `Human-Systems Reviewer`, `Devil's Advocate`, and `Evidence & Freshness Verifier` (with the 9th role serving post-remediation below).
+* **Stage 3.5 Voice & Anti-Bloat Subtractor:** Audits the Before/After diff to catch checklist padding, repeated examples, and tone drift while protecting opt-in Reader Mode editorial illustrations and fable sections.
+* **Legacy `v1` Reports (27 Reports):** Historical audits evaluated `Reader Mode`, `Subject Expert`, and `Technical Architect & Repo Concept Steward` across 12 fixed parameters (4 per persona) and remain valid via dual-format **Check 7**.
 
 ## `0–10` Before & After Scoring Scale
 
-All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** applying recommendations, re-verified **After** article edits are applied, and synthesized into Persona Sub-Averages and an Overall Composite Score.
+All active parameters are scored on a `0.0–10.0` scale **Before** applying recommendations and re-verified **After** remediation. Under **Rubric v2.0**, `compute_scorecard()` enforces **5 deterministic anti-inflation clamps** (deferred parameter hold, compliance-gate cap `<= 6.9`, subtractor bloat cap `<= 8.5`, adversarial resilience cap `<= 8.5`, and offline citation cap `<= 9.0` on Param `30`).
 
-| Score Band | Tier | Meaning |
+| Score Band | Tier | Recalibrated Meaning (`v2.0`) |
 | :--- | :--- | :--- |
-| **9.0 – 10.0** | **Evergreen / Exemplary** | Publication-grade clarity, rigorous trade-offs, zero technical gaps, deeply interconnected. |
-| **7.0 – 8.9** | **Strong / Production-Ready** | Solid structure and substance with minor gaps in edge cases, visuals, or cross-linking. |
-| **5.0 – 6.9** | **Seedling / Developing** | Core idea present; needs architectural trade-off depth, evidence, or pacing improvements. |
-| **0.0 – 4.9** | **Draft / Needs Rework** | Superficial, inaccurate, poorly structured, or misaligned with repository philosophy. |
+| **9.0 – 10.0** | **Evergreen / Exemplary** | Earned, never automatic: `Compliance Gate: PASS`, `0` unresolved `Critical`/`High` recs, `bloat_flag == false`, adversarial steelmanning survived, and original synthesis beyond textbook coverage. |
+| **7.5 – 8.9** | **Strong / Production-Ready** | Expected landing zone for solid remediated articles—clear, accurate, well-linked, and genre-appropriate with only minor residual trade-off or offline-verification gaps. |
+| **5.5 – 7.4** | **Seedling / Developing** | Core thesis visible, but lacks adversarial rigor, operational or lived-domain nuance, primary evidence grounding, or garden interconnectivity. |
+| **0.0 – 5.4** | **Draft / Needs Rework** | Superficial, technically inaccurate, triggers Invariant 1 licensing violations, exhibits severe boilerplate/bloat, or misaligns with repository philosophy. |
 
 ---
 

@@ -3,7 +3,7 @@
 **Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [03 — Phased Migration Execution Plan](./03-phased-migration-execution-plan.md)  
 **Status:** Active (Phase 6A–6B Implemented; Phase 6C Ongoing Revaluation Cadence)  
 **Created:** December 5, 2026  
-**Last Updated:** December 5, 2026  
+**Last Updated:** December 31, 2026  
 
 ---
 
@@ -50,7 +50,7 @@ A codebase audit conducted on **December 5, 2026** identified four structural dr
 
 Run the [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) workflow whenever any of the following trigger thresholds is crossed:
 
-* **Volume Trigger:** Every **+25 new articles** added to `articles/` since the last revaluation date (next trigger: **147 articles**).
+* **Volume Trigger:** Every **+25 new articles** added to `articles/` since the last revaluation date (next trigger: **151 articles**).
 * **Governance / Licensing Trigger:** Any new Invariant added to [`.agent/rules/AGENTS.md`](../.agent/rules/AGENTS.md), license change, or major skill-topology shift.
 * **Audit & Retirement Trigger:** Every **+5 new `reviews/` reports** or **+5 new `archive/` retirements**.
 * **Calendar Cadence:** At least **quarterly** (e.g., 1st of Jan / Apr / Jul / Oct) to keep `README.md` themes, `Browse by Topic` focus areas, and `articles/README.md` Cross-Cutting Reading Trails aligned with recent writing—paired on the same calendar rhythm with the read-only **Mermaid Version & CDN Audit** ([Plan 12 Section 6](./12-github-pages-mermaid-rendering-plan.md#6-maintenance-cadence-scheduled-verification--upgrade-runbook-option-c4)).
@@ -64,14 +64,21 @@ Run the [`revaluate_garden`](../.agent/skills/revaluate_garden/SKILL.md) workflo
 
 ---
 
+#### Revaluation #2 Log (December 31, 2026)
+
+* **Triggers Crossed Since Dec 5, 2026:** `+25` review reports (`14 → 39`: `v1=27, v2=12`), `+5` archive retirements (`1 → 6`), Phases 7–14 control-plane expansion (`ideas/`, `triage/`, `scratch/`, `trails.json`, `Rubric v2.0`, editorial illustrations & fables, GitHub Pages Mermaid rendering, `utils/`, Checks 10–14), and Q4/Year-End quarterly calendar cadence.
+* **Refreshed Corpus Baseline:** `126` active articles across `12` categories, `45` updated articles, `39` review reports, `6` archived articles, `13` plan documents, `50` triage items (`26` queued, `0` in_progress, `16` resolved, `4` exempt), `10` ideas (`9` ready, `1` published), `1` companion utility (`utils/model-allowlist-gate/`), `98` Mermaid diagrams (`mermaid@11.17.2`), and `14` Arcs / `9` Cross-Cutting Reading Trails.
+* **Narrative & Topology Sync:** Refreshed `README.md` Pillars 2, 3, and 5, `## Deviations & Revisions`, `### Browse by Topic`, and `### Repository Evolution Timeline` (preserving the Jan 25, 2026 `<details>` baseline verbatim); synced `articles/README.md`, `reviews/README.md` (`Rubric v2.0` documentation), `rubric-and-repo-alignment.md`, `revaluation-checklist.md`, and `organize_readme/SKILL.md`; integrated December flagship essays (`open-weight-models.md`, `software-update-expectations-and-download-friction-drift.md`, and `ARC-14` `platform-architecture-*.md`) into `articles/trails.json` (`ARC-08`, `TRAIL-04`, `TRAIL-05`, `TRAIL-06`).
+* **Remaining Phase 6C Backlog:** `18` articles missing `**Date:**`, `58` articles missing `## Related Articles`, and `31` isolated articles (`0` in & `0` out).
+
 ## 3. Verification & Acceptance Criteria
 
 All four gates must pass with exit code `0` after any Phase 6A–6C execution:
 
 1. `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py --self-test` — synthetic drift detection and aligned-state verification pass cleanly.
-2. `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py` — confirms live counts (`122` active articles, `14` reviews, `1` archived article, `5` plans) and **0 structural drift warnings**.
+2. `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/revaluate_garden/scripts/scan_garden_drift.py` — confirms live counts (`126` active articles, `39` reviews, `6` archived articles, `13` plans) and **0 structural drift warnings**.
 3. `bash .agent/skills/organize_readme/scripts/run_python.sh .agent/skills/organize_readme/scripts/reconcile_indexes.py --dry-run` — confirms zero unintended diffs to badge cohorts or counts.
-4. `bash verify_links.sh` — Checks 1–10 pass (`🎉 All checks passed!`), including all 8 self-tested Python engines in Check 8.
+4. `bash verify_links.sh` — Checks 1–14 pass (`🎉 All checks passed!`), including all 11 self-tested Python engines in Check 8.
 
 ---
 

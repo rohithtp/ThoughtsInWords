@@ -17,15 +17,16 @@ Instead of treating emotion as interference to be suppressed by cold logic, the 
 Across both documentation and software design, the garden rejects the illusion of static perfection and embraces moving targets, constraints, and planned obsolescence:
 
 * **Chasing Phantoms Honestly:** "Perfect" documentation, unambiguous requirements, and deterministic bugs are shifting phantoms; their value lies in the clarity and resilience built during the chase ([Chasing the Phantom](./articles/philosophy/chasing-the-phantom-in-information-development.md), [A Taxonomy of Phantoms](./articles/philosophy/chasing-different-phantoms-in-information-development.md), [Phantoms in Development and Debugging](./articles/philosophy/phantoms-in-development-and-debugging.md)).
-* **The Permanent Gap Between Goals and Actualities:** Every design diverges between initial intent and delivered reality under real constraints and lossy handoffs; precision means measuring and naming that gap honestly ([Varying Goals and Actualities in Design](./articles/design/varying-goals-and-actualities-in-design.md)).
-* **Timeless Craft vs. Disposable Cores:** Durable software pairs readable, low-ego fundamentals ([Ageless Programming](./articles/philosophy/ageless-programming.md), [Egoless Programming](./articles/philosophy/egoless-programming.md)) with bounded, replaceable cores and hardened small utilities ([Architecture of the "Disposable" Core](./articles/design/architecture-of-disposable-core.md), [Silent Architecture of Utility Modules](./articles/design/silent-architecture-of-utility-modules.md), [The Domino Effect](./articles/philosophy/the-domino-effect-mechanics-systems-behavior.md)).
+* **The Permanent Gap Between Goals and Actualities:** Every design diverges between initial intent and delivered reality under real constraints and lossy handoffs; precision means measuring and naming that gap honestly ([Varying Goals and Actualities in Design](./articles/design/varying-goals-and-actualities-in-design.md)), including how software products oscillate between over-seamless churn and high-friction downloads ([Software Update Expectations and Drift](./articles/design/software-update-expectations-and-download-friction-drift.md)).
+* **Timeless Craft vs. Disposable Cores:** Durable software pairs readable, low-ego fundamentals ([Ageless Programming](./articles/philosophy/ageless-programming.md), [Egoless Programming](./articles/philosophy/egoless-programming.md)) with bounded, replaceable cores, hardened small utilities, and platforms that evolve consciously from CRUD to Workflows and Meta-Orchestration ([Architecture of the "Disposable" Core](./articles/design/architecture-of-disposable-core.md), [Silent Architecture of Utility Modules](./articles/design/silent-architecture-of-utility-modules.md), [Platform Architecture — Part 1: CRUD and Data at Rest](./articles/devops/platform-architecture-crud-data-at-rest.md), [The Domino Effect](./articles/philosophy/the-domino-effect-mechanics-systems-behavior.md)).
 
 ### 3. Digital Sovereignty, Calm Agency & Pure Open Source
 
 Control over tools, data, and attention is treated as a practical precondition for independent thought:
 
-* **Own the File, Not the App:** Durable knowledge belongs in open, portable files and zero-backend browser-native utilities rather than gated platforms ([File Over App: A Manifesto for Digital Longevity](./articles/philosophy/file-over-app-manifesto.md), [The Day the Observatory Went Dark](./articles/philosophy/vendor-lock-in-fable.md), [Local-First & Zero-Backend Utility Design](./articles/design/local-first-zero-backend-utility-design.md)).
+* **Own the File, Not the App:** Durable knowledge belongs in open, portable files, deterministic control planes, and zero-backend browser-native utilities rather than gated platforms ([File Over App: A Manifesto for Digital Longevity](./articles/philosophy/file-over-app-manifesto.md), [The Day the Observatory Went Dark](./articles/philosophy/vendor-lock-in-fable.md), [Local-First & Zero-Backend Utility Design](./articles/design/local-first-zero-backend-utility-design.md), [Deterministic Control Planes for Local-First Knowledge Gardens](./articles/ai/deterministic-control-planes-knowledge-gardens.md)).
 * **Calm Interfaces & Isolated Resilience:** Technology should respect peripheral human attention rather than manufacture urgency ([Calm Technology and Ambient Progress Indicators](./articles/design/calm-technology-ambient-progress-indicators.md)), and critical architectures must operate cleanly even behind air-gapped walls ([Air-Gapped Environment Development and Deployment](./articles/cloud-native/air-gapped-environment-development-deployment.md)) on pure OSI open-source foundations.
+* **Self-Hosted Open-Weight AI & Verifiable Tooling:** Running local models requires separating checkpoint licensing from runtime lock-in—pairing OSI-approved serving stacks with deterministic, zero-dependency policy gates ([Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](./articles/ai/open-weight-models.md), [`model-allowlist-gate`](./utils/model-allowlist-gate/README.md)).
 
 ### 4. Pragmatic Resilience Under Real-World Turbulence
 
@@ -37,7 +38,7 @@ Philosophical clarity is paired with concrete buffers for career disruption, fin
 
 The garden retains its central self-critique: analytical deconstruction makes abstract questions tractable, **but it constantly risks over-simplifying deep-seated psychological, socio-legal, or organizational realities by treating them as mere "bugs" to be patched with a framework.**
 
-Rather than leaving that warning as a footnote, this repository now enforces it structurally as a mandatory Technical Architect verification check inside every multi-persona audit ([Expert & Architecture Review Reports](./reviews/README.md)).
+Rather than leaving that warning as a footnote, this repository enforces it structurally under **Rubric v2.0** (39 audits: 27 `v1` + 12 `v2`) across dedicated `Devil's Advocate`, `Human-Systems`, and `Technical Architect & Security` review roles ([Expert & Architecture Review Reports](./reviews/README.md)).
 
 ### Summary
 
@@ -56,6 +57,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 | **Nov 2026** | "Update older pieces sparingly to preserve the moment" | Adopted living revision trails (`**Last Updated:**`, in-article `## Changelog`) and transparent `0–10` Before/After multi-persona audits (`2.7 → 9.2`, `2.8 → 8.9`, `5.5 → 9.1`) | [Garden Activity Log](./articles/CHANGELOG.md), [Review Reports](./reviews/README.md) |
 | **Nov–Dec 2026** | Mixed coverage of proprietary, open-core, and OSS tools | Enforced the **Pure Open-Source Systems Mandate (Invariant 1)**, remediating guides and retiring proprietary pieces into `archive/` | [Vercel Sandbox (Retired)](./archive/cloud-native/vercel-sandbox.md) → [Open-Source Ephemeral Compute Sandboxes](./articles/cloud-native/open-source-ephemeral-compute-sandboxes.md) |
 | **Dec 3, 2026** | Single public-domain waiver (**The Unlicense**) | Migrated prospectively to **Dual-Asset Licensing (`CC BY 4.0` + `MIT`)** after scoring 7 candidate models (`4.7 → 9.4`) | [Why We Migrated to Dual-Asset Licensing](./articles/licensing/dual-asset-licensing-digital-gardens-cc-by-mit.md) |
+| **Dec 16–22, 2026** | Prose-only 3-persona (`v1`) audits & raw Mermaid code blocks on GitHub Pages | Upgraded to **Rubric v2.0** (4 archetypes, 9 specialist roles, Stage 0 compliance gate, Stage 3.5 anti-bloat subtractor, anti-inflation clamps), opt-in Reader Mode editorial illustrations/fables, and lazy in-page GitHub Pages Mermaid v11 rendering | [Rubric v2.0 Plan](./plan/10-review-rubric-and-role-evolution-plan.md), [Visual Assets Plan](./plan/11-reader-mode-visual-assets-and-mermaid-essence-plan.md), [Mermaid Rendering Plan](./plan/12-github-pages-mermaid-rendering-plan.md) |
 | **Nov–Dec 2026** | Unstructured Markdown collection | Evolved into a governed **Pure Hybrid Control Plane** (10 skills, 11 Python engines, Invariants 1–5, Checks 1–14) with an upstream File-Over-App idea backlog, a closed-loop article lifecycle triage ledger, and companion `utils/` | [Architectural Plans Index](./plan/README.md), [Identity Evolution & Revaluation Plan](./plan/04-garden-identity-evolution-and-revaluation-plan.md), [Idea Curation Plan](./plan/05-idea-curation-agent-and-skill-plan.md), [Lifecycle Triage Plan](./plan/06-article-lifecycle-triage-and-supersession-plan.md), [Companion Utilities Plan](./plan/13-companion-utilities-structure-plan.md) |
 
 ---
@@ -85,18 +87,18 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 
 | Category | Count | Focus Areas |
 | :--- | :---: | :--- |
-| [AI](./articles/README.md#ai) | 18 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
+| [AI](./articles/README.md#ai) | 18 | Open-weight sovereignty, local LLMs, agents, MCP, control planes, GPU sizing, and AI strategy |
 | [Cloud Native](./articles/README.md#cloud-native) | 5 | Air-gapped workflows, multi-tenant isolation, ephemeral sandboxes |
-| [Design](./articles/README.md#design) | 11 | UI/UX evolution, national SSO, disposable cores, utility architecture |
-| [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 27 | API specs, OAuth/OIDC/ABAC, Git/JJ, observability, Kubernetes & scaling |
+| [Design](./articles/README.md#design) | 11 | Calm interfaces, update friction drift, local-first utilities, national SSO, disposable cores |
+| [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 27 | Platform architecture (CRUD to meta-orchestration), API specs, OAuth/OIDC/ABAC, Git/JJ, autonomous K8s & scaling |
 | [Distributed Systems](./articles/README.md#distributed-systems) | 5 | Distributed locks, Kafka alternatives, MITM mitigation, Sagas |
 | [Environment](./articles/README.md#environment) | 2 | Atmospheric water generation and planetary magnetospheres |
 | [Frontend](./articles/README.md#frontend) | 16 | React, Expo, static search, air-gapped fonts, TypeScript, UI frameworks |
 | [Licensing](./articles/README.md#licensing) | 2 | Dual-asset licensing (CC BY 4.0 + MIT), Unlicense vs. CC0 |
 | [Philosophy](./articles/README.md#philosophy) | 23 | Career growth, critical thinking, information development, programming philosophy |
 | [Testing](./articles/README.md#testing) | 2 | Self-healing tests and reuse vs. functional steps |
-| [Tools](./articles/README.md#tools) | 12 | Editors, shells, terminals, Go 1.26, proxy & productivity tools |
-| [Travel](./articles/README.md#travel) | 3 | Travel guides, wellness retreats, visa & rail booking tools |
+| [Tools](./articles/README.md#tools) | 12 | Editors, credential vaults, shells, terminals, Go 1.26, Java 27 & publishing tools |
+| [Travel](./articles/README.md#travel) | 3 | Slow travel & wellness retreats, visa guides & rail waitlist strategies |
 
 ---
 
@@ -117,7 +119,10 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 | **Idea Curation Layer (Phase 7A–7C)** | Dec 5, 2026 | Added public File-Over-App `ideas/` backlog, [`curate_ideas`](./.agent/skills/curate_ideas/SKILL.md) (internal-only scouts, `0–10` readiness scoring, Check 10), and closed-loop `pick` → `create_article` handoff (Phase 7D web scouting deferred) |
 | **Lifecycle Triage Layer (Phase 8A–8C)** | Dec 5–6, 2026 | Audited all 122 active articles, implemented Option T3 ([`triage_articles`](./.agent/skills/triage_articles/SKILL.md) Skill #10, `manage_triage.py`, `run_triage_workflow.py`, Check 11, `scan_garden_drift.py` undated-first sorting fix, and closed-loop `pick` → `resolve` handoffs), and activated the public File-Over-App [`triage/`](./triage/README.md) queue |
 | **Arcs & Trails Topology (Phase 10A–10B)** | Dec 15, 2026 | Formalized a File-Over-App [`articles/trails.json`](./articles/trails.json) manifest (`TRAILS_MANIFEST_SCHEMA`), deterministic `manage_trails.py` renderer/rewirer, **13 Narrative & Technical Arcs** + **9 Cross-Cutting Reading Trails** (`23.1% → 71.1%` coverage), `scan_garden_drift.py` graph telemetry, and **Check 13** verification |
+| **Rubric v2.0 & Visual Craft (Phases 11–12)** | Dec 16–22, 2026 | Launched `Rubric v2.0` (`4` archetypes, `9` roles, Stage 0 compliance gate, Stage 3.5 anti-bloat subtractor, `5` anti-inflation clamps), opt-in Reader Mode editorial illustrations (`assets/images/`) & fables, and the Mermaid essence standard ([Plan 10](./plan/10-review-rubric-and-role-evolution-plan.md), [Plan 11](./plan/11-reader-mode-visual-assets-and-mermaid-essence-plan.md)) |
+| **GitHub Pages Mermaid Rendering (Phase 13)** | Dec 22, 2026 | Added zero-bloat in-page Mermaid rendering (`mermaid@11.17.2` ESM via `_includes/head-custom.html`), native `<dialog>` zoom lightbox, and **Check 12b** static pin/hygiene gate ([Plan 12](./plan/12-github-pages-mermaid-rendering-plan.md)) |
 | **Companion Utilities Layer (Phase 14)** | Dec 31, 2026 | Added governed [`utils/`](./utils/README.md) structure under `MIT` (`LICENSE-CODE`), **Check 14** verification, and the zero-dep [`model-allowlist-gate`](./utils/model-allowlist-gate/README.md) CLI pilot enforcing digest, SPDX, Tier 3/4, and EU AI Act Art. 53(2) checks ([Plan 13](./plan/13-companion-utilities-structure-plan.md)) |
+| **Garden Revaluation #2 (Phase 6C)** | Dec 31, 2026 | Year-end revaluation syncing `126` active essays, `39` reviews (`v1=27, v2=12`), `6` archives, `trails.json` coverage for December flagships, `reviews/README.md` v2.0 parity, and [Plan 04](./plan/04-garden-identity-evolution-and-revaluation-plan.md) triggers (`+25` next trigger: `151` articles) |
 
 ### Four-Pillar Archival Map
 
