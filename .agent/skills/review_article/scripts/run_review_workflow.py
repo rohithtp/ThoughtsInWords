@@ -49,6 +49,7 @@ from schemas import (  # noqa: E402
     AFTER_SCORECARD_SCHEMA,
     ARCHETYPE_PROFILES,
     BEFORE_SCORECARD_SCHEMA,
+    FABLE_BRIEF_SCHEMA,
     INDEX_HANDOFF_SCHEMA,
     REMEDIATION_RESULT_SCHEMA,
     RUBRIC_VERSION,
@@ -82,9 +83,14 @@ _ROLE_SPECIFIC_GUIDANCE: dict[str, str] = {
         "(for systems-tooling, comparative-licensing, and practical-field-guide articles, check for a crisp, "
         "essence-capturing Mermaid chart inspired by `articles/devops/open-source-autonomous-kubernetes-remediation.md` "
         "that distills the core architecture, workflow, or mental model while staying Liquid-safe and pure-OSS; "
-        "NEVER force Mermaid diagrams or rigid checklists onto fables or short meditations). "
+        "NEVER force Mermaid diagrams or rigid checklists onto pure fables or short meditations; "
+        "by contrast, intentional fable-plus-architecture hybrids like `articles/philosophy/vendor-lock-in-fable.md` "
+        "pair a preserved allegory with a decoding table, visual illustration, and essence Mermaid chart). "
         "When generate_image is enabled, populate `visual_brief` matching VISUAL_BRIEF_SCHEMA for Stage 2.5 "
-        "while staying strictly read-only. Do NOT audit Invariant 1 licensing or mechanical Stage 0 metadata."
+        "while staying strictly read-only. "
+        "When include_fable is enabled, populate `fable_brief` matching FABLE_BRIEF_SCHEMA (benchmarked on "
+        "`articles/philosophy/vendor-lock-in-fable.md`) while staying strictly read-only. "
+        "Do NOT audit Invariant 1 licensing or mechanical Stage 0 metadata."
     ),
     "Subject Expert": (
         "Audit factual/domain accuracy, non-obvious edge cases, primary citations, and currency. "
@@ -138,6 +144,7 @@ def _build_role_standing(
     enable_web_verification: bool,
     *,
     generate_image: bool = False,
+    include_fable: bool = False,
     mermaid_essence: bool | None = None,
     image_style: str = "",
 ) -> str:
@@ -190,6 +197,24 @@ def _build_role_standing(
                 "  - Include an `R-` recommendation under `param_id: 3` to embed the generated illustration cleanly "
                 "with accessible alt text and concise italic caption. Stay strictly read-only — Stage 2.5 generates the PNG."
             )
+        if include_fable:
+            oss_fable_rule = (
+                " Exclude ALL proprietary vendor names, SaaS trademarks, and open-core product branding inside the fable and decoding bridge."
+                if preflight["requires_oss_mandate"]
+                else ""
+            )
+            extra_note += (
+                "\nOpt-In Fable / Allegory Section (`include_fable=True`): Populate `fable_brief` "
+                "(matching FABLE_BRIEF_SCHEMA) inside your Stage 1 BEFORE_SCORECARD_SCHEMA payload, "
+                "benchmarked on `articles/philosophy/vendor-lock-in-fable.md`:\n"
+                "  1. `## The Fable` + evocative `### <fable_title>` short allegory capturing `core_tension` without dry jargon.\n"
+                "  2. `### The Moral of the Story` (2–4 concise takeaways).\n"
+                "  3. `### Decoding the Fable: ...` mapping table (`Fable Element | Real-World Equivalent | Mechanism / Failure Mode`) "
+                "bridging into the core body, paired with an explicit `simplification_caveat` naming where the metaphor simplifies "
+                f"production or human reality (*Engineer's Philosophy* guardrail).{oss_fable_rule}\n"
+                "  - Emit an `R-` recommendation under `param_id: 2` or `param_id: 4` so Stage 3 applies or refines the fable section. "
+                "Stay strictly read-only."
+            )
     elif role_name == "Evidence & Freshness Verifier":
         if enable_web_verification:
             extra_note = (
@@ -234,15 +259,25 @@ def _build_subtractor_standing(
     archetype: str,
     *,
     has_opt_in_image: bool = False,
+    has_opt_in_fable: bool = False,
 ) -> str:
     """Build the read-only Stage 3.5 Voice, Concision & Anti-Bloat Editor standing prompt."""
     mermaid_policy = ARCHETYPE_PROFILES[archetype]["mermaid_policy"]
-    opt_in_note = (
-        "\n4. Opt-in content image (`generate_image=True`) is explicitly requested by the user — "
-        "do NOT flag the embedded `assets/images/...` illustration itself as bloat; audit only caption concision and surrounding prose flow."
-        if has_opt_in_image
-        else ""
-    )
+    extra_rules: list[str] = []
+    next_num = 4
+    if has_opt_in_image:
+        extra_rules.append(
+            f"{next_num}. Opt-in content image (`generate_image=True`) is explicitly requested by the user — "
+            "do NOT flag the embedded `assets/images/...` illustration itself as bloat; audit only caption concision and surrounding prose flow."
+        )
+        next_num += 1
+    if has_opt_in_fable:
+        extra_rules.append(
+            f"{next_num}. Opt-in fable section (`include_fable=True`) is explicitly requested by the user — "
+            "do NOT flag `## The Fable`, `### The Moral of the Story`, or the decoding bridge table themselves as bloat or genre mismatch; "
+            "audit only for redundant prose, preachy padding, or cliché transitions."
+        )
+    opt_in_note = ("\n" + "\n".join(extra_rules)) if extra_rules else ""
     return (
         "You are the Stage 3.5 Voice, Concision & Anti-Bloat Editor ('The Subtractor', `editorial-craft-reviewer`) "
         "for ThoughtsInWords.\n"
@@ -251,7 +286,7 @@ def _build_subtractor_standing(
         f"Target Article: `{article_rel_path}` | Archetype: `{archetype}` | Mermaid Policy: `{mermaid_policy}`\n"
         "Audit Checklist:\n"
         "1. Detect additive LLM boilerplate, 'checklist padding', or repeated examples across consecutive sections.\n"
-        "2. Protect the author's voice and genre fidelity (flag forced Mermaid diagrams or NFR tables on fables/meditations).\n"
+        "2. Protect the author's voice and genre fidelity (flag forced Mermaid diagrams or NFR tables on pure fables/meditations while respecting intentional fable-hybrid essays).\n"
         "3. Set `bloat_flag: true` and provide concise `V-01`, `V-02` trim_recommendations only when genuine bloat or genre mismatch occurred."
         f"{opt_in_note}"
     )
@@ -355,6 +390,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     enable_web_verification = bool(wf_args.get("enable_web_verification", False))
     skip_subtractor = bool(wf_args.get("skip_subtractor", False)) or (rubric_version == "1.0")
     generate_image = bool(wf_args.get("generate_image", False))
+    include_fable = bool(wf_args.get("include_fable", False))
     raw_mermaid_essence = wf_args.get("mermaid_essence")
     mermaid_essence: bool | None = None if raw_mermaid_essence is None else bool(raw_mermaid_essence)
     image_style = str(wf_args.get("image_style") or "").strip()
@@ -674,6 +710,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                     preflight,
                     enable_web_verification,
                     generate_image=generate_image,
+                    include_fable=include_fable,
                     mermaid_essence=mermaid_essence,
                     image_style=image_style,
                 )
@@ -815,6 +852,49 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
             # Stage 2 & 3: Synthesize & Remediate Target Article
             # ------------------------------------------------------------------
             phase_fn(f"Stage 2 & 3: Synthesize & Remediate Target Article ({slug})")
+            fable_brief: dict[str, Any] | None = None
+            if include_fable:
+                reader_before_fable = next((p for p in before_payloads if p["persona"] == "Reader Mode"), None)
+                raw_fable_brief = reader_before_fable.get("fable_brief") if reader_before_fable else None
+                if raw_fable_brief is not None:
+                    validate_against_schema(raw_fable_brief, FABLE_BRIEF_SCHEMA, f"fable_brief[{slug}]")
+                    fable_brief = raw_fable_brief
+                else:
+                    log_fn(
+                        f"Reader Mode omitted fable_brief for {slug}; using deterministic fallback brief."
+                    )
+                    fable_brief = {
+                        "fable_title": f"A Short Allegory for {initial_title}",
+                        "setting_and_characters": f"Practitioners facing the core trade-off explored in {initial_title}.",
+                        "core_tension": f"Short-term comfort clashes with durable resilience when assumptions shift in {initial_title}.",
+                        "moral_points": [
+                            "Do not place critical agency behind a single brittle dependency.",
+                            "Keep clear exit boundaries before pressure arrives.",
+                        ],
+                        "decoding_mappings": [
+                            {
+                                "fable_element": "Protagonists",
+                                "real_world_equivalent": "Practitioners or engineering teams",
+                                "mechanism_or_lesson": "Absorb operational shock when conditions shift unexpectedly.",
+                            },
+                            {
+                                "fable_element": "Comfortable Enclosure",
+                                "real_world_equivalent": "Coupled default workflow or single dependency",
+                                "mechanism_or_lesson": "Lowers day-one friction while compounding switching costs.",
+                            },
+                            {
+                                "fable_element": "Open Workshop",
+                                "real_world_equivalent": "Durable open standards and resilient fundamentals",
+                                "mechanism_or_lesson": "Preserves long-term agency while shifting maintenance responsibility inward.",
+                            },
+                        ],
+                        "placement_section": "## Key Points",
+                        "simplification_caveat": (
+                            "The fable compresses real migration costs, edge cases, and ongoing human maintenance labor."
+                        ),
+                    }
+                    validate_against_schema(fable_brief, FABLE_BRIEF_SCHEMA, f"fable_brief_fallback[{slug}]")
+
             priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
             merged_recs = sorted(
                 (
@@ -873,10 +953,28 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 if visual_asset is not None
                 else ""
             )
+            fable_embed_block = (
+                "\n\nFABLE_SECTION_TO_INCLUDE (opt-in Reader Mode brief benchmarked on `articles/philosophy/vendor-lock-in-fable.md` — MUST include or refine):\n"
+                f"```json\n{json.dumps(fable_brief, indent=2)}\n```\n"
+                f"- Insert/refine directly after `{fable_brief['placement_section']}` (after any editorial illustration, before the main analytical body; "
+                "NEVER above `# Title` or splitting `**Date:**`/`**Last Updated:**`/`**Review:**`/`Scope & Licensing Note`).\n"
+                f"- Structure strictly as: `## The Fable` with `### {fable_brief['fable_title']}`, "
+                "`### The Moral of the Story` (2–4 concise bullets/numbered takeaways), and "
+                "`### Decoding the Fable: ...` containing a Markdown mapping table (`| Fable Element | Real-World Equivalent | Mechanism & Failure Mode |`) "
+                "plus the `simplification_caveat` explaining where the metaphor simplifies reality (*Engineer's Philosophy* guardrail).\n"
+                + (
+                    "- Pure-OSS Mandate (Invariant 1): Exclude proprietary vendor names, SaaS trademarks, and open-core product branding inside the fable and mapping table.\n"
+                    if preflight["requires_oss_mandate"]
+                    else ""
+                )
+                + "- Set `fable_included` to `true` in REMEDIATION_RESULT_SCHEMA."
+                if fable_brief is not None
+                else ""
+            )
             remediator_turn1 = (
                 "Prioritized Stage 1 Recommendations to Apply:\n"
                 f"```json\n{json.dumps(merged_recs, indent=2)}\n```"
-                f"{stage0_notes}{visual_embed_block}\n\n"
+                f"{stage0_notes}{visual_embed_block}{fable_embed_block}\n\n"
                 "Preserve authorial voice and avoid additive boilerplate or redundant restatements. "
                 "Return your result strictly via `finish` matching REMEDIATION_RESULT_SCHEMA."
             )
@@ -897,6 +995,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                         article_rel_path,
                         archetype,
                         has_opt_in_image=bool(visual_asset),
+                        has_opt_in_fable=include_fable,
                     )
                     subtractor = agent_fn(
                         subtractor_standing,
@@ -958,6 +1057,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 roles_override=active_roles,
                 check_post_review_headers=True,
                 expected_image_path=expected_image_path if generate_image else None,
+                expect_fable_section=include_fable,
             )
             post_gate_status = post_preflight["compliance_gate"]
             post_mermaid_count = post_preflight["static_signals"]["mermaid_count"]
@@ -977,6 +1077,13 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                         f"`{visual_asset['image_path']}` (accessible alt text, concise caption, clean placement, "
                         "essence alignment) AND the essence-capturing Mermaid chart(s) when re-scoring Param 3."
                     )
+                fable_check_note = ""
+                if role_name == "Reader Mode" and include_fable:
+                    fable_check_note = (
+                        "\nFable Section Verification (Params 2 & 4): Verify `## The Fable`, `### The Moral of the Story`, "
+                        "the decoding mapping table, the explicit simplification caveat, and smooth narrative transition "
+                        "into the main analytical section."
+                    )
                 return (
                     f"The target article `{article_rel_path}` has now been revised (Stage 3/3.5).\n"
                     f"Post-remediation Compliance Gate: `{post_gate_status}`.\n"
@@ -987,7 +1094,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                     "2. Verify every Stage 1 recommendation you raised and mark `'Applied'` or `'Deferred'` accurately.\n"
                     "3. Re-score ONLY your owned parameters (0.0–10.0, 0.5/1.0 increments) strictly against the actual text on disk. "
                     "Remember: 9.0+ is reserved for earned Evergreen quality.\n"
-                    f"4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`.{visual_check_note}{guidance_block}"
+                    f"4. Submit your AFTER_SCORECARD_SCHEMA payload via `finish`.{visual_check_note}{fable_check_note}{guidance_block}"
                 )
 
             after_tasks = [
@@ -1027,6 +1134,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 post_compliance_gate=post_gate_status,
                 visual_asset=visual_asset,
                 post_mermaid_count=post_mermaid_count,
+                fable_included=include_fable,
             )
             preflight_meta = preflight
             generated_image_rel: str | None = visual_asset["image_path"] if visual_asset else None
@@ -1078,6 +1186,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                     "freshness_horizon": scorecard["freshness_horizon"],
                     "review_followups": scorecard["review_followups"],
                     "generated_image_path": generated_image_rel,
+                    "fable_included": include_fable,
                 }
             )
         return article_summary, handoff_payload
@@ -1268,6 +1377,35 @@ def _run_self_test() -> None:
                                 "caption": "Conceptual view of the pure open-source remediation loop.",
                                 "placement_section": "## Summary",
                                 "essence_alignment": "Distills the closed-loop pure-OSS workflow into a calm visual anchor.",
+                            }
+                        if "include_fable=True" in self.standing:
+                            payload["fable_brief"] = {
+                                "fable_title": "The Watchers of the Borrowed Tower",
+                                "setting_and_characters": "A small guild watches a valley from a tower owned by one landlord.",
+                                "core_tension": "The landlord locks the gate during a storm, blinding the guild until they build an open workshop.",
+                                "moral_points": [
+                                    "Never place vital visibility behind one party's lock.",
+                                    "Open tools still require care and upkeep.",
+                                ],
+                                "decoding_mappings": [
+                                    {
+                                        "fable_element": "Watchers",
+                                        "real_world_equivalent": "Engineering teams",
+                                        "mechanism_or_lesson": "Need uninterrupted signal visibility during outages.",
+                                    },
+                                    {
+                                        "fable_element": "Borrowed Tower",
+                                        "real_world_equivalent": "Proprietary platform silo",
+                                        "mechanism_or_lesson": "Bundles workflows and state behind one vendor gate.",
+                                    },
+                                    {
+                                        "fable_element": "Open Workshop",
+                                        "real_world_equivalent": "Pure open-source standards stack",
+                                        "mechanism_or_lesson": "Eliminates licensing lock-in while transferring operational work.",
+                                    },
+                                ],
+                                "placement_section": "## Key Points",
+                                "simplification_caveat": "The story compresses real migration debt, alert rewrites, and ongoing maintenance labor.",
                             }
                         return payload
                     return {
@@ -1632,6 +1770,25 @@ def _run_self_test() -> None:
                         f"![Editorial conceptual illustration of a calm open-source control loop](../../{generated_img_path})\n"
                         "*Conceptual view of the pure open-source remediation loop.*\n\n"
                     )
+                fable_block = ""
+                fable_included_flag = False
+                if "FABLE_SECTION_TO_INCLUDE" in prompt:
+                    fable_included_flag = True
+                    fable_block = (
+                        "## The Fable\n\n"
+                        "### The Watchers of the Borrowed Tower\n\n"
+                        "A guild kept watch from a borrowed tower until the gate locked overnight, so they moved to an open workshop.\n\n"
+                        "### The Moral of the Story\n\n"
+                        "1. Keep critical visibility outside a single party's lock.\n"
+                        "2. Open workshops remove licensing gates, not maintenance work.\n\n"
+                        "### Decoding the Fable: Real-World Parallels\n\n"
+                        "| Fable Element | Real-World Equivalent | Mechanism & Failure Mode |\n"
+                        "| :--- | :--- | :--- |\n"
+                        "| Watchers | Engineering teams | Lose visibility during sudden lockouts. |\n"
+                        "| Borrowed Tower | Proprietary platform silo | Bundles alerts and data behind one gate. |\n"
+                        "| Open Workshop | Pure OSS standards stack | Trades vendor lock-in for self-managed upkeep. |\n\n"
+                        "*Note: The fable simplifies real migration friction, query rewrites, and ongoing operations.*\n\n"
+                    )
                 (tmp_root / target_rel).write_text(
                     f"# Sample {target_cat.title()} Article\n\n"
                     f"**Date:** {orig_date}\n"
@@ -1639,6 +1796,7 @@ def _run_self_test() -> None:
                     f"{review_line}\n"
                     f"{scope_block}"
                     f"{embed_block}"
+                    f"{fable_block}"
                     "Revised body with crisp boundaries and context.\n\n"
                     "```mermaid\nflowchart LR\n  A[Detect] --> B[Triage] --> C[Remediate]\n```\n\n"
                     "## Related Articles\n\n"
@@ -1661,6 +1819,8 @@ def _run_self_test() -> None:
                 }
                 if generated_img_path is not None:
                     rem_payload["generated_image_path"] = generated_img_path
+                if fable_included_flag:
+                    rem_payload["fable_included"] = True
                 return rem_payload
 
         class _MockVisualProducerHandle:
@@ -1974,9 +2134,38 @@ def _run_self_test() -> None:
         assert "assets/images/devops/sample-article.png" in img_report_text
         assert "`1` Mermaid diagram(s) (post-review)" in img_report_text
 
+        # 10. Opt-in Reader Mode Fable / Allegory Section (include_fable=True)
+        article_path.write_text(
+            "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body using OpenTelemetry.\n",
+            encoding="utf-8",
+        )
+        handle_turns.clear()
+        phases_seen.clear()
+        fable_res = asyncio.run(
+            run_pipeline(
+                {
+                    **mock_env,
+                    "args": {
+                        "article_path": "articles/devops/sample-article.md",
+                        "include_fable": True,
+                        "dry_run": True,
+                    },
+                }
+            )
+        )
+        assert fable_res["compliance_gate"] == "PASS"
+        assert fable_res["fable_included"] is True
+        revised_fable_text = article_path.read_text(encoding="utf-8")
+        assert "## The Fable" in revised_fable_text
+        assert "### The Moral of the Story" in revised_fable_text
+        assert "### Decoding the Fable" in revised_fable_text
+        fable_report_text = generated_report.read_text(encoding="utf-8")
+        assert "**Fable / Allegory Section (Reader Mode):**" in fable_report_text
+
         print(
             "✅ run_review_workflow.py self-test passed "
-            "(Rubric v2.0 6-stage archetype routing, Stage 2.5 opt-in content image generation, Stage 3.5 Subtractor trim turn, Devil's Advocate ceiling clamp, "
+            "(Rubric v2.0 6-stage archetype routing, Stage 2.5 opt-in content image generation, opt-in Fable / Allegory section, "
+            "Stage 3.5 Subtractor trim turn, Devil's Advocate ceiling clamp, "
             "Phase 11D web-verification flag, v1 fallback, Stage 3 mutation gate, batch article_paths & triage resolve verified)."
         )
 

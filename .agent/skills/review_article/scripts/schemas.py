@@ -365,6 +365,52 @@ VISUAL_ASSET_RESULT_SCHEMA: dict[str, Any] = {
     },
 }
 
+FABLE_BRIEF_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "fable_title",
+        "setting_and_characters",
+        "core_tension",
+        "moral_points",
+        "decoding_mappings",
+        "placement_section",
+        "simplification_caveat",
+    ],
+    "properties": {
+        "fable_title": {"type": "string", "minLength": 3},
+        "setting_and_characters": {"type": "string", "minLength": 15},
+        "core_tension": {"type": "string", "minLength": 15},
+        "moral_points": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {"type": "string", "minLength": 5},
+        },
+        "decoding_mappings": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 6,
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": [
+                    "fable_element",
+                    "real_world_equivalent",
+                    "mechanism_or_lesson",
+                ],
+                "properties": {
+                    "fable_element": {"type": "string", "minLength": 2},
+                    "real_world_equivalent": {"type": "string", "minLength": 3},
+                    "mechanism_or_lesson": {"type": "string", "minLength": 5},
+                },
+            },
+        },
+        "placement_section": {"type": "string", "minLength": 2},
+        "simplification_caveat": {"type": "string", "minLength": 10},
+    },
+}
+
 PREFLIGHT_GATE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
@@ -419,6 +465,7 @@ PREFLIGHT_GATE_SCHEMA: dict[str, Any] = {
                 "mermaid_count",
                 "local_image_links",
                 "has_generated_image",
+                "has_fable_section",
                 "has_references_section",
                 "has_related_articles",
                 "related_articles_count",
@@ -436,6 +483,7 @@ PREFLIGHT_GATE_SCHEMA: dict[str, Any] = {
                     "items": {"type": "string"},
                 },
                 "has_generated_image": {"type": "boolean"},
+                "has_fable_section": {"type": "boolean"},
                 "has_references_section": {"type": "boolean"},
                 "has_related_articles": {"type": "boolean"},
                 "related_articles_count": {"type": "integer", "minimum": 0},
@@ -551,6 +599,7 @@ BEFORE_SCORECARD_SCHEMA: dict[str, Any] = {
             "enum": ["6 months", "12 months", "evergreen"],
         },
         "visual_brief": VISUAL_BRIEF_SCHEMA,
+        "fable_brief": FABLE_BRIEF_SCHEMA,
         "recommendations": {
             "type": "array",
             "minItems": 1,
@@ -610,6 +659,7 @@ REMEDIATION_RESULT_SCHEMA: dict[str, Any] = {
             "items": {"type": "string", "pattern": "^(R|S|A|G|O|H|D|E|V)-[0-9]{2}$"},
         },
         "generated_image_path": {"type": ["string", "null"]},
+        "fable_included": {"type": "boolean"},
     },
 }
 
@@ -2137,6 +2187,37 @@ def _read_trails_membership(repo_root: Path, article_rel_path: str) -> list[str]
     return sorted(m for m in membership if m)
 
 
+def _detect_fable_structure(cleaned_headings: str) -> dict[str, bool]:
+    """Detect opt-in fable/allegory headings and decoding bridge tables outside code blocks."""
+    has_fable_heading = bool(
+        re.search(r"^##\s+(?:The\s+)?Fable\b.*$", cleaned_headings, flags=re.MULTILINE | re.IGNORECASE)
+    )
+    has_moral_heading = bool(
+        re.search(
+            r"^###\s+(?:The\s+)?Moral(?:\s+of\s+the\s+Story)?\b.*$",
+            cleaned_headings,
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
+    )
+    has_decoding_bridge = bool(
+        re.search(
+            r"^###?\s+.*(?:Decoding|Mapping|Translating).*(?:Fable|Allegory|Story).*$",
+            cleaned_headings,
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
+        or re.search(
+            r"^\|\s*(?:Fable|Story|Allegory)\s+Element\b.*\|",
+            cleaned_headings,
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
+    )
+    return {
+        "has_fable_heading": has_fable_heading,
+        "has_moral_heading": has_moral_heading,
+        "has_decoding_bridge": has_decoding_bridge,
+    }
+
+
 def run_preflight_gate(
     repo_root: Path | str,
     article_rel_path: str,
@@ -2145,6 +2226,7 @@ def run_preflight_gate(
     roles_override: list[str] | None = None,
     check_post_review_headers: bool = False,
     expected_image_path: str | None = None,
+    expect_fable_section: bool = False,
 ) -> dict[str, Any]:
     """Execute Stage 0 deterministic compliance checks, static signals, and archetype routing."""
     root = Path(repo_root)
@@ -2269,6 +2351,15 @@ def run_preflight_gate(
             findings.append(
                 f"Embedded generated content image '{exp_norm}' is missing accessible alt text."
             )
+    fable_signals = _detect_fable_structure(cleaned_headings)
+    if expect_fable_section:
+        if not fable_signals["has_fable_heading"]:
+            findings.append("Expected opt-in Reader Mode '## The Fable' section is missing.")
+        if not fable_signals["has_moral_heading"]:
+            findings.append("Expected '### The Moral of the Story' subsection under '## The Fable' is missing.")
+        if not fable_signals["has_decoding_bridge"]:
+            findings.append("Expected fable-to-concept decoding bridge (heading or mapping table) is missing.")
+
     prose_without_code = _strip_code_blocks(text)
     volatile_date_mentions = len(
         re.findall(r"\b(?:202[4-9]|203[0-5]|v?\d+\.\d+(?:\.\d+)?)\b", prose_without_code)
@@ -2368,6 +2459,7 @@ def run_preflight_gate(
             "mermaid_count": mermaid_count,
             "local_image_links": local_image_links,
             "has_generated_image": has_generated_image,
+            "has_fable_section": fable_signals["has_fable_heading"],
             "has_references_section": bool(ref_m),
             "has_related_articles": bool(rel_m),
             "related_articles_count": related_count,
@@ -2847,6 +2939,7 @@ def render_review_report_v2(
     post_compliance_gate: str | None = None,
     visual_asset: dict[str, Any] | None = None,
     post_mermaid_count: int | None = None,
+    fable_included: bool = False,
 ) -> str:
     """Render Rubric v2.0 reviews/<category>/<slug>-review.md compatible with Dual-Format Check 7 and reconcile_indexes.py."""
     validate_against_schema(remediation, REMEDIATION_RESULT_SCHEMA, "remediation")
@@ -2901,6 +2994,11 @@ def render_review_report_v2(
             f"* **Visual Assets (Reader Mode):** Generated content illustration "
             f"[`{visual_asset['image_path']}`](../../{visual_asset['image_path']}) placed at "
             f"`{visual_asset['placement_section']}` alongside `{mermaid_n}` Mermaid diagram(s) ({mermaid_label})."
+        )
+    if fable_included:
+        lines.append(
+            "* **Fable / Allegory Section (Reader Mode):** Included opt-in `## The Fable` + "
+            "`### The Moral of the Story` + decoding bridge (benchmarked on `vendor-lock-in-fable.md`)."
         )
     if ceiling_gates:
         lines.append(f"* **Ceiling / Anti-Inflation Gates Triggered:** {'; '.join(ceiling_gates)}")
@@ -3995,6 +4093,91 @@ def _run_self_test() -> None:
         )
         assert pf_img_ok["compliance_gate"] == "PASS", pf_img_ok["compliance_findings"]
 
+        # Fable brief schema & Stage 0/4 expect_fable_section checks
+        fable_brief_sample = {
+            "fable_title": "The Watchers of the Borrowed Tower",
+            "setting_and_characters": "In a coastal town, watchkeepers rent lanterns from a single tower steward.",
+            "core_tension": "When the steward locks the tower gate overnight, the watchkeepers lose sight of incoming storms.",
+            "moral_points": [
+                "Do not leave critical visibility behind one party's lock.",
+                "Open tools matter most when rules shift unexpectedly.",
+            ],
+            "decoding_mappings": [
+                {
+                    "fable_element": "Watchkeepers",
+                    "real_world_equivalent": "Engineering and operations teams",
+                    "mechanism_or_lesson": "Depend on uninterrupted telemetry during incidents.",
+                },
+                {
+                    "fable_element": "Borrowed Tower",
+                    "real_world_equivalent": "Proprietary SaaS platform",
+                    "mechanism_or_lesson": "Couples workflows, alerts, and history in one vendor silo.",
+                },
+                {
+                    "fable_element": "Town Workshop",
+                    "real_world_equivalent": "Pure open-source standards stack",
+                    "mechanism_or_lesson": "Removes gatekeeper lock-in while shifting maintenance labor in-house.",
+                },
+            ],
+            "placement_section": "## Key Points",
+            "simplification_caveat": "The allegory compresses real migration debt, alert rewrites, and ongoing maintenance toil.",
+        }
+        validate_against_schema(fable_brief_sample, FABLE_BRIEF_SCHEMA, "fable_brief_sample")
+        try:
+            validate_against_schema(
+                dict(fable_brief_sample, decoding_mappings=fable_brief_sample["decoding_mappings"][:2]),
+                FABLE_BRIEF_SCHEMA,
+                "bad_fable_brief_short",
+            )
+            raise AssertionError("Expected FABLE_BRIEF_SCHEMA to reject < 3 decoding_mappings")
+        except SchemaValidationError:
+            pass
+        try:
+            validate_against_schema(
+                dict(fable_brief_sample, unexpected_field="x"),
+                FABLE_BRIEF_SCHEMA,
+                "bad_fable_brief_extra",
+            )
+            raise AssertionError("Expected FABLE_BRIEF_SCHEMA to reject unexpected keys")
+        except SchemaValidationError:
+            pass
+
+        pf_fable_missing = run_preflight_gate(
+            v2_root,
+            "articles/devops/visual-ok.md",
+            expect_fable_section=True,
+        )
+        assert pf_fable_missing["compliance_gate"] == "FAIL"
+        assert pf_fable_missing["static_signals"]["has_fable_section"] is False
+        assert any("## The Fable" in f for f in pf_fable_missing["compliance_findings"])
+        assert any("### The Moral of the Story" in f for f in pf_fable_missing["compliance_findings"])
+        assert any("decoding bridge" in f for f in pf_fable_missing["compliance_findings"])
+
+        fable_test_art = v2_root / "articles" / "philosophy" / "fable-check.md"
+        fable_test_art.write_text(
+            "# Fable Check\n\n"
+            "**Date:** December 16, 2026\n\n"
+            "## The Fable\n\n"
+            "### The Watchers of the Borrowed Tower\n\n"
+            "A short story about owning your own lanterns.\n\n"
+            "### The Moral of the Story\n\n"
+            "1. Keep an open exit boundary.\n\n"
+            "### Decoding the Fable: Where Friction Lives\n\n"
+            "| Fable Element | Real-World Equivalent | Mechanism & Failure Mode |\n"
+            "| :--- | :--- | :--- |\n"
+            "| Watchers | Operators | Need steady visibility. |\n\n"
+            "## Changelog\n\n"
+            "- **Dec 16, 2026:** Initial publication.\n",
+            encoding="utf-8",
+        )
+        pf_fable_ok = run_preflight_gate(
+            v2_root,
+            "articles/philosophy/fable-check.md",
+            expect_fable_section=True,
+        )
+        assert pf_fable_ok["compliance_gate"] == "PASS", pf_fable_ok["compliance_findings"]
+        assert pf_fable_ok["static_signals"]["has_fable_section"] is True
+
     v2_before = [
         {
             "persona": "Reader Mode",
@@ -4284,13 +4467,16 @@ def _run_self_test() -> None:
             "prompt_summary": "Minimalist calm editorial illustration of quiet tools.",
         },
         post_mermaid_count=2,
+        fable_included=True,
     )
     assert "**Visual Assets (Reader Mode):**" in v2_report_with_img
     assert "assets/images/philosophy/fable-note.png" in v2_report_with_img
     assert "`2` Mermaid diagram(s) (post-review)" in v2_report_with_img
+    assert "**Fable / Allegory Section (Reader Mode):**" in v2_report_with_img
+    assert check_liquid_safety(v2_report_with_img) == []
 
     print(
-        "✅ schemas.py self-test passed (23 schemas, Reader Mode visual asset validation, Rubric v2.0 Stage 0 preflight & 5 ceiling clamps, "
+        "✅ schemas.py self-test passed (24 schemas, Reader Mode fable brief & visual asset validation, Rubric v2.0 Stage 0 preflight & 5 ceiling clamps, "
         "Invariant 3 & Invariant 5 mutation gates, Phase 7 idea & Phase 8 triage scoring/invariants, Phase 10 trails manifest, locking/traversal/sanitization, anti-inflation clamp, math & Dual-Format Check 7 renderer verified)."
     )
 
