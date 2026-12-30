@@ -19,7 +19,7 @@ articles/
 ├── README.md              # This index
 ├── CHANGELOG.md           # Chronological garden activity & revision log
 ├── trails.json            # Canonical Arcs & Cross-Cutting Reading Trails manifest
-├── ai/                    # Artificial Intelligence & ML (17)
+├── ai/                    # Artificial Intelligence & ML (18)
 │   ├── Agents & Tooling
 │   └── Strategy & Impact
 ├── cloud-native/          # Cloud-native architecture & isolation (5)
@@ -64,11 +64,11 @@ Unlike a traditional blog where posts are static and ordered by date, ThoughtsIn
 2. Create a new markdown file using `kebab-case.md` (e.g., `my-topic.md`) and include a `## Related Articles` footer.
 3. Link it in the index below using title-first format and update the category count.
 
-## Category Directory (125 Articles)
+## Category Directory (126 Articles)
 
 | Category | Articles | Subsections |
 | :--- | :---: | :--- |
-| [AI](#ai) | 17 | Agents & Tooling (8), Strategy & Impact (9) |
+| [AI](#ai) | 18 | Agents & Tooling (9), Strategy & Impact (9) |
 | [Cloud Native](#cloud-native) | 5 | — |
 | [Design](#design) | 11 | — |
 | [DevOps & Infrastructure](#devops--infrastructure) | 27 | APIs & Specs (9), Auth (4), Git (4), Ops (2), Platform (8) |
@@ -139,6 +139,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
 - [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md)
 - [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md)
+- [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) [NEW]
 - [Tools in AI: The Rise of MCP and the Future of Agentic Systems](ai/tools-in-ai-mcp-and-future.md)
 - [Vercel AI SDK 6 Overview](ai/vercel-ai-sdk-6.md)
 
@@ -169,7 +170,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Local-First & Zero-Backend Utility Design: Architecting Browser-Native Tools](design/local-first-zero-backend-utility-design.md)
 - [National-Scale SSO Requirements: A Checklist for a Billion Users](design/national-sso-requirements.md)
 - [Role-Based Access Control (RBAC) vs. Modular Role-Focused Applications](design/rbac-vs-modular-role-focused-applications.md)
-- [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](design/software-update-expectations-and-download-friction-drift.md) [NEW]
+- [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](design/software-update-expectations-and-download-friction-drift.md)
 - [The Architecture of the "Disposable" Core: Designing for Graceful Obsolescence](design/architecture-of-disposable-core.md)
 - [The Evolution of UI Interactions and Aesthetics](design/evolution-of-ui-interactions-and-aesthetics.md)
 - [The Purple Renaissance: Design Trends & Aesthetic Evolution (2025–2026)](design/purple-design-aesthetic-trends-2026.md)
@@ -215,7 +216,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [From One Machine to Many: The Complete Guide to Learning Docker Compose and Kubernetes](devops/docker-compose-to-kubernetes-guide.md)
 - [Kubernetes vClusters: Evolution and Key Changes (2024–2026)](devops/vclusters-evolution-and-changes.md)
 - [Platform Architecture — Part 1: CRUD and Data at Rest](devops/platform-architecture-crud-data-at-rest.md) [NEW]
-- [Platform Architecture — Part 2: Workflows and Data in Motion](devops/platform-architecture-workflows-data-in-motion.md) [NEW]
+- [Platform Architecture — Part 2: Workflows and Data in Motion](devops/platform-architecture-workflows-data-in-motion.md)
 - [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](devops/platform-architecture-workflow-of-workflows-meta-orchestration.md) [NEW]
 - [Scaling From 0 to a Million Users: A Comprehensive Guide](devops/scaling-from-0-to-million.md)
 - [Understanding Third-, Second-, and First-Party Providers: A Single-Page Summary](devops/third-party-providers.md)

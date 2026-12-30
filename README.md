@@ -62,7 +62,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 
 ## Explore the Digital Garden
 
-* **[Browse Full Article Index (125 Articles)](./articles/README.md)**
+* **[Browse Full Article Index (126 Articles)](./articles/README.md)**
 * **[Explore Narrative Arcs (14) & Cross-Cutting Reading Trails (9)](./articles/README.md#narrative--technical-arcs)**
 * **[Browse Garden Activity Log & Changelog](./articles/CHANGELOG.md)**
 * **[Browse Expert & Architecture Review Reports](./reviews/README.md)**
@@ -70,10 +70,9 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 * **[Browse Idea Backlog & Curation Queue](./ideas/README.md)**
 * **[Browse Article Lifecycle Triage & Supersession Queue](./triage/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](./articles/ai/open-weight-models.md) *(Dec 30, 2026)* `[NEW]`
   * [Platform Architecture — Part 1: CRUD and Data at Rest](./articles/devops/platform-architecture-crud-data-at-rest.md) *(Dec 20, 2026)* `[NEW]`
   * [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](./articles/devops/platform-architecture-workflow-of-workflows-meta-orchestration.md) *(Dec 20, 2026)* `[NEW]`
-  * [Platform Architecture — Part 2: Workflows and Data in Motion](./articles/devops/platform-architecture-workflows-data-in-motion.md) *(Dec 20, 2026)* `[NEW]`
-  * [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](./articles/design/software-update-expectations-and-download-friction-drift.md) *(Dec 16, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
   * [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](./articles/philosophy/vendor-lock-in-fable.md) *(Updated Dec 22, 2026 — Updated per Reader Mode rubric: tightened executive clarity and key-point scannability, glossed specialist observability terms, embedded editorial illustration, upgraded the OpenTelemetry data-plane Mermaid diagram, and added a topology and exit-readiness decision flowchart)* `[UPDATED]`
   * [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](./articles/travel/glowmads-and-wellness-retreats.md) *(Updated Dec 21, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Human-Systems Reviewer, Evidence & Freshness Verifier); applied improvements)* `[UPDATED]`
@@ -85,7 +84,7 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 
 | Category | Count | Focus Areas |
 | :--- | :---: | :--- |
-| [AI](./articles/README.md#ai) | 17 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
+| [AI](./articles/README.md#ai) | 18 | Agents, MCP, Generative UI, GPU sizing, and AI strategy |
 | [Cloud Native](./articles/README.md#cloud-native) | 5 | Air-gapped workflows, multi-tenant isolation, ephemeral sandboxes |
 | [Design](./articles/README.md#design) | 11 | UI/UX evolution, national SSO, disposable cores, utility architecture |
 | [DevOps & Infrastructure](./articles/README.md#devops--infrastructure) | 27 | API specs, OAuth/OIDC/ABAC, Git/JJ, observability, Kubernetes & scaling |

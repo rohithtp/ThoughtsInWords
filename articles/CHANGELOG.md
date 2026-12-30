@@ -12,6 +12,11 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 30, 2026
+* **Reviewed & Updated:** [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements ([Review Report](../reviews/ai/open-weight-models-review.md)). *(Retains active `[NEW]` badge.)*
+* **Added:** [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) — Added Reader Mode guide on open-weight models with an original allegory, editorial illustration, Mermaid architecture and decision diagrams, OSI OSAID 1.0 licensing boundaries, and pure-OSS serving trade-offs.
+* **Rotated (`[NEW]`):** [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](design/software-update-expectations-and-download-friction-drift.md) rotated out of the 5-article `Recent Additions` cap.
+* **Rotated (`[NEW]`):** [Platform Architecture — Part 2: Workflows and Data in Motion](devops/platform-architecture-workflows-data-in-motion.md) rotated out of the 5-article `Recent Additions` cap.
 ### December 22, 2026
 * **Updated:** [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md) — Updated per Reader Mode rubric: tightened executive clarity and key-point scannability, glossed specialist observability terms, embedded editorial illustration, upgraded the OpenTelemetry data-plane Mermaid diagram, and added a topology and exit-readiness decision flowchart.
 ### December 21, 2026
