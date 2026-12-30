@@ -136,7 +136,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md)
 - [Generative UI for Agents](ai/generative-ui-for-agents.md)
 - [Human in the Loop (HITL) AI](ai/human-in-the-loop.md)
-- [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md)
+- [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md) [UPDATED]
 - [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md)
 - [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md)
 - [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) [NEW]
@@ -207,7 +207,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 #### Observability & Operations
 
-- [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md) [UPDATED]
+- [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](devops/open-source-autonomous-kubernetes-remediation.md)
 - [Telemetry: Capturing the Usage](devops/telemetry-capturing-the-usage.md)
 
 #### Platform & Scaling

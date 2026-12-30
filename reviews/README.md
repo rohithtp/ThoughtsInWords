@@ -29,6 +29,7 @@ All 12 parameters (4 per persona) are rated on a `0.0–10.0` scale **Before** a
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](../articles/ai/local-llm-lifecycle-ollama-model-management.md) | `ai` | [Review Report](ai/local-llm-lifecycle-ollama-model-management-review.md) | `4.7` | `8.6` | `+3.9` | Dec 30, 2026 |
 | [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](../articles/ai/open-weight-models.md) | `ai` | [Review Report](ai/open-weight-models-review.md) | `7.4` | `8.9` | `+1.5` | Dec 30, 2026 |
 | [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](../articles/travel/glowmads-and-wellness-retreats.md) | `travel` | [Review Report](travel/glowmads-and-wellness-retreats-review.md) | `2.5` | `8.8` | `+6.3` | Dec 21, 2026 |
 | [Platform Architecture — Part 1: CRUD and Data at Rest](../articles/devops/platform-architecture-crud-data-at-rest.md) | `devops` | [Review Report](devops/platform-architecture-crud-data-at-rest-review.md) | `6.6` | `8.5` | `+1.9` | Dec 20, 2026 |

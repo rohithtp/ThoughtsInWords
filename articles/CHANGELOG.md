@@ -13,6 +13,7 @@ This log permanently records additions, substantive updates, simplifications, an
 ## December 2026
 
 ### December 30, 2026
+* **Reviewed & Updated:** [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements ([Review Report](../reviews/ai/local-llm-lifecycle-ollama-model-management-review.md)).
 * **Reviewed & Updated:** [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements ([Review Report](../reviews/ai/open-weight-models-review.md)). *(Retains active `[NEW]` badge.)*
 * **Added:** [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) — Added Reader Mode guide on open-weight models with an original allegory, editorial illustration, Mermaid architecture and decision diagrams, OSI OSAID 1.0 licensing boundaries, and pure-OSS serving trade-offs.
 * **Rotated (`[NEW]`):** [Software Update Expectations and Drift: Why Products Oscillate Between Seamless Updates and High-Friction Downloads](design/software-update-expectations-and-download-friction-drift.md) rotated out of the 5-article `Recent Additions` cap.
