@@ -1,6 +1,7 @@
 {
   "include": [
-    ".agent/skills"
+    ".agent/skills",
+    "utils"
   ],
   "extraPaths": [
     ".agent/skills/review_article/scripts",

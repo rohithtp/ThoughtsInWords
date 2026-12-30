@@ -19,7 +19,7 @@ dev = [
 python-preference = "system"
 
 [tool.pyright]
-include = [".agent/skills"]
+include = [".agent/skills", "utils"]
 extraPaths = [
     ".agent/skills/review_article/scripts",
     ".agent/skills/organize_readme/scripts",

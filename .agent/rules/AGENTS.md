@@ -16,7 +16,8 @@ This rule governs all article authoring, updating, simplification, multi-persona
 * Store articles inside an existing topic category folder at `articles/<category>/<kebab-case-slug>.md`. Never use date-based (`YYYY/MM/DD`) directories, uppercase letters, underscores (`_`), or empty directories.
 * Store review reports at `reviews/<category>/<kebab-case-slug>-review.md`.
 * Store optional generated article images at `assets/images/<category>/<kebab-case-slug>.png` (zero empty directories under `assets/`), keeping `articles/` purely Markdown. Embed from `articles/<category>/<slug>.md` using relative paths `![Alt text](../../assets/images/<category>/<kebab-case-slug>.png)`.
-* Optional unvalidated rough drafts may live in `scratch/` (exempt from Checks 1–12 and Invariant 3 metadata); published `articles/` and indexes **MUST NOT** link into `scratch/`.
+* Store optional essay-paired companion utilities under `utils/<kebab-case-slug>/` (each containing a `README.md` with companion article links, pure-OSS zero-dependency code, and a deterministic `--self-test` for Python scripts, cataloged in [`utils/README.md`](../../utils/README.md) under the `MIT` license in [`LICENSE-CODE`](../../LICENSE-CODE)).
+* Optional unvalidated rough drafts may live in `scratch/` (exempt from Checks 1–14 and Invariant 3 metadata); published `articles/` and indexes **MUST NOT** link into `scratch/`.
 
 ## Invariant 3 — Immutable Header Metadata & Bottom Section Ordering
 
@@ -33,7 +34,7 @@ This rule governs all article authoring, updating, simplification, multi-persona
 * **Hybrid Window `[NEW]` Formula:** Keep `[NEW]` on all articles published within **7 days** of the newest article's `**Date:**`, bounded by a minimum of `3` and maximum of `5`: `expected_count = min(5, max(3, count_within_7_days))`.
 * **`[UPDATED]` Exclusivity & Cap:** Maintain at most `5` revised entries under `* **Recently Updated (Revision Trail, Max 5):**` in [`README.md`](../../README.md) and [`articles/README.md`](../../articles/README.md). An article holding `[NEW]` must **never** simultaneously hold `[UPDATED]`.
 * **1-to-1 Index & Changelog Parity:** `[NEW]`, `[UPDATED]`, and category/total article counts must match 1-to-1 between [`README.md`](../../README.md) and [`articles/README.md`](../../articles/README.md), and every lifecycle event (`Added`, `Updated`, `Simplified`, `Reviewed & Updated`, `Retired`, `Rotated (\`[NEW]\`)`) must be recorded under `### Month Day, Year` in [`articles/CHANGELOG.md`](../../articles/CHANGELOG.md) per [`organize_readme/SKILL.md`](../skills/organize_readme/SKILL.md).
-* **Mandatory Verification Gate:** Every content, retirement, or index mutation must pass `bash verify_links.sh` ([`verify_links.sh`](../../verify_links.sh) Checks 1–13 == exit code `0`, including Check 12 Jekyll/GitHub Pages Liquid safety and Check 13 `articles/trails.json` topology parity).
+* **Mandatory Verification Gate:** Every content, retirement, utility, or index mutation must pass `bash verify_links.sh` ([`verify_links.sh`](../../verify_links.sh) Checks 1–14 == exit code `0`, including Check 12 Jekyll/GitHub Pages Liquid safety, Check 13 `articles/trails.json` topology parity, and Check 14 `utils/` companion utilities integrity).
 
 ## Invariant 5 — Article Retirement & Archival Lifecycle
 

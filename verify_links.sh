@@ -1035,6 +1035,135 @@ if os.path.isfile("articles/trails.json"):
 else:
     print("✅ Check 13 passed: No trails manifest present (articles/trails.json not yet initialized).")
 
+# Check 14: Companion Utilities Integrity (utils/)
+total_utils = 0
+if os.path.isdir("utils"):
+    import json as _utils_json
+
+    check14_ok = True
+    kebab_dir_re = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+    def extract_local_links(text: str):
+        cleaned = strip_code(text)
+        links = []
+        for raw in re.findall(r"\[[^\]]*\]\(([^)]+)\)", cleaned):
+            without_title = re.sub(r"""\s+(?:"[^"]*"|'[^']*')\s*$""", "", raw.strip())
+            target = without_title.split("#", 1)[0].split("?", 1)[0].strip()
+            if not target or target.startswith(("http://", "https://", "mailto:", "data:")) or "<" in target:
+                continue
+            links.append(target)
+        return links
+
+    for root, dirs, files in os.walk("utils"):
+        if not dirs and not files:
+            errors.append(f"[Check 14] Empty directory detected under utils/: {root}")
+            check14_ok = False
+
+    resolved_utils_readmes = set()
+    utils_readme_path = "utils/README.md"
+    if not os.path.isfile(utils_readme_path):
+        errors.append("[Check 14] Missing companion utilities index: utils/README.md.")
+        check14_ok = False
+    else:
+        with open(utils_readme_path, encoding="utf-8") as fh:
+            utils_readme_text = fh.read()
+        for link in extract_local_links(utils_readme_text):
+            resolved = os.path.normpath(os.path.join("utils", link))
+            if is_scratch_path(resolved):
+                errors.append(f"[Check 14] Published file utils/README.md must not link into scratch/: {link} -> {resolved}")
+                check14_ok = False
+            elif not os.path.exists(resolved):
+                errors.append(f"[Check 14] Broken local link in utils/README.md: {link} -> {resolved}")
+                check14_ok = False
+            else:
+                resolved_utils_readmes.add(resolved)
+
+    util_dirs = sorted(
+        d for d in os.listdir("utils")
+        if os.path.isdir(os.path.join("utils", d)) and not d.startswith(".")
+    )
+    total_utils = len(util_dirs)
+    for slug in util_dirs:
+        util_dir = os.path.join("utils", slug)
+        if not kebab_dir_re.match(slug):
+            errors.append(f"[Check 14] Utility directory name must be lowercase kebab-case: {util_dir}")
+            check14_ok = False
+        slug_readme = os.path.join(util_dir, "README.md")
+        if not os.path.isfile(slug_readme):
+            errors.append(f"[Check 14] Companion utility missing required README.md: {slug_readme}")
+            check14_ok = False
+            continue
+        if slug_readme not in resolved_utils_readmes:
+            errors.append(f"[Check 14] Companion utility README not indexed in utils/README.md: {slug_readme}")
+            check14_ok = False
+        with open(slug_readme, encoding="utf-8") as fh:
+            slug_text = fh.read()
+        for link in extract_local_links(slug_text):
+            resolved = os.path.normpath(os.path.join(util_dir, link))
+            if is_scratch_path(resolved):
+                errors.append(f"[Check 14] Published file {slug_readme} must not link into scratch/: {link} -> {resolved}")
+                check14_ok = False
+            elif not os.path.exists(resolved):
+                errors.append(f"[Check 14] Broken local link in {slug_readme}: {link} -> {resolved}")
+                check14_ok = False
+
+    util_py_files = sorted(glob.glob("utils/**/*.py", recursive=True))
+    util_py_tested = 0
+    with tempfile.TemporaryDirectory() as util_pyc_tmp:
+        for idx, py_file in enumerate(util_py_files):
+            try:
+                py_compile.compile(py_file, cfile=os.path.join(util_pyc_tmp, f"util_{idx}.pyc"), doraise=True)
+            except py_compile.PyCompileError as exc:
+                errors.append(f"[Check 14] Python compile failure in {py_file}: {exc}")
+                check14_ok = False
+                continue
+            with open(py_file, encoding="utf-8") as fh:
+                py_src = fh.read()
+            rel_parts = os.path.relpath(py_file, "utils").split(os.sep)
+            is_top_level_util_py = len(rel_parts) == 2 and not os.path.basename(py_file).startswith("_")
+            if "--self-test" in py_src or is_top_level_util_py:
+                proc = subprocess.run(
+                    ["bash", runner_sh, py_file, "--self-test"],
+                    env=no_pyc_env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if proc.returncode != 0:
+                    detail = (proc.stderr or proc.stdout).strip()
+                    errors.append(f"[Check 14] Self-test failed for {py_file} (exit {proc.returncode}): {detail}")
+                    check14_ok = False
+                else:
+                    util_py_tested += 1
+
+    util_sh_files = sorted(glob.glob("utils/**/*.sh", recursive=True))
+    for sh_file in util_sh_files:
+        if not os.access(sh_file, os.X_OK):
+            errors.append(f"[Check 14] Utility shell script is not executable: {sh_file}")
+            check14_ok = False
+        proc = subprocess.run(["bash", "-n", sh_file], capture_output=True, text=True, check=False)
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout).strip()
+            errors.append(f"[Check 14] Bash syntax check failed for {sh_file} (exit {proc.returncode}): {detail}")
+            check14_ok = False
+
+    util_json_files = sorted(glob.glob("utils/**/*.json", recursive=True))
+    for json_file in util_json_files:
+        try:
+            with open(json_file, encoding="utf-8") as fh:
+                _utils_json.load(fh)
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            errors.append(f"[Check 14] Invalid JSON in {json_file}: {exc}")
+            check14_ok = False
+
+    if check14_ok:
+        print(
+            f"✅ Check 14 passed: utils/README.md valid and {total_utils} companion utility(ies) verified "
+            f"({util_py_tested} Python self-tested, {len(util_sh_files)} shell, {len(util_json_files)} JSON)."
+        )
+else:
+    print("✅ Check 14 passed: No companion utilities present (utils/ not yet initialized).")
+
 print("\n--- Summary ---")
 print(f"Total articles: {len(all_articles)}")
 print(f"Articles with internal links: {linked_articles} ({internal_link_count} total links)")
@@ -1043,10 +1172,11 @@ print(f"Archived articles verified: {len(all_archived_articles)}")
 print(f"Ideas verified: {total_ideas}")
 print(f"Triage items verified: {total_triage}")
 print(f"Arcs / Reading Trails verified: {total_arcs} / {total_trails}")
+print(f"Companion utilities verified: {total_utils}")
 print(f"Markdown files checked for Liquid safety: {liquid_checked_files}")
 if os.path.isdir("scratch"):
     scratch_files = sum(len(files) for _, _, files in os.walk("scratch"))
-    print(f"Unvalidated scratch/ zone: {scratch_files} file(s) intentionally excluded from Checks 1-13.")
+    print(f"Unvalidated scratch/ zone: {scratch_files} file(s) intentionally excluded from Checks 1-14.")
 
 if errors:
     print("\n❌ Verification failed:")

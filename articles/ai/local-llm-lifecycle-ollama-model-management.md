@@ -1,7 +1,7 @@
 # Local LLM Lifecycle: Mastering Model Management and Updates in Ollama
 
 **Date:** November 15, 2026
-**Last Updated:** December 30, 2026
+**Last Updated:** December 31, 2026
 **Review:** [Expert & Architecture Review Report](../../reviews/ai/local-llm-lifecycle-ollama-model-management-review.md)
 
 > **Scope & Licensing Note:** This article strictly covers pure open-source systems. Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.
@@ -210,6 +210,8 @@ if ($Failed.Count -gt 0) { Write-Error "Failed: $($Failed -join ', ')"; exit 1 }
 
 Rebuild local custom models explicitly using Section 4 instead of pulling them here.
 
+To gate candidate `@sha256:` digests on OSI SPDX licenses, Tier 3/4 status, and EU AI Act Art. 53(2) rules before pulling, run the companion [Model Allowlist Gate CLI](../../utils/model-allowlist-gate/README.md) against your allowlist or saved `GET /api/tags` output.
+
 ---
 
 ## 4. Maintaining Custom Modelfiles
@@ -343,5 +345,6 @@ High-concurrency multi-tenant serving fits dedicated batched inference engines b
 
 ## Changelog
 
+- **Dec 31, 2026:** Linked the pure-OSS companion [Model Allowlist Gate CLI](../../utils/model-allowlist-gate/README.md) in Section 3 for digest-pinned SPDX, Tier 3/4, and EU AI Act Art. 53(2) gating.
 - **Dec 30, 2026:** Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements ([Review Report](../../reviews/ai/local-llm-lifecycle-ollama-model-management-review.md)).
 - **Nov 15, 2026:** Initial publication.

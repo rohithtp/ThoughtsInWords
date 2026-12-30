@@ -1,7 +1,7 @@
 # Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty
 
 **Date:** December 30, 2026
-**Last Updated:** December 30, 2026
+**Last Updated:** December 31, 2026
 **Review:** [Expert & Architecture Review Report](../../reviews/ai/open-weight-models-review.md)
 
 > **Scope & Licensing Note:** This article strictly covers pure open-source systems. Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.
@@ -280,7 +280,7 @@ flowchart TD
 
 > **Minimal Day-1 Starting Path:** Start with the smallest safe footprint—pull **one** verified OSI-licensed checkpoint locally via `Ollama` (`OLLAMA_NO_CLOUD=1`) or `llama.cpp` bound to `127.0.0.1`, run a small task-specific evaluation gate on real prompts, and graduate to a multi-user `vLLM`/`SGLang` cluster *only* when sustained concurrency, sovereignty requirements, and on-call staffing justify it.
 
-- [ ] **Audit License & Regulatory Tier:** Log SPDX, patent grant, companion `mmproj` files, Tier 3/4 status, and EU AI Act exposure (see Section 1 & Section 3.5).
+- [ ] **Audit License & Regulatory Tier:** Log SPDX, patent grant, companion `mmproj` files, Tier 3/4 status, and EU AI Act exposure (see Section 1 & Section 3.5) — or automate digest, SPDX, Tier 3/4, and EU AI Act checks with the companion [Model Allowlist Gate CLI](../../utils/model-allowlist-gate/README.md).
 - [ ] **Enforce Safe Loading & Offline Signing:** Keep `BF16`/`FP16` masters, block pickle/`--trust-remote-code`, sandbox templates, and verify offline `Cosign` / `Ollama` mirrors (Section 3.1).
 - [ ] **Harden Network & Admission Control:** Enforce loopback/RBAC proxies, `max_tokens` caps, `429` shedding, bulkheads, and tenant-isolated prefix caches (Section 3.3).
 - [ ] **Gate Quantization & Runtime Parity:** Run `lm-evaluation-harness` + domain golden suites against the exact target serving runtime (Sections 2 & 3.2).
@@ -316,5 +316,6 @@ flowchart TD
 
 ## Changelog
 
+- **Dec 31, 2026:** Linked the pure-OSS companion [Model Allowlist Gate CLI](../../utils/model-allowlist-gate/README.md) in Section 5 for automated digest, SPDX, Tier 3/4, and EU AI Act Art. 53(2) checks.
 - **Dec 30, 2026:** Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements ([Review Report](../../reviews/ai/open-weight-models-review.md)).
 - **Dec 30, 2026:** Initial publication.

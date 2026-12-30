@@ -1,6 +1,6 @@
 # 12 — GitHub Pages In-Page Mermaid Rendering Plan (Phase 13)
 
-**Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [11 — Reader Mode Visual Assets & Mermaid Essence Plan](./11-reader-mode-visual-assets-and-mermaid-essence-plan.md)  
+**Parent Index:** [Architectural Plans Index](./README.md) | **Previous:** [11 — Reader Mode Visual Assets & Mermaid Essence Plan](./11-reader-mode-visual-assets-and-mermaid-essence-plan.md) | **Next:** [13 — Companion Utilities Structure & Model Allowlist Gate Plan](./13-companion-utilities-structure-plan.md)  
 **Status:** Implemented (Phase 13 Done — December 22, 2026)  
 **Created:** December 22, 2026  
 **Last Updated:** December 22, 2026  

@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "description": "TEMPLATE / EXAMPLE ALLOWLIST ONLY — All SHA-256 digests below are deterministic placeholder hex values for testing and schema illustration, NOT live upstream registry attestations. Operators must independently inspect LICENSE files, compute real SHA-256 digests, and audit regulatory notes before pinning models in production.",
+  "models": [
+    {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+      "model_ref": "qwen2.5-coder:7b",
+      "openness_tier": 3,
+      "weight_spdx": "Apache-2.0",
+      "dataset_license": null,
+      "osaid_data_info_url": null,
+      "training_flops": null,
+      "eu_ai_act": {
+        "art53_2_exemption_claimed": true,
+        "copyright_policy_url": "https://example.org/compliance/qwen2.5-coder-7b-copyright-policy",
+        "training_data_summary_url": "https://example.org/compliance/qwen2.5-coder-7b-training-summary",
+        "systemic_risk_art55": false
+      },
+      "cosign_verified": true,
+      "reviewed_at": "2026-12-30",
+      "eol_date": "2027-12-31",
+      "companion_digests": [],
+      "provenance_caveats": []
+    },
+    {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000002",
+      "model_ref": "ai2-olmo-2-7b:1124-instruct",
+      "openness_tier": 4,
+      "weight_spdx": "Apache-2.0",
+      "dataset_license": "ODC-By-1.0",
+      "osaid_data_info_url": "https://allenai.org/olmo",
+      "training_flops": 2.5e23,
+      "eu_ai_act": {
+        "art53_2_exemption_claimed": true,
+        "copyright_policy_url": "https://example.org/compliance/olmo-2-7b-copyright-policy",
+        "training_data_summary_url": "https://example.org/compliance/olmo-2-7b-dolma-summary",
+        "systemic_risk_art55": false
+      },
+      "cosign_verified": true,
+      "reviewed_at": "2026-12-30",
+      "eol_date": "2028-06-30",
+      "companion_digests": [],
+      "provenance_caveats": []
+    },
+    {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000003",
+      "model_ref": "eleutherai-pythia-6.9b:deduped-v0",
+      "openness_tier": 4,
+      "weight_spdx": "Apache-2.0",
+      "dataset_license": "ODC-By-1.0",
+      "osaid_data_info_url": "https://github.com/EleutherAI/pythia",
+      "training_flops": 1.3e22,
+      "eu_ai_act": {
+        "art53_2_exemption_claimed": true,
+        "copyright_policy_url": "https://example.org/compliance/pythia-copyright-policy",
+        "training_data_summary_url": "https://example.org/compliance/pythia-the-pile-summary",
+        "systemic_risk_art55": false
+      },
+      "cosign_verified": true,
+      "reviewed_at": "2026-12-30",
+      "eol_date": "2028-01-31",
+      "companion_digests": [],
+      "provenance_caveats": [
+        "Original corpus (The Pile) experienced Books3 copyright takedowns; verify redistribution scope before third-party sharing."
+      ]
+    },
+    {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000004",
+      "model_ref": "example-mit-small-3b:q4_k_m",
+      "openness_tier": 3,
+      "weight_spdx": "MIT",
+      "dataset_license": null,
+      "osaid_data_info_url": null,
+      "training_flops": null,
+      "eu_ai_act": {
+        "art53_2_exemption_claimed": false,
+        "copyright_policy_url": null,
+        "training_data_summary_url": null,
+        "systemic_risk_art55": false
+      },
+      "cosign_verified": true,
+      "reviewed_at": "2026-12-30",
+      "eol_date": "2027-09-30",
+      "companion_digests": [],
+      "provenance_caveats": []
+    },
+    {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000005",
+      "model_ref": "gemma3:4b",
+      "openness_tier": 2,
+      "weight_spdx": "Gemma-ToU",
+      "dataset_license": null,
+      "osaid_data_info_url": null,
+      "training_flops": null,
+      "eu_ai_act": {
+        "art53_2_exemption_claimed": false,
+        "copyright_policy_url": null,
+        "training_data_summary_url": null,
+        "systemic_risk_art55": false
+      },
+      "cosign_verified": false,
+      "reviewed_at": "2026-12-30",
+      "eol_date": null,
+      "companion_digests": [],
+      "provenance_caveats": [
+        "Non-OSI custom Terms of Use with Prohibited Use Policy; excluded from pure-OSS stacks."
+      ]
+    },
+    {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000006",
+      "model_ref": "example-frontier-405b:fp8",
+      "openness_tier": 3,
+      "weight_spdx": "Apache-2.0",
+      "dataset_license": null,
+      "osaid_data_info_url": null,
+      "training_flops": 3.8e25,
+      "eu_ai_act": {
+        "art53_2_exemption_claimed": true,
+        "copyright_policy_url": "https://example.org/compliance/frontier-405b-copyright-policy",
+        "training_data_summary_url": "https://example.org/compliance/frontier-405b-training-summary",
+        "systemic_risk_art55": true
+      },
+      "cosign_verified": true,
+      "reviewed_at": "2026-12-30",
+      "eol_date": "2028-06-30",
+      "companion_digests": [],
+      "provenance_caveats": []
+    },
+    {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000007",
+      "model_ref": "example-vision-8b:q4_k_m",
+      "openness_tier": 3,
+      "weight_spdx": "Apache-2.0",
+      "dataset_license": null,
+      "osaid_data_info_url": null,
+      "training_flops": null,
+      "eu_ai_act": {
+        "art53_2_exemption_claimed": true,
+        "copyright_policy_url": "https://example.org/compliance/vision-8b-copyright-policy",
+        "training_data_summary_url": "https://example.org/compliance/vision-8b-training-summary",
+        "systemic_risk_art55": false
+      },
+      "cosign_verified": true,
+      "reviewed_at": "2026-12-30",
+      "eol_date": "2027-12-31",
+      "companion_digests": [
+        "sha256:0000000000000000000000000000000000000000000000000000000000000008"
+      ],
+      "provenance_caveats": []
+    },
+    {
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000008",
+      "model_ref": "example-vision-8b-mmproj:f16",
+      "openness_tier": 3,
+      "weight_spdx": "Apache-2.0",
+      "dataset_license": null,
+      "osaid_data_info_url": null,
+      "training_flops": null,
+      "eu_ai_act": {
+        "art53_2_exemption_claimed": true,
+        "copyright_policy_url": "https://example.org/compliance/vision-8b-mmproj-copyright-policy",
+        "training_data_summary_url": "https://example.org/compliance/vision-8b-mmproj-training-summary",
+        "systemic_risk_art55": false
+      },
+      "cosign_verified": true,
+      "reviewed_at": "2026-12-30",
+      "eol_date": "2027-12-31",
+      "companion_digests": [],
+      "provenance_caveats": []
+    }
+  ]
+}

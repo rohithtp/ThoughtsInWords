@@ -12,6 +12,9 @@ This log permanently records additions, substantive updates, simplifications, an
 
 ## December 2026
 
+### December 31, 2026
+* **Updated:** [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) — Linked the pure-OSS companion Model Allowlist Gate CLI in Section 5 for automated digest, SPDX, Tier 3/4, and EU AI Act Art. 53(2) allowlist checks.
+* **Updated:** [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md) — Linked the pure-OSS companion Model Allowlist Gate CLI in Section 3 for digest-pinned SPDX, Tier 3/4, and EU AI Act Art. 53(2) policy gating.
 ### December 30, 2026
 * **Reviewed & Updated:** [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements ([Review Report](../reviews/ai/local-llm-lifecycle-ollama-model-management-review.md)).
 * **Reviewed & Updated:** [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements ([Review Report](../reviews/ai/open-weight-models-review.md)). *(Retains active `[NEW]` badge.)*
