@@ -626,7 +626,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 "   - NEVER alter or remove the original `**Date:** Month Day, Year`.\n"
                 f"   - Add or update `**Last Updated:** {today_long}` directly beneath `**Date:**`.\n"
                 f"   - Add or update `**Review:** [Expert & Architecture Review Report](../../{report_rel_path})` directly beneath `**Last Updated:**`.\n"
-                "   - Preserve ALL existing valid citations, `## References`, and inline links.\n"
+                "   - Preserve ALL existing valid citations, `## References`, and inline links. Format EVERY external URL in `## References` and prose as an explicit Markdown link `[Descriptive Title](https://...)` (never bare `https://...` URLs; percent-encode literal `(`/` )` as `%28`/`%29`), and ensure every same-page `#anchor` link matches both GFM and Jekyll/Kramdown heading slugs (avoid `&` or punctuation producing `--` vs `-` in linked headings).\n"
                 "   - Order bottom sections strictly as: `## Related Articles` (2–3 valid relative `.md` links verified against `articles/README.md`) -> `## References` (if present) -> `## Changelog` (at very bottom, prepending `- **Mon DD, YYYY:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../"
                 f"{report_rel_path})).`).{guidance_block}"
             )
@@ -950,7 +950,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 "   - NEVER alter or remove the original `**Date:** Month Day, Year`.\n"
                 f"   - Add or update `**Last Updated:** {today_long}` directly beneath `**Date:**`.\n"
                 f"   - Add or update `**Review:** [Expert & Architecture Review Report](../../{report_rel_path})` directly beneath `**Last Updated:**`.\n"
-                "   - Preserve ALL existing valid citations, `## References`, and inline links.\n"
+                "   - Preserve ALL existing valid citations, `## References`, and inline links. Format EVERY external URL in `## References` and prose as an explicit Markdown link `[Descriptive Title](https://...)` (never bare `https://...` URLs; percent-encode literal `(`/` )` as `%28`/`%29`), and ensure every same-page `#anchor` link matches both GFM and Jekyll/Kramdown heading slugs (avoid `&` or punctuation producing `--` vs `-` in linked headings).\n"
                 f"   - Order bottom sections strictly as: `## Related Articles` (2–3 valid relative `.md` links verified against `articles/README.md`) -> `## References` (if present) -> `## Changelog` (at very bottom, prepending `- **Mon DD, YYYY:** Completed Rubric v2.0 multi-role review ({', '.join(active_roles)}); applied improvements ([Review Report](../../"
                 f"{report_rel_path})).`).{guidance_block}"
             )

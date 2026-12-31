@@ -53,7 +53,7 @@ When the user asks to "create a new article" or "add a summary of [URL]":
      **Source:** [Hostname](URL) (if applicable)
      **Date:** Month Day, Year
      ```
-     Include `## Related Articles` (2–3 relative `.md` links), preserve `## References` if present, and end with an initial `## Changelog`:
+     Include `## Related Articles` (2–3 relative `.md` links), preserve `## References` if present (always formatting external URLs as `[Descriptive Title](https://...)` rather than bare URLs, and keeping same-page `#anchor` links compatible with both GFM and Jekyll/Kramdown slugs), and end with an initial `## Changelog`:
      ```markdown
      ## Related Articles
 

@@ -40,7 +40,7 @@ When the user asks to "update article", "expand", "revise", or "add a section to
    * Per [`.agent/rules/AGENTS.md`](../../rules/AGENTS.md) **Invariant 3**, keep the original `**Date:** Month Day, Year` intact and add or update `**Last Updated:** Month Day, Year` directly beneath it (e.g., `**Last Updated:** November 16, 2026`).
 
 2. **Apply Content Changes**:
-   * Edit or expand the article sections cleanly while preserving existing `## References` and inline links.
+   * Edit or expand the article sections cleanly while preserving existing `## References` and inline links. Always format external URLs as `[Descriptive Title](https://...)` (never bare `https://...` URLs, which do not auto-link in Jekyll/Kramdown) and keep same-page `#anchor` links compatible with both GFM and Jekyll/Kramdown slugs.
    * Verify compliance with [`.agent/rules/AGENTS.md`](../../rules/AGENTS.md) **Invariant 1 (Pure Open-Source Systems Mandate & `Scope & Licensing Note`)** across both existing and newly added content.
    * Check whether `## Related Articles` needs new cross-links for any newly added concepts.
 

@@ -26,7 +26,7 @@ This rule governs all article authoring, updating, simplification, multi-persona
 * Reviewed articles **MUST** include ``**Review:** [Expert & Architecture Review Report](../../reviews/<category>/<slug>-review.md)`` directly beneath the date headers.
 * Bottom sections **MUST** appear in this exact order at the end of the file:
   1. `## Related Articles` — 2–3 relative `.md` links with brief connection notes.
-  2. `## References` — (if present) existing citations, footnotes, and inline links must **never** be deleted.
+  2. `## References` — (if present) existing citations, footnotes, and inline links must **never** be deleted. Every external URL in `## References` and prose **MUST** use explicit Markdown link syntax `[Descriptive Title](https://...)` (never bare `https://...` URLs, which do not auto-link under Jekyll/Kramdown on GitHub Pages; percent-encode literal parentheses in URLs as `%28`/`%29`), and every same-page `#anchor` link **MUST** resolve identically under both GFM and Jekyll/Kramdown (avoid `&` or punctuation causing `--` vs `-` slug drift in linked headings).
   3. `## Changelog` — at the **very bottom**, in reverse chronological order (`- **Mon DD, YYYY:** <summary>`), seeded with `- **Mon DD, YYYY:** Initial publication.` matching `**Date:**` when created.
 
 ## Invariant 4 — Hybrid Window `[NEW]`, `[UPDATED]` Exclusivity & Trail Parity

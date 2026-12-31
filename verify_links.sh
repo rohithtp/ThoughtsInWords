@@ -135,7 +135,21 @@ else:
     print(f"✅ Check 2 passed: All {len(all_articles)} articles on disk are indexed in articles/README.md (0 orphans).")
 
 # Check 3: Every relative .md link and local image embed inside every article resolves cleanly
+# + Check 3b: Zero bare http(s) URLs (use Markdown [Title](url) for Jekyll/Kramdown clickable links)
+# + Check 3c: Every same-page #anchor link resolves under both GFM and Jekyll/Kramdown slugs
+def _norm_heading_slug_source(heading: str) -> str:
+    norm = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", heading.strip())
+    return re.sub(r"[`*_]", "", norm).strip()
+
+def _gfm_slug(heading: str) -> str:
+    return re.sub(r"\s", "-", re.sub(r"[^\w\s-]", "", heading.lower()))
+
+def _kramdown_slug(heading: str) -> str:
+    return re.sub(r"-+", "-", re.sub(r"\s+", "-", re.sub(r"[^a-z0-9\s-]", "", heading.lower()))).strip("-")
+
 broken_internal = []
+bare_url_errors = []
+anchor_errors = []
 internal_link_count = 0
 internal_image_count = 0
 linked_articles = 0
@@ -161,12 +175,49 @@ for article in all_articles:
             broken_internal.append((article, img_link, f"{target_path} (unvalidated scratch/ zone)"))
         elif not os.path.isfile(target_path):
             broken_internal.append((article, img_link, target_path))
+    cleaned_no_code = strip_code(content)
+    cleaned_no_refdefs = re.sub(r"^[ \t]*\[[^\]]+\]:\s*\S+.*$", "", cleaned_no_code, flags=re.MULTILINE)
+    seen_bare = set()
+    for m_url in re.finditer(r"""(?<![(\[<"'=])https?://[^\s)>]+""", cleaned_no_refdefs):
+        bare_url = m_url.group(0).rstrip(".,;:")
+        if bare_url not in seen_bare:
+            seen_bare.add(bare_url)
+            bare_url_errors.append((article, bare_url))
+    norm_headings = [
+        _norm_heading_slug_source(h)
+        for h in re.findall(r"^#{1,6}\s+(.+?)\s*#*\s*$", cleaned_no_code, flags=re.MULTILINE)
+    ]
+    gfm_set = {_gfm_slug(h) for h in norm_headings}
+    kr_set = {_kramdown_slug(h) for h in norm_headings}
+    seen_anchors = set()
+    for m_anch in re.finditer(r"\[[^\]]+\]\(#([^)]+)\)", cleaned_no_code):
+        anchor = m_anch.group(1).strip()
+        if not anchor or anchor in seen_anchors:
+            continue
+        in_gfm = anchor in gfm_set
+        in_kr = anchor in kr_set
+        if not in_gfm or not in_kr:
+            seen_anchors.add(anchor)
+            anchor_errors.append((article, anchor, in_gfm, in_kr))
 
 if broken_internal:
     for article, link, target_path in broken_internal:
         errors.append(f"[Check 3] Broken internal link in {article}: {link} -> {target_path}")
-else:
-    print(f"✅ Check 3 passed: All {internal_link_count} internal cross-links across {linked_articles} articles and {internal_image_count} local image embed(s) resolve cleanly.")
+if bare_url_errors:
+    for article, bare_url in bare_url_errors:
+        errors.append(
+            f"[Check 3b] Bare URL in {article} (use Markdown [Title](url) so Jekyll/Kramdown renders a clickable link): {bare_url}"
+        )
+if anchor_errors:
+    for article, anchor, in_gfm, in_kr in anchor_errors:
+        errors.append(
+            f"[Check 3c] Broken or GFM/Kramdown-mismatched #anchor in {article}: #{anchor} (GFM={in_gfm}, Kramdown={in_kr})"
+        )
+if not broken_internal and not bare_url_errors and not anchor_errors:
+    print(
+        f"✅ Check 3 passed: All {internal_link_count} internal cross-links across {linked_articles} articles "
+        f"and {internal_image_count} local image embed(s) resolve cleanly (0 bare URLs, 0 broken/mismatched #anchors)."
+    )
 
 # Check 4: Zero empty directories under articles/ (and assets/), and 100% lowercase kebab-case naming
 empty_dirs = []

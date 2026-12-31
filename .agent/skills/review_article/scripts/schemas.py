@@ -1514,6 +1514,62 @@ def extract_markdown_links(markdown_text: str) -> set[str]:
     return links
 
 
+def find_bare_urls(markdown_text: str) -> list[str]:
+    """Return sorted unique bare http(s) URLs outside code blocks, inline code, links, and ref defs."""
+    cleaned = _strip_code_blocks(markdown_text)
+    cleaned = re.sub(r"(`+)(?!`)(?:(?!\1)[^\n])+\1", "", cleaned)
+    cleaned = re.sub(r"^[ \t]*\[[^\]]+\]:\s*\S+.*$", "", cleaned, flags=re.MULTILINE)
+    hits = [
+        m.group(0).rstrip(".,;:")
+        for m in re.finditer(r"""(?<![(\[<"'=])https?://[^\s)>]+""", cleaned)
+    ]
+    return sorted(set(hits))
+
+
+def _normalize_heading_for_slug(heading: str) -> str:
+    """Strip inline Markdown formatting before computing heading anchor slugs."""
+    norm = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", heading.strip())
+    norm = re.sub(r"[`*_]", "", norm)
+    return norm.strip()
+
+
+def find_broken_same_page_anchors(markdown_text: str) -> list[str]:
+    """Return formatted errors for same-page #anchor links missing in GFM or Jekyll/Kramdown slug sets."""
+    cleaned = _strip_code_blocks(markdown_text)
+    cleaned = re.sub(r"(`+)(?!`)(?:(?!\1)[^\n])+\1", "", cleaned)
+    headings = [
+        _normalize_heading_for_slug(h)
+        for h in re.findall(r"^#{1,6}\s+(.+?)\s*#*\s*$", cleaned, flags=re.MULTILINE)
+    ]
+    gfm_set = {
+        re.sub(r"\s", "-", re.sub(r"[^\w\s-]", "", h.lower()))
+        for h in headings
+    }
+    kr_set = {
+        re.sub(r"-+", "-", re.sub(r"\s+", "-", re.sub(r"[^a-z0-9\s-]", "", h.lower()))).strip("-")
+        for h in headings
+    }
+    issues: list[str] = []
+    seen: set[str] = set()
+    for m in re.finditer(r"\[[^\]]+\]\(#([^)]+)\)", cleaned):
+        anchor = m.group(1).strip()
+        if not anchor or anchor in seen:
+            continue
+        in_gfm = anchor in gfm_set
+        in_kr = anchor in kr_set
+        if not in_gfm or not in_kr:
+            seen.add(anchor)
+            if in_gfm and not in_kr:
+                issues.append(
+                    f"GFM/Kramdown-mismatched same-page anchor '#{anchor}' (GFM=True, Kramdown=False; avoid '&'/punctuation producing '--')."
+                )
+            else:
+                issues.append(
+                    f"Broken same-page anchor '#{anchor}' (GFM={in_gfm}, Kramdown={in_kr})."
+                )
+    return issues
+
+
 def verify_article_mutation(
     before_text: str | None,
     after_text: str,
@@ -1597,6 +1653,18 @@ def verify_article_mutation(
         raise SchemaValidationError("'## References' must precede '## Changelog'.")
     if rel_m and ref_m and rel_m.start() > ref_m.start():
         raise SchemaValidationError("'## Related Articles' must precede '## References' per Invariant 3.")
+
+    bare_urls = find_bare_urls(after_text)
+    if bare_urls:
+        raise SchemaValidationError(
+            f"Bare URL(s) detected (use Markdown '[Title](https://...)' so Jekyll/Kramdown renders clickable links): {bare_urls}"
+        )
+
+    anchor_issues = find_broken_same_page_anchors(after_text)
+    if anchor_issues:
+        raise SchemaValidationError(
+            f"Broken or GFM/Kramdown-mismatched same-page '#anchor' link(s): {anchor_issues}"
+        )
 
     after_links = extract_markdown_links(after_text)
     dropped: list[str] = []
@@ -2297,6 +2365,12 @@ def run_preflight_gate(
         findings.append("'## Related Articles' must precede '## References' per Invariant 3.")
 
     findings.extend(check_liquid_safety(text))
+
+    for bare_url in find_bare_urls(text):
+        findings.append(
+            f"Bare URL (use Markdown '[Title](url)' for Jekyll/Kramdown clickable links): {bare_url}"
+        )
+    findings.extend(find_broken_same_page_anchors(text))
 
     all_links = extract_markdown_links(text)
     article_dir = Path("articles") / category
@@ -3766,6 +3840,42 @@ def _run_self_test() -> None:
     )
     assert "## Section Between Inline Fences" in _strip_code_blocks(fenced_md)
     assert extract_markdown_links(fenced_md) == {"https://example.org/spec", "sibling.md", "kept.md"}
+
+    # Verify bare URL detection and GFM/Kramdown dual-slug same-page anchor checks
+    bare_sample = (
+        "Good [Title](https://example.org/ok), <https://example.org/auto>, and bad https://example.org/bare.\n"
+        "[ref]: https://example.org/def\n"
+        "```\nhttps://example.org/code\n```\n"
+    )
+    assert find_bare_urls(bare_sample) == ["https://example.org/bare"]
+
+    anchor_bad = (
+        "### Threat Model & Trust Boundaries\n\n"
+        "See [Mismatched](#threat-model--trust-boundaries) and [Missing](#missing-sec).\n"
+    )
+    anchor_bad_issues = find_broken_same_page_anchors(anchor_bad)
+    assert any("GFM/Kramdown-mismatched" in msg and "#threat-model--trust-boundaries" in msg for msg in anchor_bad_issues)
+    assert any("Broken same-page anchor '#missing-sec'" in msg for msg in anchor_bad_issues)
+
+    anchor_ok = (
+        "### Threat Model and Trust Boundaries\n\n"
+        "See [Matching](#threat-model-and-trust-boundaries).\n"
+    )
+    assert find_broken_same_page_anchors(anchor_ok) == []
+
+    bare_doc_md = after_md_ok.replace("[RFC 9110](https://example.org/rfc9110)", "https://example.org/rfc9110")
+    try:
+        verify_article_mutation(None, bare_doc_md, action="Added")
+        raise AssertionError("Expected SchemaValidationError for bare URL")
+    except SchemaValidationError:
+        pass
+
+    mismatch_anchor_md = after_md_ok + "\n### A & B\n\nSee [Jump](#a--b).\n"
+    try:
+        verify_article_mutation(None, mismatch_anchor_md, action="Added")
+        raise AssertionError("Expected SchemaValidationError for GFM/Kramdown-mismatched anchor")
+    except SchemaValidationError:
+        pass
 
     # Verify strict Draft-07 subset checks: unsupported keyword, additionalProperties, and if/then
     try:

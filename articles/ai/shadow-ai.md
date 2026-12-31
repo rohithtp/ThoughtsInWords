@@ -54,7 +54,7 @@ Everything changed only when the Guildhouse opened a wide, sunlit **Courtyard Wo
 | **Boarding Up Every Alley Window** | Blanket blocking policies and hard-blocking regex filters run without sanctioned alternatives or shadow calibration | Blanket bans drive adoption onto personal hotspots, encoded bypasses, and unmonitored devices—destroying visibility without eliminating exposure. |
 | **Open Courtyard Lamps, Glass Sorting Table & Lightweight Ledger Tags** | Fast-track risk-tiered intake, redaction/policy gateway, self-hosted pure open-source inference runtimes, and metadata-first audit logging | Makes the observable, sovereign path faster than the alley while avoiding the custody paradox of storing raw secrets in a central audit vault. |
 
-> **Where the Metaphor Simplifies Reality:** This allegory isolates friction versus visibility, yet production teams also face binding statutory duties, irreversible leaks, cross-tenant RAG and parser risks, employee-monitoring labor limits, and real self-hosted MLOps costs—detailed under [The Risks](#the-risks) and [Sanctioned Pure-OSS Platform](#sanctioned-pure-oss-platform--reference-architecture).
+> **Where the Metaphor Simplifies Reality:** This allegory isolates friction versus visibility, yet production teams also face binding statutory duties, irreversible leaks, cross-tenant RAG and parser risks, employee-monitoring labor limits, and real self-hosted MLOps costs—detailed under [The Risks](#the-risks) and [Sanctioned Pure-OSS Platform](#sanctioned-pure-oss-platform-and-reference-architecture).
 
 ---
 
@@ -144,7 +144,7 @@ When employees paste internal memos, customer **PII** *(Personally Identifiable 
 * **The Audit-Log Custody Paradox:** Capturing *every* raw prompt turns the audit store into the richest secondary breach target. Audit planes should default to **metadata, cryptographic hashes, policy verdicts, and redaction tags**, keeping raw payload capture strictly for encrypted, short-retention, **RBAC** *(Role-Based Access Control)*–gated incident investigations.
 * **Tamper-Evidence & GDPR Art. 17 Reconciliation:** Enforce concrete immutability via **WORM** *(Write-Once, Read-Many)* / object-lock storage, **hash-chained** event records, and **separate KMS** *(Key Management Service)* key custody so compromised inference nodes cannot alter history. Reconcile immutable retention with **GDPR Article 17 erasure** through user-identifier **pseudonymization** or **per-subject crypto-shredding** (destroying the subject's encryption key while keeping structural audit hashes intact).
 
-### Threat Model & Trust Boundaries
+### Threat Model and Trust Boundaries
 
 Treating shadow AI as a flat list of "risky chatbots" misses how compromises cross trust boundaries. Modern agentic workflows also map directly onto the **OWASP Top 10 for Agentic Applications (2026)** (`ASI01`–`ASI06`) alongside `OWASP Top 10 for LLM Applications (2025)` (`LLM01`–`LLM10`):
 
@@ -207,7 +207,7 @@ A frequent governance error is treating "prompt injection detection in outbound 
 * **AI Literacy Measures:** Map role-specific training—covering hallucinations, prompt injection, privilege waiver, and data handling—directly to amended EU AI Act Article 4 (see [Compliance and Regulatory Risk](#compliance-and-regulatory-risk)).
 * **Standardized Governance Frameworks:** Anchor program design to **NIST AI RMF 1.0**, the **NIST AI 600-1 Generative AI Profile** (`Govern`–`Map`–`Measure`–`Manage`), and **ISO/IEC 42001:2023** for organizations maintaining an auditable AI Management System (AIMS).
 
-### Sanctioned Pure-OSS Platform & Reference Architecture
+### Sanctioned Pure-OSS Platform and Reference Architecture
 
 Replacing shadow AI with sanctioned **proprietary SaaS suites** still places prompts, logs, and roadmap control inside an external vendor boundary. The highest-sovereignty architecture runs a **self-hosted, pure OSI-approved open-source stack** separating four numbered planes with explicit trust boundaries:
 
@@ -257,7 +257,7 @@ flowchart LR
     TOOLGATE -.->|"Tool-call verdicts"| AUDIT
 ```
 
-Two design choices explain the boundaries above (see [Threat Model & Trust Boundaries](#threat-model--trust-boundaries) for mTLS, delegated tokens, and RAG ACL-sync TTLs):
+Two design choices explain the boundaries above (see [Threat Model and Trust Boundaries](#threat-model-and-trust-boundaries) for mTLS, delegated tokens, and RAG ACL-sync TTLs):
 
 * **Offline Workstations Stay Outside `QUOTA`:** Air-gapped laptops running `Ollama CLI` or `llama.cpp` emit zero network traffic and bypass the central gateway; when reconnected, an optional local proxy forwards metadata events asynchronously.
 * **Pure-OSS AI Gateway Criteria:** Require a single OSI-approved license with **zero proprietary `enterprise/` SSO/RBAC split**—e.g., **`Agent Router`** (`theagentrouter/agent-router`, formerly `envoyproxy/ai-gateway`, **`Apache-2.0`**), built on Envoy under the Agentic AI Foundation for unified LLM and MCP routing.
@@ -267,7 +267,7 @@ Two design choices explain the boundaries above (see [Threat Model & Trust Bound
 * **Inference Runtimes:** Serve multi-user GPU clusters with **`vLLM`** (`Apache-2.0`), and individual developer workstations or edge nodes with **`Ollama`** (`MIT`, strictly the self-hosted `ollama/ollama` CLI/engine) or **`llama.cpp`** (`MIT`).
   * *Ollama Cloud Scope Warning:* Do **not** enable or conflate the closed-source, subscription-based `Ollama Cloud` service (or proprietary wrapper components) with pure open source. Routing prompts to `Ollama Cloud` re-introduces external SaaS egress and breaks air-gapped sovereignty.
 * **OSAID 1.0–Aligned Open Models:** For strict Open Source AI compliance—not just downloadable weights—prioritize releases meeting the Open Source Initiative's **Open Source AI Definition (OSAID 1.0)** (code, weights, *and* training-data recipes/provenance). **`OLMo 3` / `OLMo 3.1`** (`Apache-2.0`, succeeding `OLMo 2`) publishes the full open model flow across **Base, Instruct, and Think** variants (7B–32B), including the **`Dolma 3`** pretraining corpus (`ODC-By-1.0`), **`Dolci`** post-training datasets, and **`OLMoTrace`** attribution tooling.
-* **Portable Weight & Container Formats:** Prefer **`Safetensors`** (`Apache-2.0`) and **`GGUF`** (`ggml-org/llama.cpp`, `MIT`) over Python `pickle`; see [Threat Model & Trust Boundaries](#threat-model--trust-boundaries) for parser/template RCE mitigations.
+* **Portable Weight & Container Formats:** Prefer **`Safetensors`** (`Apache-2.0`) and **`GGUF`** (`ggml-org/llama.cpp`, `MIT`) over Python `pickle`; see [Threat Model and Trust Boundaries](#threat-model-and-trust-boundaries) for parser/template RCE mitigations.
 * **Inspection & Filtering Layer:** Uses the maintained pure-OSS stack in [Detection and Monitoring](#detection-and-monitoring).
 
 > **Pure-OSS Licensing Pitfalls to Verify Before Adoption:** Do not assume every popular "self-hosted" AI project qualifies as pure OSI-approved open source. Verify the exact repository `LICENSE` file and every transitive dependency before rollout:
@@ -355,7 +355,7 @@ Scope this 90-day sequence to **one pilot business unit or engineering team**—
 
 * **Week 1 — Discovery & Baseline** *(Owner: Security / IT Platform · Exit Signal: Inventory of external, SaaS-embedded, and local runtimes logged)*: Run a non-punitive discovery survey, audit IdP/OAuth consents and SaaS AI toggles, enable shadow-mode DNS/egress logging, and run **zero-egress endpoint discovery** (OS package/binary/process inventory and local model-cache checks for `Ollama`, `llama.cpp`, or `.gguf` files) so offline usage surfaces when DNS/TLS shows zero traffic.
 * **Day 30 — Policy, Literacy & Fast Intake** *(Owner: Legal / Governance + Pilot Lead · Exit Signal: ≥90% pilot completion & first risk-tiered requests cleared within SLA)*: Ship a one-page Tier 1/2/3 AUP, launch role-based AI literacy training (per [Compliance and Regulatory Risk](#compliance-and-regulatory-risk)), and open the time-boxed intake queue.
-* **Day 60–90 — Gateway Pilot & Exit Decision** *(Owner: Platform / MLOps + Security · Exit Signal: Measured latency, false-positive rate, and redaction benchmark met on pilot tasks)*: Benchmark the [Sanctioned Pure-OSS Platform](#sanctioned-pure-oss-platform--reference-architecture) pilot stack on real team tasks, validate audit retention/hash-chaining, schedule quarterly MCP/extension reviews, and decide go/no-go before enterprise rollout.
+* **Day 60–90 — Gateway Pilot & Exit Decision** *(Owner: Platform / MLOps + Security · Exit Signal: Measured latency, false-positive rate, and redaction benchmark met on pilot tasks)*: Benchmark the [Sanctioned Pure-OSS Platform](#sanctioned-pure-oss-platform-and-reference-architecture) pilot stack on real team tasks, validate audit retention/hash-chaining, schedule quarterly MCP/extension reviews, and decide go/no-go before enterprise rollout.
 
 ### Four-Question Pre-Paste Self-Check
 
@@ -386,27 +386,27 @@ Treat shadow AI as a signal—not a scandal.
 
 ## References
 
-1. European Union. *Regulation (EU) 2024/1689 — Artificial Intelligence Act* (Articles 4 and 113). EUR-Lex: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
-2. European Union. *Regulation (EU) 2016/679 — General Data Protection Regulation (GDPR)*. EUR-Lex: https://eur-lex.europa.eu/eli/reg/2016/679/oj
-3. U.S. Department of Health and Human Services. *HIPAA Privacy, Security, and Breach Notification Rules (45 CFR Part 164)*. eCFR: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164
-4. National Institute of Standards and Technology (NIST). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*, NIST AI 100-1 (January 2023): https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
-5. National Institute of Standards and Technology (NIST). *AI RMF: Generative Artificial Intelligence Profile*, NIST AI 600-1 (July 2024): https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf
-6. OWASP GenAI Security Project. *OWASP Top 10 for Large Language Model Applications (2025)* — LLM01 (Prompt Injection), LLM02 (Sensitive Information Disclosure), LLM06 (Excessive Agency): https://genai.owasp.org/llm-top-10/
-7. International Organization for Standardization. *ISO/IEC 42001:2023 — Information technology — Artificial intelligence — Management system*: https://www.iso.org/standard/81230.html
-8. U.S. Copyright Office. *Copyright and Artificial Intelligence, Part 2: Copyrightability* (January 29, 2025): https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf
-9. Open Source Initiative (OSI). *The Open Source AI Definition (OSAID) — Version 1.0* (October 2024): https://opensource.org/ai/open-source-ai-definition
-10. AICPA & CIMA. *SOC 2 — SOC for Service Organizations: Trust Services Criteria*: https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2
-11. European Union. *Regulation (EU) 2026/1744 — Digital Omnibus on AI* (amending Regulation (EU) 2024/1689, entered into force July 27, 2026). EUR-Lex: https://eur-lex.europa.eu/eli/reg/2026/1744/oj
-12. OWASP GenAI Security Project. *OWASP Top 10 for Agentic Applications (2026)* (`ASI01`–`ASI10`) and additional *LLM Top 10 (2025)* risks `LLM03` (Supply Chain), `LLM04` (Data and Model Poisoning), `LLM08` (Vector and Embedding Weaknesses), and `LLM10` (Unbounded Consumption): https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/
-13. Pinpoint Breach-Notification Clauses — *GDPR Articles 33–34* (Regulation (EU) 2016/679, EUR-Lex): https://eur-lex.europa.eu/eli/reg/2016/679/oj and *HIPAA Breach Notification Rule (45 CFR §§ 164.400–414)* (eCFR): https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D
-14. U.S. Copyright Office. *Copyright and Artificial Intelligence, Part 3: Generative AI Training* (Pre-Publication Version, May 2025): https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf
-15. NVIDIA. *NeMo Guardrails* (`Apache-2.0`): https://github.com/NVIDIA-NeMo/Guardrails
-16. Data Privacy Stack. *Presidio* (`MIT`, community-governed successor to Microsoft Presidio): https://github.com/data-privacy-stack/presidio
-17. Gitleaks. *Gitleaks Secret Scanner* (`MIT`): https://github.com/gitleaks/gitleaks
-18. Agentic AI Foundation. *Agent Router* (formerly `envoyproxy/ai-gateway`, `Apache-2.0`): https://github.com/theagentrouter/agent-router
-19. Protect AI. *LLM Guard* (`MIT`, **archived read-only July 9, 2026**): https://github.com/protectai/llm-guard
-20. Allen Institute for AI (Ai2). *Olmo 3* (`arXiv:2512.13961`, `Apache-2.0` weights/code; `Dolma 3` corpus under `ODC-By-1.0`): https://arxiv.org/abs/2512.13961
-21. Hugging Face `safetensors` (`Apache-2.0`) and `ggml-org/llama.cpp` / GGUF (`MIT`): https://github.com/huggingface/safetensors and https://github.com/ggml-org/llama.cpp
+1. European Union. [*Regulation (EU) 2024/1689 — Artificial Intelligence Act* (Articles 4 and 113, EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj).
+2. European Union. [*Regulation (EU) 2016/679 — General Data Protection Regulation (GDPR)* (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
+3. U.S. Department of Health and Human Services. [*HIPAA Privacy, Security, and Breach Notification Rules (45 CFR Part 164)* (eCFR)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164).
+4. National Institute of Standards and Technology (NIST). [*Artificial Intelligence Risk Management Framework (AI RMF 1.0)*, NIST AI 100-1 (January 2023)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf).
+5. National Institute of Standards and Technology (NIST). [*AI RMF: Generative Artificial Intelligence Profile*, NIST AI 600-1 (July 2024)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf).
+6. OWASP GenAI Security Project. [*OWASP Top 10 for Large Language Model Applications (2025)* — LLM01 (Prompt Injection), LLM02 (Sensitive Information Disclosure), LLM06 (Excessive Agency)](https://genai.owasp.org/llm-top-10/).
+7. International Organization for Standardization. [*ISO/IEC 42001:2023 — Information technology — Artificial intelligence — Management system*](https://www.iso.org/standard/81230.html).
+8. U.S. Copyright Office. [*Copyright and Artificial Intelligence, Part 2: Copyrightability* (January 29, 2025)](https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf).
+9. Open Source Initiative (OSI). [*The Open Source AI Definition (OSAID) — Version 1.0* (October 2024)](https://opensource.org/ai/open-source-ai-definition).
+10. AICPA & CIMA. [*SOC 2 — SOC for Service Organizations: Trust Services Criteria*](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
+11. European Union. [*Regulation (EU) 2026/1744 — Digital Omnibus on AI* (amending Regulation (EU) 2024/1689, entered into force July 27, 2026, EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj).
+12. OWASP GenAI Security Project. [*OWASP Top 10 for Agentic Applications (2026)* (`ASI01`–`ASI10`) and additional *LLM Top 10 (2025)* risks `LLM03` (Supply Chain), `LLM04` (Data and Model Poisoning), `LLM08` (Vector and Embedding Weaknesses), and `LLM10` (Unbounded Consumption)](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/).
+13. Pinpoint Breach-Notification Clauses — [*GDPR Articles 33–34* (Regulation (EU) 2016/679, EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2016/679/oj) and [*HIPAA Breach Notification Rule (45 CFR §§ 164.400–414)* (eCFR)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D).
+14. U.S. Copyright Office. [*Copyright and Artificial Intelligence, Part 3: Generative AI Training* (Pre-Publication Version, May 2025)](https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf).
+15. NVIDIA. [*NeMo Guardrails* (`Apache-2.0`)](https://github.com/NVIDIA-NeMo/Guardrails).
+16. Data Privacy Stack. [*Presidio* (`MIT`, community-governed successor to Microsoft Presidio)](https://github.com/data-privacy-stack/presidio).
+17. Gitleaks. [*Gitleaks Secret Scanner* (`MIT`)](https://github.com/gitleaks/gitleaks).
+18. Agentic AI Foundation. [*Agent Router* (formerly `envoyproxy/ai-gateway`, `Apache-2.0`)](https://github.com/theagentrouter/agent-router).
+19. Protect AI. [*LLM Guard* (`MIT`, **archived read-only July 9, 2026**)](https://github.com/protectai/llm-guard).
+20. Allen Institute for AI (Ai2). [*Olmo 3* (`arXiv:2512.13961`, `Apache-2.0` weights/code; `Dolma 3` corpus under `ODC-By-1.0`)](https://arxiv.org/abs/2512.13961).
+21. Hugging Face [*`safetensors`* (`Apache-2.0`)](https://github.com/huggingface/safetensors) and [*`ggml-org/llama.cpp`* / GGUF (`MIT`)](https://github.com/ggml-org/llama.cpp).
 22. National Vulnerability Database (NVD) — Parser & Template RCE Advisories: [`CVE-2024-23496`](https://nvd.nist.gov/vuln/detail/CVE-2024-23496), [`CVE-2024-34359`](https://nvd.nist.gov/vuln/detail/CVE-2024-34359), [`CVE-2026-27940`](https://nvd.nist.gov/vuln/detail/CVE-2026-27940), and [`CVE-2026-5760`](https://nvd.nist.gov/vuln/detail/CVE-2026-5760).
 
 ## Changelog

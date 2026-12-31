@@ -259,7 +259,7 @@ def _build_scoped_standing_prompt(
         "- Strictly enforce `.agent/rules/AGENTS.md` Invariants 1-3:\n"
         "  * Invariant 1: Pure OSI-approved open-source systems only; include the exact `Scope & Licensing Note` callout when covering tools/systems.\n"
         "  * Invariant 2: Lowercase `kebab-case.md` layout inside existing `articles/<category>/` directories.\n"
-        "  * Invariant 3: Bottom section order `## Related Articles` (2-3 valid relative `.md` links) -> `## References` (if present) -> `## Changelog` (at very bottom, reverse chronological).\n"
+        "  * Invariant 3: Bottom section order `## Related Articles` (2-3 valid relative `.md` links) -> `## References` (if present) -> `## Changelog` (at very bottom, reverse chronological). Format all external URLs as `[Descriptive Title](https://...)` (never bare URLs; percent-encode `(`/` )` as `%28`/`%29`), and ensure same-page `#anchor` links match both GFM and Jekyll/Kramdown slugs (avoid `&` causing `--` vs `-` drift in linked headings).\n"
     )
 
     return (

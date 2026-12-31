@@ -136,7 +136,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 - [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md)
 - [Generative UI for Agents](ai/generative-ui-for-agents.md)
-- [Human in the Loop (HITL) AI](ai/human-in-the-loop.md)
+- [Human in the Loop (HITL) AI](ai/human-in-the-loop.md) [UPDATED]
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md) [UPDATED]
 - [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md)
 - [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md)
@@ -291,7 +291,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Random Acts of Kindness](philosophy/random-acts-of-kindness.md)
 - [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](philosophy/vendor-lock-in-fable.md) [UPDATED]
 - [The Hero's Journey in Tech: A Framework for Understanding Product Transformation](philosophy/heros-journey-tech-quest.md)
-- [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md) [UPDATED]
+- [Wake Up Naturally Without Alarms](philosophy/wake-up-naturally.md)
 
 #### Programming Philosophy
 

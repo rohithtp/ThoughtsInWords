@@ -48,7 +48,7 @@ When the user asks to "simplify article", "make readable", or "clean up format" 
         - Prepend `- **Mon DD, YYYY:** Simplified formatting and structure (preserving all references and links).` to `## Changelog`.
     - **CRITICAL — Zero-Loss Reference & Link Guarantee**:
         - **You MUST NOT delete any `## References`, `## Related Articles`, `## Changelog` history, footnotes, or inline links/citations.**
-        - Ensure links remain attached to the relevant information and point to valid targets.
+        - Ensure links remain attached to the relevant information and point to valid targets; convert any bare `http(s)://` URLs to explicit `[Descriptive Title](https://...)` Markdown links and keep same-page `#anchor` slugs compatible with both GFM and Jekyll/Kramdown.
 
 3.  **Apply Changes**
     - Rewrite or edit the file cleanly with:

@@ -1,7 +1,7 @@
 # Human in the Loop (HITL) AI
 
 **Date:** January 26, 2026
-**Last Updated:** December 12, 2026
+**Last Updated:** December 31, 2026
 **Review:** [Expert & Architecture Review Report](../../reviews/ai/human-in-the-loop-review.md)
 
 > **Scope & Licensing Note:** This article strictly covers pure open-source systems. Premium, proprietary/vendor-locked, and community-edition (open-core) systems are currently not included.
@@ -282,20 +282,21 @@ Use this checklist before shipping any autonomous or semi-autonomous workflow:
 
 ## References
 
-1. Bainbridge, Lisanne (1983). "Ironies of Automation." *Automatica*, 19(6), 775–779. https://doi.org/10.1016/0005-1098(83)90046-8
-2. Parasuraman, Raja, Thomas B. Sheridan, and Christopher D. Wickens (2000). "A Model for Types and Levels of Human Interaction with Automation." *IEEE Transactions on Systems, Man, and Cybernetics—Part A: Systems and Humans*, 30(3), 286–297. https://doi.org/10.1109/3468.844354
-3. Parasuraman, Raja, and Dietrich H. Manzey (2010). "Complacency and Bias in Human Use of Automation: An Attentional Integration." *Human Factors*, 52(3), 381–410. https://doi.org/10.1177/0018720810376055
-4. Elish, Madeleine Clare (2019). "Moral Crumple Zones: Cautionary Tales in Human-Robot Interaction." *Engaging Science, Technology, and Society*, 5, 40–60. https://doi.org/10.17351/ests2019.260
-5. National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*, NIST AI 100-1. https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
-6. European Union (2024). *Regulation (EU) 2024/1689 (Artificial Intelligence Act)*, Article 14: Human Oversight. https://eur-lex.europa.eu/eli/reg/2024/1689/oj
-7. Christiano, Paul F., Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, and Dario Amodei (2017). "Deep Reinforcement Learning from Human Preferences." *Advances in Neural Information Processing Systems (NeurIPS)*. https://arxiv.org/abs/1706.03741
-8. Ouyang, Long, et al. (2022). "Training Language Models to Follow Instructions with Human Feedback." *Advances in Neural Information Processing Systems (NeurIPS)*. https://arxiv.org/abs/2203.02155
-9. Model Context Protocol (MCP) Specification — Elicitation and Tool Authorization Boundaries (`MIT`). https://modelcontextprotocol.io/specification
-10. Open Policy Agent (OPA) & Rego Policy Language Documentation (CNCF, `Apache-2.0`). https://www.openpolicyagent.org/docs/
-11. OpenTelemetry Specification (CNCF, `Apache-2.0`). https://opentelemetry.io/docs/specs/otel/
-12. Draft-07 JSON Schema Specification. https://json-schema.org/draft-07/schema
+1. Bainbridge, Lisanne (1983). ["Ironies of Automation." *Automatica*, 19(6), 775–779](https://doi.org/10.1016/0005-1098%2883%2990046-8).
+2. Parasuraman, Raja, Thomas B. Sheridan, and Christopher D. Wickens (2000). ["A Model for Types and Levels of Human Interaction with Automation." *IEEE Transactions on Systems, Man, and Cybernetics—Part A: Systems and Humans*, 30(3), 286–297](https://doi.org/10.1109/3468.844354).
+3. Parasuraman, Raja, and Dietrich H. Manzey (2010). ["Complacency and Bias in Human Use of Automation: An Attentional Integration." *Human Factors*, 52(3), 381–410](https://doi.org/10.1177/0018720810376055).
+4. Elish, Madeleine Clare (2019). ["Moral Crumple Zones: Cautionary Tales in Human-Robot Interaction." *Engaging Science, Technology, and Society*, 5, 40–60](https://doi.org/10.17351/ests2019.260).
+5. National Institute of Standards and Technology (2023). [*Artificial Intelligence Risk Management Framework (AI RMF 1.0)*, NIST AI 100-1](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf).
+6. European Union (2024). [*Regulation (EU) 2024/1689 (Artificial Intelligence Act)*, Article 14: Human Oversight](https://eur-lex.europa.eu/eli/reg/2024/1689/oj).
+7. Christiano, Paul F., Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, and Dario Amodei (2017). ["Deep Reinforcement Learning from Human Preferences." *Advances in Neural Information Processing Systems (NeurIPS)*](https://arxiv.org/abs/1706.03741).
+8. Ouyang, Long, et al. (2022). ["Training Language Models to Follow Instructions with Human Feedback." *Advances in Neural Information Processing Systems (NeurIPS)*](https://arxiv.org/abs/2203.02155).
+9. [Model Context Protocol (MCP) Specification — Elicitation and Tool Authorization Boundaries (`MIT`)](https://modelcontextprotocol.io/specification).
+10. [Open Policy Agent (OPA) & Rego Policy Language Documentation (CNCF, `Apache-2.0`)](https://www.openpolicyagent.org/docs/).
+11. [OpenTelemetry Specification (CNCF, `Apache-2.0`)](https://opentelemetry.io/docs/specs/otel/).
+12. [Draft-07 JSON Schema Specification](https://json-schema.org/draft-07/schema).
 
 ## Changelog
 
+- **Dec 31, 2026:** Converted bare URLs in References to clickable Markdown links for Jekyll/GitHub Pages compatibility.
 - **Dec 12, 2026:** Completed multi-persona review (Reader, SME, Technical Architect); applied improvements ([Review Report](../../reviews/ai/human-in-the-loop-review.md)).
 - **Jan 26, 2026:** Initial publication.
