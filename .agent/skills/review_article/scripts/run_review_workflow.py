@@ -79,17 +79,15 @@ MAX_REPAIR_RETRIES = 1
 _ROLE_SPECIFIC_GUIDANCE: dict[str, str] = {
     "Reader Mode": (
         "Evaluate executive clarity, narrative flow, genre-fit visual aids, and actionable takeaways. "
-        "Respect the archetype's mermaid_policy and optional mermaid_essence override "
-        "(for systems-tooling, comparative-licensing, and practical-field-guide articles, check for a crisp, "
-        "essence-capturing Mermaid chart inspired by `articles/devops/open-source-autonomous-kubernetes-remediation.md` "
-        "that distills the core architecture, workflow, or mental model while staying Liquid-safe and pure-OSS; "
-        "NEVER force Mermaid diagrams or rigid checklists onto pure fables or short meditations; "
-        "by contrast, intentional fable-plus-architecture hybrids like `articles/philosophy/vendor-lock-in-fable.md` "
-        "pair a preserved allegory with a decoding table, visual illustration, and essence Mermaid chart). "
-        "When generate_image is enabled, populate `visual_brief` matching VISUAL_BRIEF_SCHEMA for Stage 2.5 "
-        "while staying strictly read-only. "
-        "When include_fable is enabled, populate `fable_brief` matching FABLE_BRIEF_SCHEMA (benchmarked on "
-        "`articles/philosophy/vendor-lock-in-fable.md`) while staying strictly read-only. "
+        "By default across all archetypes (each overridable to `False`), Reader Mode enables three enhancements: "
+        "(1) an essence-capturing Mermaid chart (`mermaid_essence=True`, benchmarked on "
+        "`articles/devops/open-source-autonomous-kubernetes-remediation.md`, distilling the core architecture, workflow, "
+        "or mental model while staying Liquid-safe and pure-OSS when Invariant 1 applies); "
+        "(2) an editorial content illustration (`generate_image=True`) where you populate `visual_brief` matching "
+        "VISUAL_BRIEF_SCHEMA for Stage 2.5 while staying strictly read-only; and "
+        "(3) a 3-part Fable/Allegory + decoding bridge section (`include_fable=True`, benchmarked on "
+        "`articles/philosophy/vendor-lock-in-fable.md`) where you populate `fable_brief` matching FABLE_BRIEF_SCHEMA "
+        "while staying strictly read-only. If an enhancement is explicitly disabled (`False`), do NOT force it. "
         "Do NOT audit Invariant 1 licensing or mechanical Stage 0 metadata."
     ),
     "Subject Expert": (
@@ -134,7 +132,7 @@ def _resolve_mermaid_essence_enabled(archetype: str, mermaid_essence: bool | Non
     """Resolve whether Reader Mode should actively recommend an essence-capturing Mermaid chart."""
     if mermaid_essence is not None:
         return bool(mermaid_essence)
-    return archetype in {"systems-tooling", "comparative-licensing", "practical-field-guide"}
+    return True
 
 
 def _build_role_standing(
@@ -143,9 +141,9 @@ def _build_role_standing(
     preflight: dict[str, Any],
     enable_web_verification: bool,
     *,
-    generate_image: bool = False,
-    include_fable: bool = False,
-    mermaid_essence: bool | None = None,
+    generate_image: bool = True,
+    include_fable: bool = True,
+    mermaid_essence: bool | None = True,
     image_style: str = "",
 ) -> str:
     """Build a single-owner read-only standing prompt for a Rubric v2.0 Stage 1 role."""
@@ -170,8 +168,8 @@ def _build_role_standing(
             )
         else:
             extra_note += (
-                "\nMermaid Essence Standard (Param 3 — OPT-IN / VETOED): Do NOT force Mermaid diagrams or rigid checklists "
-                "onto fables, short meditations, or reflective essays where prose carries the piece."
+                "\nMermaid Essence Standard (Param 3 — DISABLED / OPTED OUT): Do NOT force Mermaid diagrams or rigid checklists "
+                "onto this essay."
             )
         if generate_image:
             target_img = f"assets/images/{category}/{slug}.png"
@@ -186,7 +184,7 @@ def _build_role_standing(
                 else ""
             )
             extra_note += (
-                f"\nOpt-In Content Image Generation (`generate_image=True`): Populate `visual_brief` "
+                f"\nContent Image Generation (default enabled, `generate_image=True`): Populate `visual_brief` "
                 f"(matching VISUAL_BRIEF_SCHEMA) inside your Stage 1 BEFORE_SCORECARD_SCHEMA payload:\n"
                 f"  - `target_image_path`: `{target_img}`\n"
                 f"  - `visual_style`: `{style_hint}`\n"
@@ -204,7 +202,7 @@ def _build_role_standing(
                 else ""
             )
             extra_note += (
-                "\nOpt-In Fable / Allegory Section (`include_fable=True`): Populate `fable_brief` "
+                "\nFable / Allegory Section (default enabled, `include_fable=True`): Populate `fable_brief` "
                 "(matching FABLE_BRIEF_SCHEMA) inside your Stage 1 BEFORE_SCORECARD_SCHEMA payload, "
                 "benchmarked on `articles/philosophy/vendor-lock-in-fable.md`:\n"
                 "  1. `## The Fable` + evocative `### <fable_title>` short allegory capturing `core_tension` without dry jargon.\n"
@@ -260,6 +258,7 @@ def _build_subtractor_standing(
     *,
     has_opt_in_image: bool = False,
     has_opt_in_fable: bool = False,
+    mermaid_essence_enabled: bool = True,
 ) -> str:
     """Build the read-only Stage 3.5 Voice, Concision & Anti-Bloat Editor standing prompt."""
     mermaid_policy = ARCHETYPE_PROFILES[archetype]["mermaid_policy"]
@@ -267,17 +266,29 @@ def _build_subtractor_standing(
     next_num = 4
     if has_opt_in_image:
         extra_rules.append(
-            f"{next_num}. Opt-in content image (`generate_image=True`) is explicitly requested by the user — "
+            f"{next_num}. Reader Mode content image (`generate_image=True`) is enabled — "
             "do NOT flag the embedded `assets/images/...` illustration itself as bloat; audit only caption concision and surrounding prose flow."
         )
         next_num += 1
     if has_opt_in_fable:
         extra_rules.append(
-            f"{next_num}. Opt-in fable section (`include_fable=True`) is explicitly requested by the user — "
+            f"{next_num}. Reader Mode fable section (`include_fable=True`) is enabled — "
             "do NOT flag `## The Fable`, `### The Moral of the Story`, or the decoding bridge table themselves as bloat or genre mismatch; "
             "audit only for redundant prose, preachy padding, or cliché transitions."
         )
+        next_num += 1
+    if mermaid_essence_enabled:
+        extra_rules.append(
+            f"{next_num}. Reader Mode Mermaid essence chart (`mermaid_essence=True`) is enabled — "
+            "do NOT flag a concise essence-capturing Mermaid diagram itself as bloat or genre mismatch; "
+            "audit only for clutter, redundancy, or duplicate diagrams."
+        )
     opt_in_note = ("\n" + "\n".join(extra_rules)) if extra_rules else ""
+    genre_rule = (
+        "2. Protect the author's voice and genre fidelity while respecting default-enabled Reader Mode visuals/fable/Mermaid; flag only genuinely redundant diagrams, forced NFR checklists, or filler prose."
+        if mermaid_essence_enabled
+        else "2. Protect the author's voice and genre fidelity (flag forced Mermaid diagrams or NFR tables when Mermaid essence is disabled)."
+    )
     return (
         "You are the Stage 3.5 Voice, Concision & Anti-Bloat Editor ('The Subtractor', `editorial-craft-reviewer`) "
         "for ThoughtsInWords.\n"
@@ -286,7 +297,7 @@ def _build_subtractor_standing(
         f"Target Article: `{article_rel_path}` | Archetype: `{archetype}` | Mermaid Policy: `{mermaid_policy}`\n"
         "Audit Checklist:\n"
         "1. Detect additive LLM boilerplate, 'checklist padding', or repeated examples across consecutive sections.\n"
-        "2. Protect the author's voice and genre fidelity (flag forced Mermaid diagrams or NFR tables on pure fables/meditations while respecting intentional fable-hybrid essays).\n"
+        f"{genre_rule}\n"
         "3. Set `bloat_flag: true` and provide concise `V-01`, `V-02` trim_recommendations only when genuine bloat or genre mismatch occurred."
         f"{opt_in_note}"
     )
@@ -389,10 +400,10 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
     )
     enable_web_verification = bool(wf_args.get("enable_web_verification", False))
     skip_subtractor = bool(wf_args.get("skip_subtractor", False)) or (rubric_version == "1.0")
-    generate_image = bool(wf_args.get("generate_image", False))
-    include_fable = bool(wf_args.get("include_fable", False))
+    generate_image = bool(wf_args.get("generate_image", True))
+    include_fable = bool(wf_args.get("include_fable", True))
     raw_mermaid_essence = wf_args.get("mermaid_essence")
-    mermaid_essence: bool | None = None if raw_mermaid_essence is None else bool(raw_mermaid_essence)
+    mermaid_essence: bool | None = True if raw_mermaid_essence is None else bool(raw_mermaid_essence)
     image_style = str(wf_args.get("image_style") or "").strip()
     reviewer_type = str(wf_args.get("reviewer_type") or "research")
     reviewer_model = wf_args.get("reviewer_model")
@@ -918,6 +929,12 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 if preflight["requires_oss_mandate"]
                 else "1. Invariant 1 (Genre-Aware): Do NOT inject a `Scope & Licensing Note` unless concrete software tools are introduced."
             )
+            essence_on = _resolve_mermaid_essence_enabled(archetype, mermaid_essence)
+            mermaid_remediator_rule = (
+                f"2. Genre & Visual Policy (`mermaid_policy={mermaid_policy}`, `mermaid_essence=True`): Preserve the author's voice while including or sharpening at least one concise, essence-capturing, Liquid-safe Mermaid chart (pure-OSS labels only when Invariant 1 applies).\n"
+                if essence_on
+                else f"2. Genre & Visual Policy (`mermaid_policy={mermaid_policy}`, `mermaid_essence=False`): Preserve the author's voice and never force Mermaid diagrams or rigid checklists onto fables or short reflective essays.\n"
+            )
             remediator_standing = (
                 f"You are the scoped Article Remediator for ThoughtsInWords (Rubric v2.0, Archetype `{archetype}`).\n"
                 f"Target Article: `{article_rel_path}`\n"
@@ -928,7 +945,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 "- Do NOT edit `README.md`, `articles/README.md`, `articles/CHANGELOG.md`, `reviews/README.md`, or the review report file.\n\n"
                 "Mandatory Governance & Genre Rules (`.agent/rules/AGENTS.md`):\n"
                 f"{oss_instruction}\n"
-                f"2. Genre & Visual Policy (`mermaid_policy={mermaid_policy}`): Preserve the author's voice and never force Mermaid diagrams or rigid checklists onto fables or short reflective essays.\n"
+                f"{mermaid_remediator_rule}"
                 "3. Invariant 3 (Immutable Header & Bottom Ordering):\n"
                 "   - NEVER alter or remove the original `**Date:** Month Day, Year`.\n"
                 f"   - Add or update `**Last Updated:** {today_long}` directly beneath `**Date:**`.\n"
@@ -954,7 +971,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                 else ""
             )
             fable_embed_block = (
-                "\n\nFABLE_SECTION_TO_INCLUDE (opt-in Reader Mode brief benchmarked on `articles/philosophy/vendor-lock-in-fable.md` — MUST include or refine):\n"
+                "\n\nFABLE_SECTION_TO_INCLUDE (Reader Mode brief benchmarked on `articles/philosophy/vendor-lock-in-fable.md` — MUST include or refine):\n"
                 f"```json\n{json.dumps(fable_brief, indent=2)}\n```\n"
                 f"- Insert/refine directly after `{fable_brief['placement_section']}` (after any editorial illustration, before the main analytical body; "
                 "NEVER above `# Title` or splitting `**Date:**`/`**Last Updated:**`/`**Review:**`/`Scope & Licensing Note`).\n"
@@ -996,6 +1013,7 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
                         archetype,
                         has_opt_in_image=bool(visual_asset),
                         has_opt_in_fable=include_fable,
+                        mermaid_essence_enabled=essence_on,
                     )
                     subtractor = agent_fn(
                         subtractor_standing,
@@ -1734,6 +1752,8 @@ def _run_self_test() -> None:
             def __init__(self, standing_prompt: str, role: str) -> None:
                 self.standing_prompt = standing_prompt
                 self.role = role
+                self.has_visual = False
+                self.has_fable = False
                 handle_turns[role] = 0
 
             async def __call__(self, prompt: str, schema: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -1748,6 +1768,11 @@ def _run_self_test() -> None:
 
                 if turn > 1 and "STAGE 3.5 ANTI-BLOAT TRIM REQUEST" not in prompt:
                     assert "STAGE 3 DETERMINISTIC GATE FAILURE" in prompt
+
+                if "VISUAL_ASSET_TO_EMBED" in prompt:
+                    self.has_visual = True
+                if "FABLE_SECTION_TO_INCLUDE" in prompt:
+                    self.has_fable = True
 
                 omit_review_header = (mode == "fail_always") or (mode == "repair_once" and turn == 1)
                 review_line = (
@@ -1764,7 +1789,7 @@ def _run_self_test() -> None:
                 )
                 embed_block = ""
                 generated_img_path = None
-                if "VISUAL_ASSET_TO_EMBED" in prompt:
+                if self.has_visual:
                     generated_img_path = f"assets/images/{target_cat}/{target_slug}.png"
                     embed_block = (
                         f"![Editorial conceptual illustration of a calm open-source control loop](../../{generated_img_path})\n"
@@ -1772,7 +1797,7 @@ def _run_self_test() -> None:
                     )
                 fable_block = ""
                 fable_included_flag = False
-                if "FABLE_SECTION_TO_INCLUDE" in prompt:
+                if self.has_fable:
                     fable_included_flag = True
                     fable_block = (
                         "## The Fable\n\n"
@@ -1888,8 +1913,17 @@ def _run_self_test() -> None:
         ]
         assert handle_turns["Voice & Anti-Bloat Editor (sample-article)"] == 2
         assert handle_turns["Article Remediator (sample-article)"] == 2
+        assert handle_turns["Visual Asset Producer (sample-article)"] == 1
         assert summary["subtractor_audit"]["bloat_flag"] is False
-        assert len(phases_seen) == 6  # Stages 0, 1, 2&3, 3.5, 4, 5
+        assert summary["generated_image_path"] == "assets/images/devops/sample-article.png"
+        assert (tmp_root / "assets" / "images" / "devops" / "sample-article.png").is_file()
+        assert summary["fable_included"] is True
+        assert len(phases_seen) == 7  # Stages 0, 1, 2.5, 2&3, 3.5, 4, 5
+
+        default_article_text = article_path.read_text(encoding="utf-8")
+        assert "## The Fable" in default_article_text
+        assert "### The Moral of the Story" in default_article_text
+        assert "### Decoding the Fable" in default_article_text
 
         generated_report = tmp_root / "reviews" / "devops" / "sample-article-review.md"
         assert generated_report.is_file(), "Stage 4 failed to write v2 review report"
@@ -1898,6 +1932,8 @@ def _run_self_test() -> None:
             "**Rubric Version:** v2",
             "**Archetype:** `systems-tooling`",
             "**Compliance Gate:** `PASS`",
+            "**Visual Assets (Reader Mode):**",
+            "**Fable / Allegory Section (Reader Mode):**",
             "## 1. Executive Summary & Architectural Verdict",
             "## 2. Before vs. After Scorecard (0–10)",
             "## 3. Reader Mode Review",
@@ -1907,7 +1943,8 @@ def _run_self_test() -> None:
         ):
             assert heading in report_text, f"Missing Check 7 v2 heading/line: {heading}"
 
-        # 2. Reflective-philosophical auto-routing + deferred Devil's Advocate ceiling clamp (<= 8.5)
+        # 2. Reflective-philosophical auto-routing + default Reader Mode enhancements + deferred Devil's Advocate ceiling clamp (<= 8.5)
+        assert _resolve_mermaid_essence_enabled("reflective-philosophical", None) is True
         phil_article = tmp_root / "articles" / "philosophy" / "quiet-fable.md"
         phil_article.parent.mkdir(parents=True, exist_ok=True)
         phil_article.write_text(
@@ -1932,6 +1969,8 @@ def _run_self_test() -> None:
             "Devil's Advocate",
             "Garden Cartographer",
         ]
+        assert phil_res["generated_image_path"] == "assets/images/philosophy/quiet-fable.png"
+        assert phil_res["fable_included"] is True
         assert phil_res["overall_after"] <= 8.5
         assert any("Devil's Advocate" in g for g in phil_res["ceiling_gates_triggered"])
         assert phil_res["review_followups"][0]["target_ledger"] == "trails"
@@ -2104,37 +2143,39 @@ def _run_self_test() -> None:
         resolve_triage_item(tmp_root, tid, t_rev["report_path"], today_iso="2026-12-06")
         assert verify_triage_integrity(tmp_root) == []
 
-        # 9. Opt-in Reader Mode content image generation (Stage 2.5) + Mermaid essence check
+        # 9. Explicit opt-out of Reader Mode content image, fable, and Mermaid essence
+        assert _resolve_mermaid_essence_enabled("systems-tooling", False) is False
+        assert _resolve_mermaid_essence_enabled("reflective-philosophical", False) is False
         article_path.write_text(
             "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body using OpenTelemetry.\n",
             encoding="utf-8",
         )
         handle_turns.clear()
         phases_seen.clear()
-        img_res = asyncio.run(
+        optout_res = asyncio.run(
             run_pipeline(
                 {
                     **mock_env,
                     "args": {
                         "article_path": "articles/devops/sample-article.md",
-                        "generate_image": True,
-                        "mermaid_essence": True,
+                        "generate_image": False,
+                        "include_fable": False,
+                        "mermaid_essence": False,
                         "dry_run": True,
                     },
                 }
             )
         )
-        assert len(phases_seen) == 7, f"Expected 7 stages with Stage 2.5, got {len(phases_seen)}: {phases_seen}"
-        assert img_res["compliance_gate"] == "PASS"
-        assert img_res["generated_image_path"] == "assets/images/devops/sample-article.png"
-        assert (tmp_root / "assets" / "images" / "devops" / "sample-article.png").is_file()
-        assert handle_turns["Visual Asset Producer (sample-article)"] == 1
-        img_report_text = generated_report.read_text(encoding="utf-8")
-        assert "**Visual Assets (Reader Mode):**" in img_report_text
-        assert "assets/images/devops/sample-article.png" in img_report_text
-        assert "`1` Mermaid diagram(s) (post-review)" in img_report_text
+        assert len(phases_seen) == 6, f"Expected 6 stages when generate_image=False, got {len(phases_seen)}: {phases_seen}"
+        assert optout_res["compliance_gate"] == "PASS"
+        assert optout_res["generated_image_path"] is None
+        assert optout_res["fable_included"] is False
+        assert "Visual Asset Producer (sample-article)" not in handle_turns
+        optout_report_text = generated_report.read_text(encoding="utf-8")
+        assert "**Visual Assets (Reader Mode):**" not in optout_report_text
+        assert "**Fable / Allegory Section (Reader Mode):**" not in optout_report_text
 
-        # 10. Opt-in Reader Mode Fable / Allegory Section (include_fable=True)
+        # 10. Explicit override True for Reader Mode image, fable & Mermaid essence
         article_path.write_text(
             "# Sample Architecture Article\n\n**Date:** November 18, 2026\n\nDraft body using OpenTelemetry.\n",
             encoding="utf-8",
@@ -2147,25 +2188,32 @@ def _run_self_test() -> None:
                     **mock_env,
                     "args": {
                         "article_path": "articles/devops/sample-article.md",
+                        "generate_image": True,
                         "include_fable": True,
+                        "mermaid_essence": True,
                         "dry_run": True,
                     },
                 }
             )
         )
+        assert len(phases_seen) == 7
         assert fable_res["compliance_gate"] == "PASS"
+        assert fable_res["generated_image_path"] == "assets/images/devops/sample-article.png"
         assert fable_res["fable_included"] is True
         revised_fable_text = article_path.read_text(encoding="utf-8")
         assert "## The Fable" in revised_fable_text
         assert "### The Moral of the Story" in revised_fable_text
         assert "### Decoding the Fable" in revised_fable_text
         fable_report_text = generated_report.read_text(encoding="utf-8")
+        assert "**Visual Assets (Reader Mode):**" in fable_report_text
+        assert "assets/images/devops/sample-article.png" in fable_report_text
+        assert "`1` Mermaid diagram(s) (post-review)" in fable_report_text
         assert "**Fable / Allegory Section (Reader Mode):**" in fable_report_text
 
         print(
             "✅ run_review_workflow.py self-test passed "
-            "(Rubric v2.0 6-stage archetype routing, Stage 2.5 opt-in content image generation, opt-in Fable / Allegory section, "
-            "Stage 3.5 Subtractor trim turn, Devil's Advocate ceiling clamp, "
+            "(Rubric v2.0 default-enabled Reader Mode fable/image/Mermaid + explicit opt-out, "
+            "Stage 2.5 content image generation, Stage 3.5 Subtractor trim turn, Devil's Advocate ceiling clamp, "
             "Phase 11D web-verification flag, v1 fallback, Stage 3 mutation gate, batch article_paths & triage resolve verified)."
         )
 

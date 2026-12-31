@@ -265,7 +265,7 @@ ARCHETYPE_PROFILES: dict[str, dict[str, Any]] = {
             "Garden Cartographer",
         ),
         "requires_oss_default": False,
-        "mermaid_policy": "optional_vetoed_on_fables",
+        "mermaid_policy": "recommended_essence_conceptual",
     },
     "practical-field-guide": {
         "roles": (
@@ -275,7 +275,7 @@ ARCHETYPE_PROFILES: dict[str, dict[str, Any]] = {
             "Evidence & Freshness Verifier",
         ),
         "requires_oss_default": False,
-        "mermaid_policy": "optional_process_only",
+        "mermaid_policy": "recommended_essence_process",
     },
     "comparative-licensing": {
         "roles": (
@@ -285,7 +285,7 @@ ARCHETYPE_PROFILES: dict[str, dict[str, Any]] = {
             "Technical Architect & Security",
         ),
         "requires_oss_default": True,
-        "mermaid_policy": "optional_decision_flow",
+        "mermaid_policy": "recommended_essence_decision_flow",
     },
 }
 
@@ -2997,7 +2997,7 @@ def render_review_report_v2(
         )
     if fable_included:
         lines.append(
-            "* **Fable / Allegory Section (Reader Mode):** Included opt-in `## The Fable` + "
+            "* **Fable / Allegory Section (Reader Mode):** Included `## The Fable` + "
             "`### The Moral of the Story` + decoding bridge (benchmarked on `vendor-lock-in-fable.md`)."
         )
     if ceiling_gates:

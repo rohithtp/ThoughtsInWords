@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-21",
+  "updated_date": "2026-12-31",
   "corpus_snapshot": {
     "active_articles": 122,
     "reviewed_articles": 17,
@@ -1348,12 +1348,12 @@
       "recommended_action": "Run review_article to replace proprietary vendor recommendations with pure open-source self-hosted AI model/gateway governance stacks, add the mandatory Scope & Licensing Note, add ## References, and add Invariant 3 ## Related Articles and ## Changelog.",
       "recommended_replacement_slug": null,
       "target_skill": "review_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "781e64811bf844aa6437747c9696b400106c17a0b58f57dc0af85f8ea5b9a315",
       "detected_date": "2026-12-06",
-      "last_updated": "2026-12-06",
-      "resolved_date": null,
-      "resolution_ref": null,
+      "last_updated": "2026-12-31",
+      "resolved_date": "2026-12-31",
+      "resolution_ref": "reviews/ai/shadow-ai-review.md",
       "disposition_reason": "While the core thesis is a valid AI data-governance risk analysis, the 'Enterprise AI Adoption' section explicitly recommends proprietary vendor agreements (Microsoft Copilot, Google Gemini for Workspace, Anthropic Claude for Enterprise) alongside self-hosted open-source models, lacks the mandatory Scope & Licensing Note, and is missing ## Related Articles, ## References, and ## Changelog."
     },
     {
@@ -1869,8 +1869,9 @@
       "title": "Shadow AI: The Hidden Risk Inside Your Organization",
       "category": "ai",
       "linked_triage_id": "TRIAGE-037",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "resolved",
+      "last_updated": "2026-12-31",
+      "resolution_ref": "reviews/ai/shadow-ai-review.md"
     },
     {
       "article_path": "articles/ai/vercel-ai-sdk-6.md",

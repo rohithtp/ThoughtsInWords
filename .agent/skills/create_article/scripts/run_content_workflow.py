@@ -678,7 +678,17 @@ async def run_pipeline(runtime_env: dict[str, Any] | None = None) -> dict[str, A
         review_args = {
             k: v
             for k, v in wf_args.items()
-            if k in {"dry_run", "reviewer_type", "reviewer_model", "remediator_model"}
+            if k
+            in {
+                "dry_run",
+                "reviewer_type",
+                "reviewer_model",
+                "remediator_model",
+                "generate_image",
+                "include_fable",
+                "mermaid_essence",
+                "image_style",
+            }
         }
         review_args["article_paths"] = [item["article_path"] for item in items]
         review_env["args"] = review_args

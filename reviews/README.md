@@ -30,6 +30,7 @@ All active parameters are scored on a `0.0–10.0` scale **Before** applying rec
 
 | Article | Category | Review Report | Before Score | After Score | Delta | Date |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| [Shadow AI: The Hidden Risk Inside Your Organization](../articles/ai/shadow-ai.md) | `ai` | [Review Report](ai/shadow-ai-review.md) | `7.4` | `9.1` | `+1.7` | Dec 31, 2026 |
 | [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](../articles/ai/local-llm-lifecycle-ollama-model-management.md) | `ai` | [Review Report](ai/local-llm-lifecycle-ollama-model-management-review.md) | `4.7` | `8.6` | `+3.9` | Dec 30, 2026 |
 | [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](../articles/ai/open-weight-models.md) | `ai` | [Review Report](ai/open-weight-models-review.md) | `7.4` | `8.9` | `+1.5` | Dec 30, 2026 |
 | [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](../articles/travel/glowmads-and-wellness-retreats.md) | `travel` | [Review Report](travel/glowmads-and-wellness-retreats-review.md) | `2.5` | `8.8` | `+6.3` | Dec 21, 2026 |

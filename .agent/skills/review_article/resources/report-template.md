@@ -22,8 +22,8 @@
   * **<Active Role 2>:** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
   * **<Active Role 3>:** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
   * **<Active Role 4>:** `X.X / 10` → `Y.Y / 10` (`+Z.Z`)
-* **Visual Assets (Reader Mode):** *(Optional when `generate_image=True`)* Generated content illustration [`assets/images/<category>/<slug>.png`](../../assets/images/<category>/<slug>.png) placed at `<section>` alongside `<N>` Mermaid diagram(s) (`post-review`).
-* **Fable / Allegory Section (Reader Mode):** *(Optional when `include_fable=True`)* Included opt-in `## The Fable` + `### The Moral of the Story` + decoding bridge (benchmarked on `vendor-lock-in-fable.md`).
+* **Visual Assets (Reader Mode):** *(Default enabled when `generate_image=True`; omitted if explicitly disabled)* Generated content illustration [`assets/images/<category>/<slug>.png`](../../assets/images/<category>/<slug>.png) placed at `<section>` alongside `<N>` Mermaid diagram(s) (`post-review`).
+* **Fable / Allegory Section (Reader Mode):** *(Default enabled when `include_fable=True`; omitted if explicitly disabled)* Included `## The Fable` + `### The Moral of the Story` + decoding bridge (benchmarked on `vendor-lock-in-fable.md`).
 * **Ceiling / Anti-Inflation Gates Triggered:** *(List any triggered Stage 0/3.5/Adversarial/Offline clamps, or omit if none.)*
 
 ---

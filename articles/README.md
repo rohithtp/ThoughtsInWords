@@ -153,7 +153,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Ever-Changing Roles: Navigating Shifts with Tools and AI](ai/ever-changing-roles-tools-and-ai.md)
 - [LLM Mindreading: Decoding Brains and Theory of Mind](ai/llm-mindreading.md)
 - [Sarvam AI Models: A Comprehensive Guide to India's Sovereign AI Stack](ai/sarvam-ai-models-guide.md)
-- [Shadow AI: The Hidden Risk Inside Your Organization](ai/shadow-ai.md)
+- [Shadow AI: The Hidden Risk Inside Your Organization](ai/shadow-ai.md) [UPDATED]
 - [Transitioning from CPU to GPU: A Scalable Deployment Strategy](ai/cpu-to-gpu-transition-strategy.md)
 
 ### Cloud Native
@@ -322,5 +322,5 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 ### Travel
 
 - [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](travel/glowmads-and-wellness-retreats.md) [UPDATED]
-- [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md) [UPDATED]
+- [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md)
 - [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](travel/irctc-prediction-apps-2026.md)
