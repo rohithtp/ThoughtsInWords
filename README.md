@@ -73,15 +73,15 @@ Rather than pretending the garden grew in a straight line, **ThoughtsInWords** e
 * **[Browse Article Lifecycle Triage & Supersession Queue](./triage/README.md)**
 * **[Browse Companion Utilities (`utils/`)](./utils/README.md)**
 * **Recent Additions (7-Day Window, Min 3 / Max 5):**
+  * [Open-Source Agentic SDK Architecture: Bounded Tool Loops, Approval Gates, and Typed Streams](./articles/ai/open-source-agentic-sdk-architecture.md) *(Dec 31, 2026)* `[NEW]`
   * [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](./articles/ai/open-weight-models.md) *(Dec 30, 2026)* `[NEW]`
   * [Platform Architecture — Part 1: CRUD and Data at Rest](./articles/devops/platform-architecture-crud-data-at-rest.md) *(Dec 20, 2026)* `[NEW]`
-  * [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](./articles/devops/platform-architecture-workflow-of-workflows-meta-orchestration.md) *(Dec 20, 2026)* `[NEW]`
 * **Recently Updated (Revision Trail, Max 5):**
+  * [Generative UI for Agents](./articles/ai/generative-ui-for-agents.md) *(Updated Dec 31, 2026 — Rewired related article link from retired Vercel AI SDK 6 Overview to Open-Source Agentic SDK Architecture: Bounded Tool Loops, Approval Gates, and Typed Streams)* `[UPDATED]`
   * [Human in the Loop (HITL) AI](./articles/ai/human-in-the-loop.md) *(Updated Dec 31, 2026 — Converted bare URLs in References to clickable Markdown links for Jekyll/GitHub Pages compatibility)* `[UPDATED]`
   * [Shadow AI: The Hidden Risk Inside Your Organization](./articles/ai/shadow-ai.md) *(Updated Dec 31, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Technical Architect & Security, OSS Licensing Auditor); applied improvements)* `[UPDATED]`
   * [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](./articles/ai/local-llm-lifecycle-ollama-model-management.md) *(Updated Dec 31, 2026 — Linked the pure-OSS companion Model Allowlist Gate CLI in Section 3 for digest-pinned SPDX, Tier 3/4, and EU AI Act Art. 53(2) policy gating)* `[UPDATED]`
   * [The Day the Observatory Went Dark: A Fable About Vendor Lock-in](./articles/philosophy/vendor-lock-in-fable.md) *(Updated Dec 22, 2026 — Updated per Reader Mode rubric: tightened executive clarity and key-point scannability, glossed specialist observability terms, embedded editorial illustration, upgraded the OpenTelemetry data-plane Mermaid diagram, and added a topology and exit-readiness decision flowchart)* `[UPDATED]`
-  * [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](./articles/travel/glowmads-and-wellness-retreats.md) *(Updated Dec 21, 2026 — Completed Rubric v2.0 multi-role review (Reader Mode, Subject Expert, Human-Systems Reviewer, Evidence & Freshness Verifier); applied improvements)* `[UPDATED]`
 
 ### Browse by Topic
 

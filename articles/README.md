@@ -135,14 +135,14 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 #### Agents & Tooling
 
 - [Deterministic Control Planes for Local-First Knowledge Gardens](ai/deterministic-control-planes-knowledge-gardens.md)
-- [Generative UI for Agents](ai/generative-ui-for-agents.md)
+- [Generative UI for Agents](ai/generative-ui-for-agents.md) [UPDATED]
 - [Human in the Loop (HITL) AI](ai/human-in-the-loop.md) [UPDATED]
 - [Local LLM Lifecycle: Mastering Model Management and Updates in Ollama](ai/local-llm-lifecycle-ollama-model-management.md) [UPDATED]
 - [MCP: The Future of the Model Context Protocol and Its Alternatives](ai/mcp-future-and-alternatives.md)
 - [Open-Source Agentic Design-to-Code Workflows: Penpot, MCP, and Local Coding Agents](ai/open-source-agentic-design-to-code-workflows.md)
+- [Open-Source Agentic SDK Architecture: Bounded Tool Loops, Approval Gates, and Typed Streams](ai/open-source-agentic-sdk-architecture.md) [NEW]
 - [Open-Weight Models: Architecture, Licensing Boundaries, and Self-Hosted Sovereignty](ai/open-weight-models.md) [NEW]
 - [Tools in AI: The Rise of MCP and the Future of Agentic Systems](ai/tools-in-ai-mcp-and-future.md)
-- [Vercel AI SDK 6 Overview](ai/vercel-ai-sdk-6.md)
 
 #### Strategy & Impact
 
@@ -218,7 +218,7 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 - [Kubernetes vClusters: Evolution and Key Changes (2024–2026)](devops/vclusters-evolution-and-changes.md)
 - [Platform Architecture — Part 1: CRUD and Data at Rest](devops/platform-architecture-crud-data-at-rest.md) [NEW]
 - [Platform Architecture — Part 2: Workflows and Data in Motion](devops/platform-architecture-workflows-data-in-motion.md)
-- [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](devops/platform-architecture-workflow-of-workflows-meta-orchestration.md) [NEW]
+- [Platform Architecture — Part 3: Workflow of Workflows and Meta-Orchestration](devops/platform-architecture-workflow-of-workflows-meta-orchestration.md)
 - [Scaling From 0 to a Million Users: A Comprehensive Guide](devops/scaling-from-0-to-million.md)
 - [Understanding Third-, Second-, and First-Party Providers: A Single-Page Summary](devops/third-party-providers.md)
 
@@ -321,6 +321,6 @@ Curated thematic journeys that span multiple folders—combining narrative arcs 
 
 ### Travel
 
-- [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](travel/glowmads-and-wellness-retreats.md) [UPDATED]
+- [Glowmads, Wellness Retreats, and Restorative Travel: A Practical Slow-Travel Field Guide](travel/glowmads-and-wellness-retreats.md)
 - [Singapore Tourist and Business Visa Guide for Indian Citizens: Process Architecture, Documentation, and Entry Requirements](travel/singapore-tourist-business-visa-guide-for-indian-citizens-2026.md)
 - [Understanding Indian Railways Waitlist Confirmation: Quota Mechanics, Prediction Models, and Practical Booking Strategies](travel/irctc-prediction-apps-2026.md)

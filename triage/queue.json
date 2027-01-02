@@ -707,13 +707,13 @@
       "recommended_action": "Deep rewrite via review_article: add **Date:**, H2 architecture sections, Apache-2.0 Scope & Licensing Note, remove proprietary Cohere/Anthropic-centric examples in favor of OSS adapters.",
       "recommended_replacement_slug": null,
       "target_skill": "review_article",
-      "status": "queued",
+      "status": "resolved",
       "content_sha256": "cd43d7294805811affb85bed5d18f49f37017b5975eb678df488a28397d42031",
       "detected_date": "2026-12-05",
-      "last_updated": "2026-12-05",
-      "resolved_date": null,
-      "resolution_ref": null,
-      "disposition_reason": "409w thin release-note summary with 0 H2 headings, missing **Date:**, and unverified Invariant 1 adapter examples (note: core Vercel AI SDK is Apache-2.0)."
+      "last_updated": "2026-12-31",
+      "resolved_date": "2026-12-31",
+      "resolution_ref": "archive/ai/vercel-ai-sdk-6.md",
+      "disposition_reason": "Retired and archived into archive/ai/vercel-ai-sdk-6.md; superseded by pure-OSS articles/ai/open-source-agentic-sdk-architecture.md."
     },
     {
       "id": "TRIAGE-020",
@@ -1878,8 +1878,9 @@
       "title": "Vercel AI SDK 6 Overview",
       "category": "ai",
       "linked_triage_id": "TRIAGE-019",
-      "status": "pending",
-      "last_updated": "2026-12-05"
+      "status": "archived",
+      "last_updated": "2026-12-31",
+      "resolution_ref": "archive/ai/vercel-ai-sdk-6.md"
     },
     {
       "article_path": "articles/cloud-native/cloud-native-applications.md",

@@ -1,4 +1,12 @@
 # Vercel AI SDK 6 Overview
+
+**Date:** January 11, 2026
+**Status:** Retired (Superseded)
+**Retired:** December 31, 2026
+**Superseded By:** [Open-Source Agentic SDK Architecture: Bounded Tool Loops, Approval Gates, and Typed Streams](../../articles/ai/open-source-agentic-sdk-architecture.md)
+
+> **Archived:** This article was retired on December 31, 2026 because it was a version-pinned release-note summary referencing proprietary model and reranking adapters without Invariant 1/3 structure (`TRIAGE-019`). It has been superseded by [Open-Source Agentic SDK Architecture: Bounded Tool Loops, Approval Gates, and Typed Streams](../../articles/ai/open-source-agentic-sdk-architecture.md).
+
 Vercel AI SDK 6 is a major update focused on making AI agents more production-ready, reusable, and safe. The release centers on a new **Agent abstraction** and **Human-in-the-Loop** workflows.
 
 Here is a summary of the key features and improvements:
@@ -36,3 +44,15 @@ Despite being a version 6 (V6) release, the team has minimized breaking changes.
 
 
 Reference: [ai-sdk-6](https://vercel.com/blog/ai-sdk-6)
+
+---
+
+## Related Articles
+
+- [Open-Source Agentic SDK Architecture: Bounded Tool Loops, Approval Gates, and Typed Streams](../../articles/ai/open-source-agentic-sdk-architecture.md) — pure open-source evergreen replacement covering bounded tool loops, approval gates, MCP interop, typed streams, and local reranking.
+- [Generative UI for Agents](../../articles/ai/generative-ui-for-agents.md) — how typed event streams and structured schemas drive dynamic agent interfaces.
+
+## Changelog
+
+- **Dec 31, 2026:** Retired and archived (resolving `TRIAGE-019`); superseded by [Open-Source Agentic SDK Architecture: Bounded Tool Loops, Approval Gates, and Typed Streams](../../articles/ai/open-source-agentic-sdk-architecture.md).
+- **Jan 11, 2026:** Initial publication.

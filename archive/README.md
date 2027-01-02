@@ -6,10 +6,11 @@ Articles listed here have been retired from the active digital garden under [Inv
 
 ---
 
-## Archive Index (6 Archived)
+## Archive Index (7 Archived)
 
 | Archived Article | Category | Original Date | Retired Date | Status | Superseded By |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [Vercel AI SDK 6 Overview](ai/vercel-ai-sdk-6.md) | `ai` | Jan 11, 2026 | Dec 31, 2026 | `Retired (Superseded)` | [Open-Source Agentic SDK Architecture: Bounded Tool Loops, Approval Gates, and Typed Streams](../articles/ai/open-source-agentic-sdk-architecture.md) |
 | [Adding Search to a Markdown-Backed GitHub Pages Site: Open Source & Free Libraries](frontend/github-pages-markdown-search.md) | `frontend` | Jul 29, 2026 | Dec 14, 2026 | `Retired (Superseded)` | [Adding Search to Your Static Site: Open Source & Free Libraries](../articles/frontend/static-site-search-open-source.md) |
 | [Replacing the On-Call Engineer: A Guide to Clopus-Watcher](devops/replacing-on-call-with-clopus-watcher.md) | `devops` | Jan 12, 2026 | Dec 8, 2026 | `Retired (Superseded)` | [Open-Source Autonomous Kubernetes Remediation: Local Inference, Incident Memory, and GitOps Guardrails](../articles/devops/open-source-autonomous-kubernetes-remediation.md) |
 | [The GPM Anchor: Using Google Password Manager as a Cross-Device Sync Bridge](tools/google-password-manager-sync-strategy.md) | `tools` | Apr 12, 2026 | Dec 8, 2026 | `Retired (Superseded)` | [Open-Source Cross-Device Credential Sync: Single-Source Vaults, Ephemeral Workstations, and Zero-Footprint Offboarding](../articles/tools/open-source-cross-device-credential-sync.md) |

@@ -14,9 +14,9 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | :--- | :---: | :--- |
 | **Detected (`detected`)** | 0 | Flagged by static pre-scanner, awaiting read-only semantic analysis |
 | **Triaged (`triaged`)** | 4 | Scored below critical auto-queue threshold or awaiting review |
-| **Queued (`queued`)** | 25 | Verified findings awaiting explicit human `pick` into an execution skill |
+| **Queued (`queued`)** | 24 | Verified findings awaiting explicit human `pick` into an execution skill |
 | **In Progress (`in_progress`)** | 0 | Explicitly picked and currently executing (`retire` / `review` / `update`) |
-| **Resolved (`resolved`)** | 17 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
+| **Resolved (`resolved`)** | 18 | Completed and verified via `reconcile_indexes.py` + `verify_links.sh` |
 | **Exempt (`exempt`)** | 4 | Valid false-positive / intentional format locked via `content_sha256` |
 | **Deferred (`deferred`)** | 0 | Intentionally parked for a later maintenance wave |
 
@@ -27,10 +27,10 @@ Welcome to the existing-article maintenance & supersession ledger for **Thoughts
 | [1. Supersede (Pure-OSS Replacement)](#1-supersede-pure-oss-replacement) | 4 | 4 | 0 | 0 | `retire_article` (`mode="supersede"`) |
 | [2. Archive Outright (Retire Without Replacement)](#2-archive-outright-retire-without-replacement) | 0 | 0 | 0 | 0 | `retire_article` (`mode="archive"`) |
 | [3. Consolidate / Merge & Supersede](#3-consolidate--merge--supersede) | 2 | 2 | 0 | 0 | `update_article` + `retire_article` |
-| [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 9 | 14 | 0 | `review_article` |
+| [4. Deep Rewrite / Remediation (Keep Slug)](#4-deep-rewrite--remediation-keep-slug) | 23 | 10 | 13 | 0 | `review_article` |
 | [5. Batch Metadata & Format Hygiene](#5-batch-metadata--format-hygiene) | 17 | 2 | 15 | 0 | `update_article` / `simplify_article` |
 | [Exemption Registry](#exemption-registry) | 4 | 0 | 0 | 4 | — |
-| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-12--69-complete) | 69 | 12 | 57 | 0 | `update_article` |
+| [Batch `## Related Articles` Backfill](#batch-related-articles-backfill-tracker-13--69-complete) | 69 | 13 | 56 | 0 | `update_article` |
 
 ---
 
@@ -77,7 +77,7 @@ Substantive slugs degraded by partial Invariant 1 violations (paid/open-core tie
 | `TRIAGE-011` | [Compare Open source alternauves to taskade](../articles/tools/taskade-open-source-alternatives.md) | `tools` | 508 | `5.5` | `resolved` | `review_article` | H1 contains typo 'alternauves', missing **Date:** and ## Related Articles, ends with literal LLM prompt at line 62, and mixes OpenAI/Anytype licensing nuances. **Resolved:** [taskade-open-source-alternatives-review.md](../reviews/tools/taskade-open-source-alternatives-review.md) |
 | `TRIAGE-049` | [From Source to Sandbox: Decoupling the Modern Open-Source Code Editor](../articles/tools/decoupling-modern-code-editor.md) | `tools` | 420 | `5.5` | `resolved` | `review_article` | Titled around decoupling open-source code editors, yet recommends proprietary GitHub Codespaces alongside Gitpod and Coder, omits the mandatory Scope & Licensing Note, lacks Invariant 3 ## Related Articles and ## Changelog, and is a 420-word outline with zero external references. **Resolved:** [decoupling-modern-code-editor-review.md](../reviews/tools/decoupling-modern-code-editor-review.md) |
 | `TRIAGE-037` | [Shadow AI: The Hidden Risk Inside Your Organization](../articles/ai/shadow-ai.md) | `ai` | 854 | `5.0` | `resolved` | `review_article` | While the core thesis is a valid AI data-governance risk analysis, the 'Enterprise AI Adoption' section explicitly recommends proprietary vendor agreements (Microsoft Copilot, Google Gemini for Workspace, Anthropic Claude for Enterprise) alongside self-hosted open-source models, lacks the mandatory Scope & Licensing Note, and is missing ## Related Articles, ## References, and ## Changelog. **Resolved:** [shadow-ai-review.md](../reviews/ai/shadow-ai-review.md) |
-| `TRIAGE-019` | [Vercel AI SDK 6 Overview](../articles/ai/vercel-ai-sdk-6.md) | `ai` | 409 | `4.9` | `queued` | `review_article` | 409w thin release-note summary with 0 H2 headings, missing **Date:**, and unverified Invariant 1 adapter examples (note: core Vercel AI SDK is Apache-2.0). **Next:** Deep rewrite via review_article: add **Date:**, H2 architecture sections, Apache-2.0 Scope & Licensing Note, remove proprietary Cohere/Anthropic-centric examples in favor of OSS adapters. |
+| `TRIAGE-019` | [Vercel AI SDK 6 Overview](../archive/ai/vercel-ai-sdk-6.md) | `ai` | 409 | `4.9` | `resolved` | `review_article` | Retired and archived into archive/ai/vercel-ai-sdk-6.md; superseded by pure-OSS articles/ai/open-source-agentic-sdk-architecture.md. **Resolved:** [vercel-ai-sdk-6.md](../archive/ai/vercel-ai-sdk-6.md) |
 | `TRIAGE-013` | [Basecoat Alternatives: Framework-Agnostic Component Libraries](../articles/frontend/basecoat-alternatives.md) | `frontend` | 513 | `4.8` | `queued` | `review_article` | Invariant 1 partial violation: praises commercial Basecoat and promotes Preline Pro / Flowbite Pro paid tiers; 513w without Scope & Licensing Note or ## Related Articles. **Next:** Remediate via review_article: remove Preline Pro / Flowbite Pro paid-tier endorsements, retain pure-OSS libraries (DaisyUI, PicoCSS, Radix/Melt), add Scope & Licensing Note. |
 | `TRIAGE-012` | [Burp Proxy Alternatives: Open Source and Free Libraries](../articles/tools/burp-proxy-alternatives.md) | `tools` | 597 | `4.7` | `queued` | `review_article` | Invariant 1 partial violation: recommends Caido (closed/freemium premium tiers) alongside pure-OSS proxies; lacks Scope & Licensing Note and ## Related Articles. **Next:** Remediate via review_article: remove paid/freemium Caido section, verify pure-OSS licenses (OWASP ZAP, mitmproxy, Hetty), add Scope & Licensing Note and ## Related Articles. |
 | `TRIAGE-018` | [Microsoft Open Sources XAML Studio: Empowering Rapid Prototyping for the WinUI Community](../articles/frontend/xaml-studio-open-source-summary.md) | `frontend` | 371 | `4.6` | `queued` | `review_article` | 371w news summary with malformed '# ## Microsoft Open Sources XAML Studio...' H1, 0 H2s, missing **Date:** and ## Related Articles. **Next:** Remediate via review_article (or evaluate archive): fix malformed '# ##' H1, add **Date:**, verify MIT/.NET Foundation license scope, and deepen beyond release-note summary. |
@@ -137,12 +137,12 @@ Articles verified as intentional prose or valid lock-in critiques are locked by 
 
 ---
 
-## Batch `## Related Articles` Backfill Tracker (12 / 69 Complete)
+## Batch `## Related Articles` Backfill Tracker (13 / 69 Complete)
 
-All **69** active articles tracked for `## Related Articles` backfill are listed below (`57` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
+All **69** active articles tracked for `## Related Articles` backfill are listed below (`56` pending). Articles already queued in primary `TRIAGE-XXX` records reference their triage ID so cross-links are added during remediation.
 
 <details>
-<summary>View all 69 articles tracked for ## Related Articles (12 / 69 complete)</summary>
+<summary>View all 69 articles tracked for ## Related Articles (13 / 69 complete)</summary>
 
 | # | Article | Category | Primary Triage ID | Status |
 | :-: | :--- | :--- | :--- | :--- |
@@ -154,7 +154,7 @@ All **69** active articles tracked for `## Related Articles` backfill are listed
 | 6 | [LLM Mindreading: Decoding Brains and Theory of Mind](../articles/ai/llm-mindreading.md) | `ai` | — | `pending` |
 | 7 | [Sarvam AI Models: A Comprehensive Guide to India's Sovereign AI Stack](../articles/ai/sarvam-ai-models-guide.md) | `ai` | `TRIAGE-014` | `pending` |
 | 8 | [Shadow AI: The Hidden Risk Inside Your Organization](../articles/ai/shadow-ai.md) | `ai` | `TRIAGE-037` | `resolved` |
-| 9 | [Vercel AI SDK 6 Overview](../articles/ai/vercel-ai-sdk-6.md) | `ai` | `TRIAGE-019` | `pending` |
+| 9 | [Vercel AI SDK 6 Overview](../archive/ai/vercel-ai-sdk-6.md) | `ai` | `TRIAGE-019` | `archived` |
 | 10 | [Cloud-Native Applications: Architecture, Resilience, and Migration](../articles/cloud-native/cloud-native-applications.md) | `cloud-native` | `TRIAGE-021` | `pending` |
 | 11 | [Augmented Reality and Applications](../articles/design/augmented-reality-and-applications.md) | `design` | — | `pending` |
 | 12 | [The Evolution of UI Interactions and Aesthetics](../articles/design/evolution-of-ui-interactions-and-aesthetics.md) | `design` | — | `pending` |
